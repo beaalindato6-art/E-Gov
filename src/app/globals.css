@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
+    --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 222 65% 15%; /* Deep Navy */
+    --primary: 221 83% 53%; /* Bright Civic Blue */
     --primary-foreground: 210 40% 98%;
-    --secondary: 142 71% 29%; /* Vibrant Green */
+    --secondary: 142 71% 45%; /* Success Green */
     --secondary-foreground: 210 40% 98%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 142 71% 45%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 221 83% 95%;
+    --accent-foreground: 221 83% 40%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222 65% 15%;
-    --radius: 0.5rem;
+    --ring: 221 83% 53%;
+    --radius: 1rem;
   }
 
   .dark {
@@ -35,7 +35,7 @@
     --popover-foreground: 210 40% 98%;
     --primary: 210 40% 98%;
     --primary-foreground: 222 47% 11%;
-    --secondary: 142 71% 29%;
+    --secondary: 142 71% 45%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -58,10 +58,10 @@
   }
 }
 
-.brochure-container {
-  perspective: 2000px;
+.dashboard-card {
+  @apply bg-white rounded-3xl border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)];
 }
 
-.brochure-panel {
-  box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+.chart-container {
+  @apply h-[300px] w-full;
 }
