@@ -1,31 +1,69 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword, signInAnonymously } from 'firebase/auth';
+import { useAuth, useFirestore } from '@/firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Globe, Shield, Loader2, Key } from 'lucide-react';
+import { Globe, Shield, Loader2, Key, UserPlus, LogIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
+  
   const auth = useAuth();
+  const db = useFirestore();
   const { toast } = useToast();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      if (isSignUp) {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        // Create UserProfile in Firestore
+        const userDocRef = doc(db, 'users', user.uid);
+        const profileData = {
+          id: user.uid,
+          email: user.email,
+          firstName,
+          lastName,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+
+        setDoc(userDocRef, profileData)
+          .catch((error) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+              path: userDocRef.path,
+              operation: 'create',
+              requestResourceData: profileData
+            }));
+          });
+          
+        toast({
+          title: "Account Created",
+          description: "Welcome to CivicPromoter, Administrator.",
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Authentication Failed",
+        title: isSignUp ? "Registration Failed" : "Authentication Failed",
         description: error.message || "Please check your credentials.",
       });
     } finally {
@@ -61,11 +99,39 @@ export function Login() {
 
         <Card className="border-none shadow-2xl">
           <CardHeader>
-            <CardTitle>Admin Login</CardTitle>
-            <CardDescription>Enter your credentials to manage city assets.</CardDescription>
+            <CardTitle>{isSignUp ? 'Create Admin Account' : 'Admin Login'}</CardTitle>
+            <CardDescription>
+              {isSignUp 
+                ? 'Register your credentials to start managing city assets.' 
+                : 'Enter your credentials to access the civic dashboard.'}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleAuth} className="space-y-4">
+              {isSignUp && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="firstName">First Name</Label>
+                    <Input 
+                      id="firstName" 
+                      placeholder="Jane" 
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      required={isSignUp}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="lastName">Last Name</Label>
+                    <Input 
+                      id="lastName" 
+                      placeholder="Doe" 
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      required={isSignUp}
+                    />
+                  </div>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input 
@@ -88,20 +154,39 @@ export function Login() {
                 />
               </div>
               <Button type="submit" className="w-full bg-primary" disabled={loading}>
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4 mr-2" />}
-                Sign In
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : isSignUp ? (
+                  <><UserPlus className="w-4 h-4 mr-2" /> Register Account</>
+                ) : (
+                  <><Shield className="w-4 h-4 mr-2" /> Sign In</>
+                )}
               </Button>
             </form>
           </CardContent>
-          <div className="px-6 pb-6 text-center">
-            <div className="relative mb-6">
+          <div className="px-6 pb-6 text-center space-y-4">
+            <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-muted-foreground">Or continue as</span>
+                <span className="bg-white px-2 text-muted-foreground">Or</span>
               </div>
             </div>
+            
+            <Button 
+              variant="ghost" 
+              className="w-full text-xs" 
+              onClick={() => setIsSignUp(!isSignUp)}
+              disabled={loading}
+            >
+              {isSignUp ? (
+                <><LogIn className="w-3 h-3 mr-2" /> Already have an account? Login</>
+              ) : (
+                <><UserPlus className="w-3 h-3 mr-2" /> Need an admin account? Register</>
+              )}
+            </Button>
+
             <Button variant="outline" className="w-full" onClick={handleAnonymousLogin} disabled={loading}>
               <Key className="w-4 h-4 mr-2" />
               Guest Administrator
