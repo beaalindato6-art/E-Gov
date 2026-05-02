@@ -22,7 +22,8 @@ import {
   MoreVertical,
   CheckCircle2,
   Clock,
-  MessageSquare
+  MessageSquare,
+  PieChart
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -67,13 +68,13 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-16 animate-in fade-in duration-500">
-      {/* Header */}
+      {/* Header Title Area */}
       <div className="space-y-4">
         <h1 className="text-6xl font-black text-[#0F172A] tracking-tighter leading-none">Admin Management Hub</h1>
         <p className="text-muted-foreground text-xl font-medium opacity-60">Authorized access to civic communication and digital assets.</p>
       </div>
 
-      {/* Task Cards */}
+      {/* Task Cards - Styled to match High Fidelity image */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {adminActions.map((link, i) => (
           <Card key={i} className="group border-none shadow-sm hover:shadow-2xl transition-all cursor-pointer bg-white rounded-3xl p-4" onClick={() => handleAction(link.id)}>
@@ -93,7 +94,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
       {/* Main Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Projects List */}
+        {/* Projects List Ledger */}
         <Card className="lg:col-span-8 border-none shadow-sm bg-white overflow-hidden rounded-[2.5rem]">
           <CardHeader className="p-10 pb-6">
             <div className="flex items-center justify-between">
@@ -155,7 +156,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           </CardContent>
         </Card>
 
-        {/* Sidebar Widgets */}
+        {/* Operational Widgets Sidebar */}
         <div className="lg:col-span-4 space-y-8">
           <Card className="border-none bg-[#E6F4EA] shadow-none relative overflow-hidden group rounded-[2.5rem] p-4">
             <CardHeader className="pb-2">
