@@ -5,19 +5,21 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { QRGenerator } from './QRGenerator';
 import { 
   Users, 
-  UserCircle, 
+  User,
   FileText, 
-  Bell, 
+  Megaphone,
   MessageSquare, 
   ShieldCheck, 
   Laptop,
-  CheckCircle,
+  CheckCircle2,
   Globe,
   Phone,
   Mail,
   MapPin,
   Search,
-  Accessibility
+  Accessibility,
+  CloudUpload,
+  ArrowRight
 } from 'lucide-react';
 
 interface BrochurePreviewProps {
@@ -57,7 +59,7 @@ export function BrochurePreview({ data }: BrochurePreviewProps) {
               />
             </div>
             <div className="absolute -bottom-3 -right-3 w-8 h-8 bg-secondary rounded-full flex items-center justify-center shadow-lg border-2 border-white">
-              <CheckCircle className="w-4 h-4 text-white" />
+              <CheckCircle2 className="w-4 h-4 text-white" />
             </div>
           </div>
 
@@ -68,7 +70,7 @@ export function BrochurePreview({ data }: BrochurePreviewProps) {
                 <div key={i} className="flex gap-4 items-start">
                   <div className="shrink-0 w-10 h-10 rounded-full bg-secondary flex items-center justify-center shadow-sm">
                     {i === 0 && <Users className="w-5 h-5 text-white" />}
-                    {i === 1 && <UserCircle className="w-5 h-5 text-white" />}
+                    {i === 1 && <User className="w-5 h-5 text-white" />}
                     {i === 2 && <Globe className="w-5 h-5 text-white" />}
                   </div>
                   <div>
@@ -88,65 +90,99 @@ export function BrochurePreview({ data }: BrochurePreviewProps) {
 
         {/* Middle Panel: Information Center */}
         <div className="brochure-panel flex-1 min-h-[850px] p-8 bg-muted/20 border-r border-border flex flex-col">
-          <h2 className="text-xl font-black text-primary mb-8 tracking-widest uppercase border-l-4 border-secondary pl-4">
+          <h2 className="text-xl font-black text-primary mb-8 tracking-tighter uppercase">
             {data.middlePanel.header}
           </h2>
           
-          <div className="space-y-6 mb-12">
-            {data.middlePanel.keyFeatures.map((feature, i) => (
-              <div key={i} className="flex gap-4">
-                <div className="shrink-0 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-                  {i === 0 && <FileText className="w-5 h-5 text-primary" />}
-                  {i === 1 && <Bell className="w-5 h-5 text-primary" />}
-                  {i === 2 && <Laptop className="w-5 h-5 text-primary" />}
-                  {i === 3 && <MessageSquare className="w-5 h-5 text-primary" />}
-                  {i === 4 && <ShieldCheck className="w-5 h-5 text-primary" />}
+          <div className="space-y-8 mb-12">
+            {data.middlePanel.keyFeatures.map((feature, i) => {
+              const isGreen = i === 1 || i === 3;
+              const accentColor = isGreen ? 'text-secondary' : 'text-primary';
+              const bgColor = isGreen ? 'bg-secondary' : 'bg-primary';
+              
+              return (
+                <div key={i} className="flex gap-5">
+                  <div className={`shrink-0 w-12 h-12 rounded-full ${bgColor} flex items-center justify-center shadow-md`}>
+                    {i === 0 && <FileText className="w-6 h-6 text-white" />}
+                    {i === 1 && <Megaphone className="w-6 h-6 text-white" />}
+                    {i === 2 && <FileText className="w-6 h-6 text-white" />}
+                    {i === 3 && <MessageSquare className="w-6 h-6 text-white" />}
+                    {i === 4 && <ShieldCheck className="w-6 h-6 text-white" />}
+                  </div>
+                  <div>
+                    <h4 className={`text-[13px] font-black uppercase mb-1 ${accentColor}`}>{feature.name}</h4>
+                    <p className="text-[11px] text-primary/80 leading-snug font-medium">{feature.description}</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-black text-primary uppercase mb-1">{feature.name}</h4>
-                  <p className="text-[11px] text-foreground/70 leading-relaxed">{feature.description}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          <h3 className="text-sm font-black text-primary mb-8 tracking-widest uppercase border-l-4 border-secondary pl-4">How It Works</h3>
+          <div className="w-full h-px bg-primary/10 mb-8 border-t border-dashed border-primary/20" />
+
+          <h3 className="text-xl font-black text-primary mb-8 tracking-tighter uppercase">How It Works</h3>
           <div className="flex justify-between items-start mb-12 relative px-2">
-            <div className="absolute top-4 left-0 right-0 h-0.5 bg-primary/10 -z-10" />
-            {data.middlePanel.howItWorksSteps.map((step, i) => (
-              <div key={i} className="flex flex-col items-center text-center w-1/4">
-                <div className="w-8 h-8 rounded-full bg-primary text-white text-[10px] flex items-center justify-center font-black shadow-md border-2 border-white mb-3">
-                  {i + 1}
+            {data.middlePanel.howItWorksSteps.map((step, i) => {
+              const isGreen = i === 1 || i === 3;
+              const bgColor = isGreen ? 'bg-secondary' : 'bg-primary';
+              
+              return (
+                <div key={i} className="flex flex-col items-center text-center w-1/4 relative">
+                  <div className={`w-14 h-14 rounded-full ${bgColor} flex items-center justify-center mb-4 shadow-lg border-2 border-white relative z-10`}>
+                    {i === 0 && <User className="w-7 h-7 text-white" />}
+                    {i === 1 && <FileText className="w-7 h-7 text-white" />}
+                    {i === 2 && <CloudUpload className="w-7 h-7 text-white" />}
+                    {i === 3 && <CheckCircle2 className="w-7 h-7 text-white" />}
+                  </div>
+                  
+                  {/* Step Badge */}
+                  <div className="w-5 h-5 rounded-full bg-primary text-white text-[10px] flex items-center justify-center font-black mb-2 ring-2 ring-white shadow-sm">
+                    {i + 1}
+                  </div>
+
+                  <h4 className="text-[10px] font-black text-primary leading-tight uppercase mb-1">{step.step}</h4>
+                  <p className="text-[8px] text-primary/60 font-bold leading-tight px-1 max-w-[80px]">
+                    {step.description}
+                  </p>
+
+                  {/* Connecting Arrow */}
+                  {i < data.middlePanel.howItWorksSteps.length - 1 && (
+                    <div className="absolute top-7 -right-4 translate-x-1/2 z-0">
+                      <ArrowRight className="w-4 h-4 text-primary/20" />
+                    </div>
+                  )}
                 </div>
-                <h4 className="text-[10px] font-black text-primary leading-tight uppercase px-1">{step.step.split(' ')[0]}</h4>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          <div className="mt-auto bg-primary text-white p-6 rounded-xl shadow-xl">
-            <div className="flex items-center gap-4">
-              <div className="flex-1 space-y-3">
-                <h4 className="text-xs font-black uppercase tracking-[0.2em] border-b border-white/20 pb-2">Connect with us</h4>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-3.5 h-3.5 text-secondary" />
-                    <span className="text-[10px] font-medium">{data.contactInfo.website}</span>
+          <div className="mt-auto bg-primary text-white p-6 rounded-xl shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-bl-full -mr-12 -mt-12 group-hover:scale-110 transition-transform duration-700" />
+            <div className="flex items-center gap-4 relative z-10">
+              <div className="flex-1 space-y-4">
+                <h4 className="text-sm font-black uppercase tracking-[0.2em]">Connect with us</h4>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center">
+                      <Globe className="w-3 h-3 text-secondary" />
+                    </div>
+                    <span className="text-[10px] font-black tracking-tight">{data.contactInfo.website}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-secondary" />
-                    <span className="text-[10px] font-medium">{data.contactInfo.email}</span>
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center">
+                      <Mail className="w-3 h-3 text-secondary" />
+                    </div>
+                    <span className="text-[10px] font-black tracking-tight">{data.contactInfo.email}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-secondary" />
-                    <span className="text-[10px] font-medium">{data.contactInfo.phone}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-secondary" />
-                    <span className="text-[10px] font-medium">{data.contactInfo.address}</span>
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center">
+                      <Phone className="w-3 h-3 text-secondary" />
+                    </div>
+                    <span className="text-[10px] font-black tracking-tight">{data.contactInfo.phone}</span>
                   </div>
                 </div>
               </div>
-              <div className="bg-white p-2 rounded-lg">
+              <div className="bg-white p-2 rounded-lg shadow-inner">
                 <QRGenerator contactInfo={data.contactInfo.website} />
               </div>
             </div>
