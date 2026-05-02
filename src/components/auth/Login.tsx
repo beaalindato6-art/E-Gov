@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -90,13 +91,13 @@ export function Login() {
               {isSignUp ? (
                 <><Users className="w-5 h-5 text-secondary" /> Citizen Registration</>
               ) : (
-                <><Shield className="w-5 h-5 text-primary" /> Sign In</>
+                <><Shield className="w-5 h-5 text-primary" /> Personnel Sign In</>
               )}
             </CardTitle>
             <CardDescription>
               {isSignUp 
-                ? 'Join the portal to access services and track your community requests.' 
-                : 'Authorized personnel only. Enter your credentials to manage civic assets.'}
+                ? 'Join the community portal to access digital government services.' 
+                : 'Enter your city hall credentials (e.g., admin@Gov.com) to manage civic assets.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
@@ -130,7 +131,7 @@ export function Login() {
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder={isSignUp ? "you@example.com" : "admin@city.gov"} 
+                  placeholder={isSignUp ? "you@example.com" : "admin@Gov.com"} 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -142,6 +143,7 @@ export function Login() {
                   <Input 
                     id="password" 
                     type={showPassword ? "text" : "password"} 
+                    placeholder={isSignUp ? "••••••••" : "admin123"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pr-10"
