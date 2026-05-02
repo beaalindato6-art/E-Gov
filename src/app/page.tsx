@@ -5,13 +5,13 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus, X, Info, Book, MessageSquare, PieChart, Activity, Users } from 'lucide-react';
+import { Globe, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Activity } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
-import { doc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 
-type ViewType = 'dashboard' | 'editor' | 'account' | 'requests';
+type ViewType = 'dashboard' | 'account' | 'requests';
 
 export default function EGovernancePortalApp() {
   const { user, isUserLoading } = useUser();
@@ -41,6 +41,35 @@ export default function EGovernancePortalApp() {
   }, [db, user?.uid]);
   const { data: profile, isLoading: isProfileLoading } = useDoc(userProfileRef);
 
+  // Robust role check
+  const isAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@gov.com';
+
+  // Fetch or Create an initial project for admin
+  useEffect(() => {
+    async function initProject() {
+      if (!db || !user?.uid || !isAdmin || currentProjectId) return;
+      
+      const colRef = collection(db, 'users', user.uid, 'brochureProjects');
+      const q = query(colRef, limit(1));
+      const snapshot = await getDocs(q);
+      
+      if (!snapshot.empty) {
+        setCurrentProjectId(snapshot.docs[0].id);
+      } else {
+        const docRef = await addDoc(colRef, {
+          name: "Main Portal Brochure",
+          status: 'Draft',
+          userId: user.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          content: initialBrochureState
+        });
+        setCurrentProjectId(docRef.id);
+      }
+    }
+    initProject();
+  }, [db, user?.uid, isAdmin, currentProjectId]);
+
   // Active Project Document
   const activeProjectRef = useMemoFirebase(() => {
     if (!db || !user?.uid || !currentProjectId) return null;
@@ -54,9 +83,6 @@ export default function EGovernancePortalApp() {
       setBrochureData(loadedProject.content || initialBrochureState);
     }
   }, [loadedProject]);
-
-  // Robust role check
-  const isAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@gov.com';
 
   if (isUserLoading || (user && isProfileLoading)) {
     return (
@@ -83,34 +109,6 @@ export default function EGovernancePortalApp() {
         updatedAt: serverTimestamp()
       });
     }
-  };
-
-  const handleCreateProject = async () => {
-    if (!db || !user?.uid) return;
-    try {
-      const colRef = collection(db, 'users', user.uid, 'brochureProjects');
-      const docRef = await addDoc(colRef, {
-        name: `New Portal Brochure ${new Date().toLocaleDateString()}`,
-        status: 'Draft',
-        userId: user.uid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        content: initialBrochureState
-      });
-      setCurrentProjectId(docRef.id);
-      setView('editor');
-      toast({
-        title: "Success",
-        description: "New project initialized in municipal ledger.",
-      });
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const handleSelectProject = (id: string) => {
-    setCurrentProjectId(id);
-    setView('editor');
   };
 
   const handleLogout = () => signOut(auth);
@@ -144,25 +142,13 @@ export default function EGovernancePortalApp() {
               </button>
               
               {isAdmin && (
-                <>
-                  <button 
-                    onClick={() => {
-                      if (currentProjectId) setView('editor');
-                      else handleCreateProject();
-                    }}
-                    className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'editor' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
-                  >
-                    <Layout className="w-5 h-5" />
-                    <span>Brochure Editor</span>
-                  </button>
-                  <button 
-                    onClick={() => setView('requests')}
-                    className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'requests' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
-                  >
-                    <FileText className="w-5 h-5" />
-                    <span>Service Requests</span>
-                  </button>
-                </>
+                <button 
+                  onClick={() => setView('requests')}
+                  className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'requests' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
+                >
+                  <FileText className="w-5 h-5" />
+                  <span>Service Requests</span>
+                </button>
               )}
             </div>
 
@@ -187,7 +173,7 @@ export default function EGovernancePortalApp() {
               </button>
             </div>
 
-            {isAdmin && view === 'editor' && (
+            {isAdmin && view === 'dashboard' && (
               <div className="pt-6 border-t border-border/40">
                 <AIControlPanel 
                   currentData={brochureData} 
@@ -219,14 +205,13 @@ export default function EGovernancePortalApp() {
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC]">
-          {/* Operational Navbar Header */}
           <header className="h-24 border-b border-border/40 bg-white/80 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between px-10 shrink-0">
             <div className="flex items-center gap-8">
               <SidebarTrigger className="hover:bg-muted rounded-lg" />
               <div className="h-10 w-px bg-border/20 mx-2" />
               <div className="flex flex-col">
                 <h2 className="text-base font-black text-[#0F172A] tracking-tighter uppercase">
-                  {view === 'dashboard' ? 'Personnel Management Hub' : view === 'account' ? 'Account Settings' : view === 'requests' ? 'Service Request Ledger' : 'Brochure Editor'}
+                  {view === 'dashboard' ? 'Municipal Overview' : view === 'account' ? 'Account Settings' : 'Service Request Ledger'}
                 </h2>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
@@ -236,7 +221,7 @@ export default function EGovernancePortalApp() {
                 </div>
               </div>
             </div>
-            {isAdmin && view === 'editor' && (
+            {isAdmin && view === 'dashboard' && (
               <Badge variant="outline" className="text-[9px] uppercase font-black tracking-widest bg-secondary/5 text-secondary border-secondary/20 px-4 py-1.5">Live Assets Active</Badge>
             )}
             <div className="flex items-center gap-4">
@@ -249,7 +234,27 @@ export default function EGovernancePortalApp() {
           <main className="flex-1 overflow-auto p-12 lg:p-16">
             {view === 'dashboard' ? (
               isAdmin ? (
-                <ProjectDashboard viewMode="analytics" />
+                <div className="max-w-[1500px] mx-auto space-y-16 animate-in fade-in duration-700">
+                  <ProjectDashboard viewMode="analytics" />
+                  
+                  <div className="pt-16 border-t border-border/40">
+                    <div className="flex flex-col items-center mb-12">
+                      <h3 className="text-4xl font-black text-[#0F172A] tracking-tighter">Brochure Designer</h3>
+                      <p className="text-muted-foreground font-medium text-lg mt-2">Design professional civic communication assets.</p>
+                    </div>
+                    
+                    {isProjectLoading ? (
+                      <div className="flex flex-col items-center justify-center h-96 gap-6 bg-white rounded-3xl border border-dashed border-border/60">
+                        <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+                        <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em]">Synchronizing Design Ledger</p>
+                      </div>
+                    ) : (
+                      <div className="relative group">
+                        <BrochurePreview data={brochureData} />
+                      </div>
+                    )}
+                  </div>
+                </div>
               ) : (
                 <CitizenDashboard />
               )
@@ -295,32 +300,10 @@ export default function EGovernancePortalApp() {
                   </CardContent>
                 </Card>
               </div>
-            ) : view === 'requests' ? (
-              isAdmin && (
+            ) : (
+              isAdmin && view === 'requests' && (
                 <div className="max-w-[1500px] mx-auto animate-in fade-in duration-700">
                   <ProjectDashboard viewMode="requests" />
-                </div>
-              )
-            ) : (
-              isAdmin && (
-                <div className="max-w-[1500px] mx-auto space-y-12 animate-in fade-in duration-1000">
-                  <div className="flex justify-center mb-10">
-                    <div className="text-center">
-                      <h2 className="text-5xl font-black text-[#0F172A] tracking-tighter">Brochure Editor</h2>
-                      <p className="text-muted-foreground font-medium text-lg mt-2">Active Project: {loadedProject?.name || 'Loading...'}</p>
-                    </div>
-                  </div>
-                  
-                  {isProjectLoading ? (
-                    <div className="flex flex-col items-center justify-center h-96 gap-6 bg-white rounded-3xl border border-dashed border-border/60">
-                      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-                      <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em]">Synchronizing with Ledger</p>
-                    </div>
-                  ) : (
-                    <div className="relative group">
-                      <BrochurePreview data={brochureData} />
-                    </div>
-                  )}
                 </div>
               )
             )}
@@ -332,7 +315,7 @@ export default function EGovernancePortalApp() {
             <DialogHeader className="p-12 bg-[#0F172A] text-white">
               <DialogTitle className="flex items-center gap-5 text-4xl font-black uppercase tracking-tight">
                 <HelpCircle className="w-12 h-12 text-secondary" />
-                E-Governance Portal Hub
+                E-Governance Hub
               </DialogTitle>
               <DialogDescription className="font-bold text-white/50 tracking-[0.2em] mt-4 uppercase text-xs">
                 Official Personnel Knowledge Base • System v2.1.0
@@ -347,7 +330,7 @@ export default function EGovernancePortalApp() {
                   <h3 className="font-black text-[#0F172A] uppercase text-base tracking-widest">Personnel Protocols</h3>
                 </div>
                 <p className="text-base text-foreground/70 leading-relaxed font-medium pl-16">
-                  Authorized users can leverage the AI Control Panel to architect professional civic brochures.
+                  Authorized users can leverage the AI Control Panel in the dashboard sidebar to architect professional civic brochures.
                 </p>
               </section>
             </div>
