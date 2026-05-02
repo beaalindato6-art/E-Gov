@@ -36,7 +36,6 @@ export default function EGovernancePortalApp() {
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
   
-  // Profile Edit State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
