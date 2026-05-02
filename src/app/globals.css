@@ -10,20 +10,20 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 11%; /* Premium Navy */
+    --primary: 201 60% 25%; /* Deep Teal/Blue from header */
     --primary-foreground: 210 40% 98%;
-    --secondary: 142 71% 45%; /* Success Green */
+    --secondary: 158 45% 65%; /* Light Green from Applications card */
     --secondary-foreground: 210 40% 98%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 181 40% 50%; /* Teal from Satisfaction card */
+    --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222 47% 11%;
-    --radius: 1rem;
+    --ring: 201 60% 25%;
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -35,7 +35,7 @@
     --popover-foreground: 210 40% 98%;
     --primary: 210 40% 98%;
     --primary-foreground: 222 47% 11%;
-    --secondary: 142 71% 45%;
+    --secondary: 158 45% 65%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -54,10 +54,10 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#FDFDFD] text-foreground font-body;
+    @apply bg-[#F4F7F9] text-foreground font-body;
   }
 }
 
 .dashboard-card {
-  @apply bg-white rounded-[2.5rem] border-none shadow-[0_10px_40px_-15px_rgba(0,0,0,0.08)] transition-all hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.12)];
+  @apply bg-white rounded-2xl border-none shadow-sm transition-all hover:shadow-md;
 }
