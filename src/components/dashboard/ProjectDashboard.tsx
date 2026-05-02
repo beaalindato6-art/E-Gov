@@ -31,13 +31,12 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
           <h1 className="text-3xl font-extrabold text-primary tracking-tight">Project Dashboard</h1>
           <p className="text-muted-foreground text-sm">Manage your civic communication assets and tracking.</p>
         </div>
-        <Button onClick={onStartNew} className="bg-primary hover:bg-primary/90 flex items-center gap-2">
+        <Button onClick={onStartNew} className="bg-primary hover:bg-primary/90 flex items-center gap-2 shadow-lg shadow-primary/20">
           <Plus className="w-4 h-4" />
           Create New Brochure
         </Button>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, i) => (
           <Card key={i} className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
@@ -59,7 +58,6 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Activity */}
         <Card className="lg:col-span-2 border-border/50 shadow-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -103,7 +101,6 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
           </CardContent>
         </Card>
 
-        {/* Quick Actions / Tips */}
         <div className="space-y-6">
           <Card className="border-primary/20 bg-primary/5 shadow-none">
             <CardHeader>

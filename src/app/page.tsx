@@ -5,15 +5,31 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, Plus, BarChart3, Clock } from 'lucide-react';
-import { Toaster } from '@/components/ui/toaster';
+import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2 } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { Login } from '@/components/auth/Login';
 
 type ViewType = 'dashboard' | 'editor';
 
 export default function CivicPromoterApp() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const [view, setView] = useState<ViewType>('dashboard');
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
+
+  if (isUserLoading) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login />;
+  }
 
   const handleUpdate = (updates: Partial<BrochureState>) => {
     setBrochureData(prev => ({ ...prev, ...updates }));
@@ -21,6 +37,7 @@ export default function CivicPromoterApp() {
 
   const navigateToEditor = () => setView('editor');
   const navigateToDashboard = () => setView('dashboard');
+  const handleLogout = () => signOut(auth);
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -67,7 +84,7 @@ export default function CivicPromoterApp() {
             )}
 
             <div className="pt-4 border-t">
-              <p className="text-[10px] font-bold text-muted-foreground px-4 py-2 uppercase tracking-widest">Project Management</p>
+              <p className="text-[10px] font-bold text-muted-foreground px-4 py-2 uppercase tracking-widest">Settings</p>
               <div className="space-y-1 px-2">
                 <button className="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors">
                   <div className="flex items-center gap-2">
@@ -79,9 +96,18 @@ export default function CivicPromoterApp() {
                 <button className="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors">
                   <div className="flex items-center gap-2">
                     <Settings className="w-4 h-4 text-primary" />
-                    <span>Account Settings</span>
+                    <span>Account</span>
                   </div>
                   <ChevronRight className="w-3 h-3 text-muted-foreground" />
+                </button>
+                <button 
+                  onClick={handleLogout}
+                  className="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <LogOut className="w-4 h-4" />
+                    <span>Logout</span>
+                  </div>
                 </button>
               </div>
             </div>
@@ -91,13 +117,13 @@ export default function CivicPromoterApp() {
               <HelpCircle className="w-4 h-4" />
               <span>Help Center</span>
             </button>
-            <div className="flex items-center gap-3 px-4 py-2 bg-muted/50 rounded-lg">
-              <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white text-xs font-bold">
-                JD
+            <div className="flex items-center gap-3 px-4 py-2 bg-muted/50 rounded-lg overflow-hidden">
+              <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white text-xs font-bold shrink-0">
+                {user.email?.[0].toUpperCase() || 'A'}
               </div>
               <div className="overflow-hidden">
-                <p className="text-xs font-bold truncate">John Doe</p>
-                <p className="text-[10px] text-muted-foreground truncate">City Admin</p>
+                <p className="text-xs font-bold truncate">{user.email || 'Admin User'}</p>
+                <p className="text-[10px] text-muted-foreground truncate uppercase tracking-tighter">Authorized Personnel</p>
               </div>
             </div>
           </div>
@@ -113,7 +139,7 @@ export default function CivicPromoterApp() {
                   {view === 'dashboard' ? 'Overview' : 'Brochure Editor'}
                 </h2>
                 <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                  {view === 'dashboard' ? 'Welcome back, John' : 'Drafting: City Portal 2024'}
+                  {view === 'dashboard' ? 'Welcome to Civic Hub' : 'Drafting: City Portal 2024'}
                 </p>
               </div>
             </div>
@@ -127,7 +153,7 @@ export default function CivicPromoterApp() {
             )}
           </header>
 
-          <main className="flex-1 overflow-auto p-4 md:p-8 scrollbar-hide">
+          <main className="flex-1 overflow-auto p-4 md:p-8">
             {view === 'dashboard' ? (
               <ProjectDashboard onStartNew={navigateToEditor} />
             ) : (
@@ -146,7 +172,6 @@ export default function CivicPromoterApp() {
           </main>
         </SidebarInset>
       </div>
-      <Toaster />
     </SidebarProvider>
   );
 }
