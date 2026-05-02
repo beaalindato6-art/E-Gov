@@ -5,13 +5,13 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus, X, Info, Book, MessageSquare, PieChart } from 'lucide-react';
+import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus, X, Info, Book, MessageSquare, PieChart, Activity } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
-import { doc, collection, addDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -210,22 +210,31 @@ export default function CivicPromoterApp() {
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC]">
-          <header className="h-20 border-b border-border/40 bg-white/80 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between px-10 shrink-0">
+          {/* Operational Navbar Header */}
+          <header className="h-24 border-b border-border/40 bg-white/80 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between px-10 shrink-0">
             <div className="flex items-center gap-8">
               <SidebarTrigger className="hover:bg-muted rounded-lg" />
-              <div className="h-8 w-px bg-border/20 mx-2" />
+              <div className="h-10 w-px bg-border/20 mx-2" />
               <div className="flex flex-col">
-                <h2 className="text-sm font-black text-[#0F172A] tracking-tight">
+                <h2 className="text-base font-black text-[#0F172A] tracking-tighter uppercase">
                   {view === 'dashboard' ? 'Personnel Management Hub' : view === 'account' ? 'Account Settings' : 'Brochure Editor'}
                 </h2>
-                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 opacity-60">
-                  {view === 'dashboard' ? 'SYSTEM STATUS: OPERATIONAL' : 'Operational Node'}
-                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                  <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] opacity-60">
+                    SYSTEM STATUS: OPERATIONAL
+                  </p>
+                </div>
               </div>
             </div>
             {isAdmin && view === 'editor' && (
-              <Badge variant="outline" className="text-[9px] uppercase font-black tracking-widest bg-secondary/5 text-secondary border-secondary/20 px-3 py-1">Live Editing</Badge>
+              <Badge variant="outline" className="text-[9px] uppercase font-black tracking-widest bg-secondary/5 text-secondary border-secondary/20 px-4 py-1.5">Live Assets Active</Badge>
             )}
+            <div className="flex items-center gap-4">
+              <button className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-[#0F172A] hover:bg-muted transition-colors">
+                <Activity className="w-4 h-4" />
+              </button>
+            </div>
           </header>
 
           <main className="flex-1 overflow-auto p-12 lg:p-16">
