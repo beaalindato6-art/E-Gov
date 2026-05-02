@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -16,11 +16,17 @@ import {
   Layout, 
   FileCheck,
   TrendingUp,
+  History,
+  Lock,
+  Mail,
+  MoreVertical
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
 
 interface ProjectDashboardProps {
   onStartNew: () => void;
@@ -30,6 +36,9 @@ interface ProjectDashboardProps {
 export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboardProps) {
   const { user } = useUser();
   const db = useFirestore();
+  const { toast } = useToast();
+
+  const [activeModal, setActiveModal] = useState<'analytics' | 'team' | 'security' | 'published' | null>(null);
 
   const projectsQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -42,15 +51,21 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
   const { data: projects, isLoading } = useCollection(projectsQuery);
 
   const adminActions = [
-    { name: 'New Brochure', icon: Plus, color: 'text-primary', description: 'Start a fresh draft' },
-    { name: 'View Published', icon: FileCheck, color: 'text-secondary', description: 'Check live assets' },
-    { name: 'Analytics', icon: BarChart3, color: 'text-blue-600', description: 'Monitor engagement' },
-    { name: 'Team Access', icon: Users, color: 'text-purple-600', description: 'Manage permissions' },
-    { name: 'Security', icon: ShieldCheck, color: 'text-muted-foreground', description: 'Audit logs' },
+    { id: 'new', name: 'New Brochure', icon: Plus, color: 'text-primary', description: 'Start a fresh draft' },
+    { id: 'published', name: 'View Published', icon: FileCheck, color: 'text-secondary', description: 'Check live assets' },
+    { id: 'analytics', name: 'Analytics', icon: BarChart3, color: 'text-blue-600', description: 'Monitor engagement' },
+    { id: 'team', name: 'Team Access', icon: Users, color: 'text-purple-600', description: 'Manage permissions' },
+    { id: 'security', name: 'Security', icon: ShieldCheck, color: 'text-slate-500', description: 'Audit logs' },
   ];
+
+  const handleAction = (id: string) => {
+    if (id === 'new') onStartNew();
+    else setActiveModal(id as any);
+  };
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-10 animate-in fade-in duration-500">
+      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div className="space-y-1">
           <h1 className="text-4xl font-extrabold text-[#0F172A] tracking-tight">Admin Management Hub</h1>
@@ -65,9 +80,10 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
         </Button>
       </div>
 
+      {/* Task Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {adminActions.map((link, i) => (
-          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-xl border-border/40 bg-white" onClick={() => i === 0 ? onStartNew() : null}>
+          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-xl border-border/40 bg-white" onClick={() => handleAction(link.id)}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">Task</span>
               <link.icon className={`w-5 h-5 ${link.color} opacity-80 group-hover:scale-110 transition-transform`} />
@@ -82,7 +98,9 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
         ))}
       </div>
 
+      {/* Main Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Projects List */}
         <Card className="lg:col-span-8 border-border/40 shadow-sm bg-white overflow-hidden rounded-xl">
           <CardHeader className="pb-6 border-b border-border/50">
             <div className="flex items-center justify-between">
@@ -145,6 +163,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           </CardContent>
         </Card>
 
+        {/* Sidebar Widgets */}
         <div className="lg:col-span-4 space-y-6">
           <Card className="border-secondary/10 bg-[#E6F4EA] shadow-none relative overflow-hidden group border-2 rounded-2xl p-2">
             <CardHeader className="pb-2">
@@ -183,6 +202,147 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           </Card>
         </div>
       </div>
+
+      {/* Analytics Modal */}
+      <Dialog open={activeModal === 'analytics'} onOpenChange={() => setActiveModal(null)}>
+        <DialogContent className="sm:max-w-[700px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-[#0F172A] tracking-tight">
+              <BarChart3 className="w-6 h-6 text-blue-600" />
+              Engagement Analytics
+            </DialogTitle>
+            <DialogDescription className="font-medium">
+              Consolidated real-time metrics for all distributed civic assets.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-8 grid grid-cols-3 gap-6">
+            <Card className="p-6 bg-blue-50/50 border-blue-100">
+              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">Total Scans</p>
+              <p className="text-3xl font-black text-[#0F172A]">14,208</p>
+              <p className="text-[10px] text-green-600 font-bold mt-2">↑ 12% from last week</p>
+            </Card>
+            <Card className="p-6 bg-purple-50/50 border-purple-100">
+              <p className="text-[10px] font-black text-purple-600 uppercase tracking-widest mb-1">Avg. Read Time</p>
+              <p className="text-3xl font-black text-[#0F172A]">4m 12s</p>
+              <p className="text-[10px] text-green-600 font-bold mt-2">↑ 5% optimization</p>
+            </Card>
+            <Card className="p-6 bg-green-50/50 border-green-100">
+              <p className="text-[10px] font-black text-green-600 uppercase tracking-widest mb-1">Conversion</p>
+              <p className="text-3xl font-black text-[#0F172A]">68%</p>
+              <p className="text-[10px] text-green-600 font-bold mt-2">Target achieved</p>
+            </Card>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setActiveModal(null)} className="bg-primary text-white font-black">Export Detailed Report</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Team Modal */}
+      <Dialog open={activeModal === 'team'} onOpenChange={() => setActiveModal(null)}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-[#0F172A] tracking-tight">
+              <Users className="w-6 h-6 text-purple-600" />
+              Department Personnel
+            </DialogTitle>
+            <DialogDescription className="font-medium">
+              Manage authorized access levels for municipal staff.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-6 space-y-4">
+            {[
+              { name: 'Admin User', email: 'admin@gov.com', role: 'System Admin', avatar: 'AU' },
+              { name: 'Marcus Chen', email: 'm.chen@gov.com', role: 'Editor', avatar: 'MC' },
+              { name: 'Sarah Lopez', email: 's.lopez@gov.com', role: 'Reviewer', avatar: 'SL' },
+            ].map((staff, i) => (
+              <div key={i} className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">{staff.avatar}</div>
+                  <div>
+                    <p className="text-sm font-black text-[#0F172A]">{staff.name}</p>
+                    <p className="text-xs text-muted-foreground">{staff.email}</p>
+                  </div>
+                </div>
+                <Badge variant="outline" className="text-[10px] font-black px-3">{staff.role}</Badge>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button className="bg-primary text-white font-black w-full py-6">
+              <Plus className="w-4 h-4 mr-2" /> Add Department Staff
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Security Modal */}
+      <Dialog open={activeModal === 'security'} onOpenChange={() => setActiveModal(null)}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-[#0F172A] tracking-tight">
+              <ShieldCheck className="w-6 h-6 text-slate-500" />
+              Security Audit Trail
+            </DialogTitle>
+            <DialogDescription className="font-medium">
+              Immutable logs of all administrative modifications and access events.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-6 space-y-4 max-h-[400px] overflow-y-auto pr-2">
+            {[
+              { event: 'Project Created', user: 'admin@gov.com', time: '2 mins ago', level: 'INFO' },
+              { event: 'Auth Token Refresh', user: 'system', time: '15 mins ago', level: 'SECURE' },
+              { event: 'Document Published', user: 'admin@gov.com', time: '1 hour ago', level: 'ACTION' },
+              { event: 'Login Attempt Successful', user: 'm.chen@gov.com', time: '3 hours ago', level: 'AUTH' },
+            ].map((log, i) => (
+              <div key={i} className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border/40 group">
+                <div className="flex items-center gap-4">
+                  <History className="w-4 h-4 text-muted-foreground opacity-40 group-hover:opacity-100 transition-opacity" />
+                  <div>
+                    <p className="text-xs font-black text-[#0F172A]">{log.event}</p>
+                    <p className="text-[10px] text-muted-foreground">{log.user} • {log.time}</p>
+                  </div>
+                </div>
+                <Badge variant="outline" className="text-[8px] font-black tracking-widest">{log.level}</Badge>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setActiveModal(null)} className="bg-[#0F172A] text-white font-black w-full py-6">
+              View Full Audit Logs
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Published Modal */}
+      <Dialog open={activeModal === 'published'} onOpenChange={() => setActiveModal(null)}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-[#0F172A] tracking-tight">
+              <FileCheck className="w-6 h-6 text-secondary" />
+              Published Assets
+            </DialogTitle>
+            <DialogDescription className="font-medium">
+              Viewing all brochures currently active in the public domain.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
+            <div className="w-20 h-20 bg-secondary/5 rounded-full flex items-center justify-center border border-secondary/20">
+              <FileCheck className="w-10 h-10 text-secondary opacity-30" />
+            </div>
+            <div>
+              <p className="text-sm font-black text-[#0F172A]">No Published Assets Found</p>
+              <p className="text-xs text-muted-foreground max-w-[300px] mt-1">
+                You currently have {projects?.length || 0} drafts. Finalize a brochure in the editor to publish it.
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setActiveModal(null)} variant="outline" className="w-full font-bold">Return to Ledger</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
