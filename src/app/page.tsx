@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Activity, Sparkles } from 'lucide-react';
+import { Globe, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Activity, Sparkles, PenTool } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 
-type ViewType = 'dashboard' | 'account' | 'requests';
+type ViewType = 'dashboard' | 'account' | 'requests' | 'brochure';
 
 export default function EGovernancePortalApp() {
   const { user, isUserLoading } = useUser();
@@ -142,13 +142,22 @@ export default function EGovernancePortalApp() {
               </button>
               
               {isAdmin && (
-                <button 
-                  onClick={() => setView('requests')}
-                  className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'requests' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
-                >
-                  <FileText className="w-5 h-5" />
-                  <span>Service Requests</span>
-                </button>
+                <>
+                  <button 
+                    onClick={() => setView('brochure')}
+                    className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'brochure' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
+                  >
+                    <PenTool className="w-5 h-5" />
+                    <span>Brochure Designer</span>
+                  </button>
+                  <button 
+                    onClick={() => setView('requests')}
+                    className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'requests' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
+                  >
+                    <FileText className="w-5 h-5" />
+                    <span>Service Requests</span>
+                  </button>
+                </>
               )}
             </div>
 
@@ -202,7 +211,7 @@ export default function EGovernancePortalApp() {
               <div className="h-10 w-px bg-border/20 mx-2" />
               <div className="flex flex-col">
                 <h2 className="text-base font-black text-[#0F172A] tracking-tighter uppercase">
-                  {view === 'dashboard' ? 'Municipal Overview' : view === 'account' ? 'Account Settings' : 'Service Request Ledger'}
+                  {view === 'dashboard' ? 'Municipal Overview' : view === 'brochure' ? 'Brochure Designer' : view === 'account' ? 'Account Settings' : 'Service Request Ledger'}
                 </h2>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
@@ -227,53 +236,53 @@ export default function EGovernancePortalApp() {
               isAdmin ? (
                 <div className="max-w-[1500px] mx-auto space-y-16 animate-in fade-in duration-700">
                   <ProjectDashboard viewMode="analytics" />
-                  
-                  <div className="pt-16 border-t border-border/40">
-                    <div className="flex flex-col items-center mb-12">
-                      <h3 className="text-4xl font-black text-[#0F172A] tracking-tighter">Brochure Designer</h3>
-                      <p className="text-muted-foreground font-medium text-lg mt-2">Design professional civic communication assets.</p>
-                    </div>
-                    
-                    {isProjectLoading ? (
-                      <div className="flex flex-col items-center justify-center h-96 gap-6 bg-white rounded-3xl border border-dashed border-border/60">
-                        <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-                        <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em]">Synchronizing Design Ledger</p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 xl:grid-cols-12 gap-12">
-                        {/* Integrated Controls */}
-                        <div className="xl:col-span-4">
-                          <Card className="border-none shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] rounded-[2rem] overflow-hidden bg-white sticky top-32">
-                            <CardHeader className="p-10 pb-6 border-b border-border/10 bg-[#0F172A] text-white">
-                              <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
-                                  <Sparkles className="w-6 h-6 text-white" />
-                                </div>
-                                <CardTitle className="text-2xl font-black tracking-tight uppercase">Civic Assistant</CardTitle>
-                              </div>
-                              <CardDescription className="text-white/50 font-bold mt-2">Powered by Municipal AI Orchestrator</CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-10">
-                              <AIControlPanel 
-                                currentData={brochureData} 
-                                onContentGenerated={handleUpdate} 
-                              />
-                            </CardContent>
-                          </Card>
-                        </div>
-
-                        {/* Preview Area */}
-                        <div className="xl:col-span-8">
-                          <div className="relative group">
-                            <BrochurePreview data={brochureData} />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
                 </div>
               ) : (
                 <CitizenDashboard />
+              )
+            ) : view === 'brochure' ? (
+              isAdmin && (
+                <div className="max-w-[1500px] mx-auto space-y-16 animate-in fade-in duration-700">
+                  <div className="flex flex-col items-center mb-12">
+                    <h3 className="text-4xl font-black text-[#0F172A] tracking-tighter">Brochure Designer</h3>
+                    <p className="text-muted-foreground font-medium text-lg mt-2">Design professional civic communication assets.</p>
+                  </div>
+                  
+                  {isProjectLoading ? (
+                    <div className="flex flex-col items-center justify-center h-96 gap-6 bg-white rounded-3xl border border-dashed border-border/60">
+                      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+                      <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em]">Synchronizing Design Ledger</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-12">
+                      <div className="xl:col-span-4">
+                        <Card className="border-none shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] rounded-[2rem] overflow-hidden bg-white sticky top-32">
+                          <CardHeader className="p-10 pb-6 border-b border-border/10 bg-[#0F172A] text-white">
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
+                                <Sparkles className="w-6 h-6 text-white" />
+                              </div>
+                              <CardTitle className="text-2xl font-black tracking-tight uppercase">Civic Assistant</CardTitle>
+                            </div>
+                            <CardDescription className="text-white/50 font-bold mt-2">Powered by Municipal AI Orchestrator</CardDescription>
+                          </CardHeader>
+                          <CardContent className="p-10">
+                            <AIControlPanel 
+                              currentData={brochureData} 
+                              onContentGenerated={handleUpdate} 
+                            />
+                          </CardContent>
+                        </Card>
+                      </div>
+
+                      <div className="xl:col-span-8">
+                        <div className="relative group">
+                          <BrochurePreview data={brochureData} />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               )
             ) : view === 'account' ? (
               <div className="max-w-3xl mx-auto space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
@@ -341,7 +350,7 @@ export default function EGovernancePortalApp() {
             <div className="p-12 space-y-12 bg-white">
               <section className="space-y-5">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-primary/5 items-center justify-center flex">
                     <ShieldCheck className="w-7 h-7 text-primary" />
                   </div>
                   <h3 className="font-black text-[#0F172A] uppercase text-base tracking-widest">Personnel Protocols</h3>
