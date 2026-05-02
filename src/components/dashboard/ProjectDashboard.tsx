@@ -29,7 +29,7 @@ interface ProjectDashboardProps {
 }
 
 export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboardProps) {
-  const { user } = useUser();
+  const { user } = user ? useUser() : { user: null }; // Safe access
   const db = useFirestore();
 
   const projectsQuery = useMemoFirebase(() => {
@@ -51,15 +51,15 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
   ];
 
   return (
-    <div className="max-w-[1400px] mx-auto space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-4xl font-extrabold text-primary tracking-tight">Admin Management Hub</h1>
-          <p className="text-muted-foreground text-sm mt-1 font-medium">Authorized access to civic communication and digital assets.</p>
+    <div className="max-w-[1400px] mx-auto space-y-10 animate-in fade-in duration-500">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="space-y-1">
+          <h1 className="text-4xl font-extrabold text-[#0F172A] tracking-tight">Admin Management Hub</h1>
+          <p className="text-muted-foreground text-sm font-medium">Authorized access to civic communication and digital assets.</p>
         </div>
         <Button 
           onClick={onStartNew} 
-          className="bg-primary hover:bg-primary/90 flex items-center gap-2 shadow-xl shadow-primary/20 border-none px-8 py-7 text-sm font-bold rounded-lg transition-transform hover:-translate-y-0.5 active:scale-95"
+          className="bg-[#0F172A] hover:bg-[#1E293B] text-white flex items-center gap-2 shadow-2xl shadow-primary/20 border-none px-8 py-7 text-sm font-bold rounded-lg transition-all hover:-translate-y-0.5"
         >
           <Plus className="w-5 h-5" />
           Create New Project
@@ -69,13 +69,13 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
       {/* Task Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {adminActions.map((link, i) => (
-          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-lg border-border/40 bg-white" onClick={() => i === 0 ? onStartNew() : null}>
+          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-xl border-border/40 bg-white" onClick={() => i === 0 ? onStartNew() : null}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest opacity-40">Task</span>
+              <span className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">Task</span>
               <link.icon className={`w-5 h-5 ${link.color} opacity-80 group-hover:scale-110 transition-transform`} />
             </CardHeader>
             <CardContent className="pt-2">
-              <div className="text-base font-black text-primary group-hover:text-primary/80 transition-colors leading-tight">{link.name}</div>
+              <div className="text-base font-black text-[#0F172A] group-hover:text-primary transition-colors leading-tight">{link.name}</div>
               <p className="text-[10px] text-muted-foreground mt-1 leading-tight font-medium">
                 {link.description}
               </p>
@@ -86,23 +86,23 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Main Project List Area */}
-        <Card className="lg:col-span-8 border-border/40 shadow-sm bg-white overflow-hidden">
-          <CardHeader className="pb-2 border-b border-border/50 bg-muted/5">
+        <Card className="lg:col-span-8 border-border/40 shadow-sm bg-white overflow-hidden rounded-xl">
+          <CardHeader className="pb-6 border-b border-border/50">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-black text-primary tracking-tight">Active Brochures</CardTitle>
-                <CardDescription className="text-xs font-medium">Manage and track your digital brochures in real-time.</CardDescription>
+                <CardTitle className="text-xl font-black text-[#0F172A] tracking-tight">Active Brochures</CardTitle>
+                <CardDescription className="text-xs font-medium mt-1">Manage and track your digital brochures in real-time.</CardDescription>
               </div>
               <div className="relative w-64 hidden sm:block">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search brochures..." className="pl-10 h-10 text-xs border-border/40 bg-muted/20" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
+                <Input placeholder="Search brochures..." className="pl-10 h-10 text-xs border-border/40 bg-muted/20 rounded-lg focus:bg-white" />
               </div>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-32 gap-3">
-                <Loader2 className="h-10 w-10 animate-spin text-primary/20" />
+                <Loader2 className="h-10 w-10 animate-spin text-primary/10" />
                 <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Accessing Secure Ledger...</p>
               </div>
             ) : projects && projects.length > 0 ? (
@@ -114,41 +114,41 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                     onClick={() => onSelectProject(project.id)}
                   >
                     <div className="flex items-center gap-6">
-                      <div className="w-14 h-14 rounded-xl bg-muted/50 flex items-center justify-center shadow-sm border border-border/10 group-hover:bg-white group-hover:scale-105 transition-all">
-                        <FileText className="w-6 h-6 text-primary opacity-40 group-hover:opacity-100" />
+                      <div className="w-14 h-14 rounded-xl bg-muted/50 flex items-center justify-center shadow-sm border border-border/10 group-hover:bg-white transition-all">
+                        <FileText className="w-6 h-6 text-primary opacity-30 group-hover:opacity-100" />
                       </div>
-                      <div>
-                        <h4 className="text-base font-black text-primary group-hover:text-secondary transition-colors tracking-tight">{project.name}</h4>
-                        <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">
+                      <div className="space-y-1">
+                        <h4 className="text-base font-black text-[#0F172A] group-hover:text-primary transition-colors tracking-tight">{project.name}</h4>
+                        <p className="text-[11px] text-muted-foreground font-medium">
                           Edited: {project.updatedAt?.toDate ? project.updatedAt.toDate().toLocaleDateString() : 'Recently'}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6">
-                      <Badge variant={project.status === 'Published' ? 'default' : 'secondary'} className={`text-[10px] uppercase font-black tracking-widest px-4 py-1 rounded-full ${project.status === 'Draft' ? 'bg-secondary text-white' : ''}`}>
-                        {project.status}
+                    <div className="flex items-center gap-8">
+                      <Badge className="bg-secondary text-white hover:bg-secondary text-[9px] uppercase font-black tracking-widest px-4 py-1.5 rounded-full shadow-lg shadow-secondary/20 border-none">
+                        DRAFT
                       </Badge>
-                      <div className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-primary/5 transition-colors">
-                        <Eye className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <div className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-primary/5 transition-colors border border-transparent hover:border-border/50">
+                        <Eye className="w-5 h-5 text-muted-foreground group-hover:text-primary" />
                       </div>
                     </div>
                   </div>
                 ))}
-                <div className="flex justify-center p-6 bg-muted/5">
+                <div className="flex justify-center p-8">
                   <Button 
                     variant="ghost" 
-                    className="text-xs text-muted-foreground hover:text-primary hover:bg-transparent font-black uppercase tracking-widest flex items-center gap-2"
+                    className="text-xs text-muted-foreground hover:text-primary hover:bg-transparent font-black uppercase tracking-[0.2em] flex items-center gap-3"
                   >
                     View All Projects <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="text-center py-32 bg-muted/10">
-                <Layout className="h-16 w-16 text-muted-foreground/20 mx-auto mb-4" />
+              <div className="text-center py-32">
+                <Layout className="h-16 w-16 text-muted-foreground/10 mx-auto mb-4" />
                 <p className="text-lg font-black text-primary">No Projects Found</p>
                 <p className="text-sm text-muted-foreground mb-8">Initialize your first civic brochure draft.</p>
-                <Button onClick={onStartNew} className="font-black px-10 py-6">
+                <Button onClick={onStartNew} className="font-black px-10 py-6 rounded-lg bg-primary">
                   Get Started
                 </Button>
               </div>
@@ -158,50 +158,39 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
         {/* Sidebar Widgets */}
         <div className="lg:col-span-4 space-y-6">
-          <Card className="border-secondary/10 bg-secondary/5 shadow-none relative overflow-hidden group border-2">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/10 rounded-bl-full -mr-8 -mt-8 group-hover:scale-110 transition-transform duration-700" />
-            <CardHeader>
-              <CardTitle className="text-sm font-black text-secondary flex items-center gap-2 tracking-[0.1em] uppercase">
+          <Card className="border-secondary/10 bg-[#E6F4EA] shadow-none relative overflow-hidden group border-2 rounded-2xl p-2">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[11px] font-black text-secondary flex items-center gap-2 tracking-[0.2em] uppercase">
                 <TrendingUp className="w-4 h-4" />
                 Growth Insights
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-2 pb-6">
               <p className="text-[15px] text-secondary/80 leading-relaxed font-bold">
-                Brochures with <strong className="text-secondary font-black underline underline-offset-4">QR Codes</strong> see 45% higher citizen engagement. Bridge the gap between paper and digital instantly.
+                Brochures with <strong className="text-secondary font-black underline underline-offset-4 cursor-help">QR Codes</strong> see 45% higher citizen engagement. Bridge the gap between paper and digital instantly.
               </p>
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 shadow-sm bg-white">
+          <Card className="border-border/40 shadow-sm bg-white rounded-2xl">
             <CardHeader className="pb-4 border-b border-border/50">
-              <CardTitle className="text-[11px] font-black uppercase tracking-[0.2em] opacity-50">System Integrity</CardTitle>
+              <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">System Integrity</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-6">
-              <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border/50">
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)] animate-pulse" />
-                  <span className="text-sm font-black text-primary">API Status</span>
+              <div className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border/40">
+                <div className="flex items-center gap-4">
+                  <div className="w-3 h-3 rounded-full bg-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,0.6)] animate-pulse" />
+                  <span className="text-sm font-black text-[#0F172A]">API Status</span>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-black uppercase bg-white border-border/50">Active</Badge>
+                <Badge variant="outline" className="text-[9px] font-black uppercase bg-white border-border/60 px-3 tracking-widest text-muted-foreground">Active</Badge>
               </div>
-              <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border/50">
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]" />
-                  <span className="text-sm font-black text-primary">Auth Vault</span>
+              <div className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border/40">
+                <div className="flex items-center gap-4">
+                  <div className="w-3 h-3 rounded-full bg-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,0.6)]" />
+                  <span className="text-sm font-black text-[#0F172A]">Auth Vault</span>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-black uppercase bg-white border-border/50">Secure</Badge>
+                <Badge variant="outline" className="text-[9px] font-black uppercase bg-white border-border/60 px-3 tracking-widest text-muted-foreground">Secure</Badge>
               </div>
-              <Button 
-                variant="outline" 
-                className="w-full justify-between text-xs font-black h-14 group bg-white border-border/60 hover:bg-muted/50 rounded-xl transition-all"
-              >
-                <div className="flex items-center">
-                  <ShieldCheck className="w-5 h-5 mr-3 text-primary opacity-40 group-hover:opacity-100" />
-                  <span className="uppercase tracking-widest">Security Protocol</span>
-                </div>
-                <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 translate-x-[-10px] group-hover:translate-x-0 transition-all" />
-              </Button>
             </CardContent>
           </Card>
         </div>
