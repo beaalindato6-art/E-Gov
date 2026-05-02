@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, Send, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { FileText, Send, Clock, CheckCircle2, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -17,11 +17,25 @@ const SERVICE_TYPES = [
   "Business Permit Application",
   "Birth Certificate Request",
   "Marriage Certificate Request",
+  "Death Certificate Request",
   "Building Permit Application",
   "Property Tax Inquiry",
   "Community Tax Certificate (Cedula)",
   "Waste Management Feedback",
-  "Infrastructure Report"
+  "Infrastructure Report",
+  "Zoning Clearance",
+  "Occupational/Working Permit",
+  "Health/Sanitary Permit",
+  "Senior Citizen ID Application",
+  "PWD ID Application",
+  "Solo Parent ID Application",
+  "Mayor's Clearance",
+  "Locational Clearance",
+  "Transfer of Tax Declaration",
+  "Fire Safety Inspection Certificate",
+  "Burial/Financial Assistance (AICS)",
+  "Tricycle Operator's Permit (MTOP)",
+  "Special Use Permit"
 ];
 
 export function CitizenRequestView() {
@@ -84,16 +98,16 @@ export function CitizenRequestView() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700">
+    <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
       <div className="flex flex-col gap-2">
         <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter">Municipal Request Center</h1>
-        <p className="text-muted-foreground font-medium">Submit and monitor your local government service applications.</p>
+        <p className="text-muted-foreground font-medium">Submit and monitor your local government service applications with ease.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Submission Form */}
         <div className="lg:col-span-5">
-          <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white">
+          <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white sticky top-32">
             <CardHeader className="bg-[#1E5A8E] text-white p-10">
               <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-3">
                 <Send className="w-5 h-5" /> New Application
@@ -110,7 +124,7 @@ export function CitizenRequestView() {
                     <SelectTrigger className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10">
                       <SelectValue placeholder="Select a municipal service..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-h-[300px]">
                       {SERVICE_TYPES.map((type) => (
                         <SelectItem key={type} value={type}>{type}</SelectItem>
                       ))}
@@ -155,9 +169,9 @@ export function CitizenRequestView() {
         <div className="lg:col-span-7 space-y-8">
           <div className="flex items-center justify-between px-2">
             <h2 className="text-xl font-black text-[#0F172A] tracking-tight">Recent Submissions</h2>
-            <Badge className="bg-[#1E5A8E]/10 text-[#1E5A8E] border-none font-black text-[10px] uppercase tracking-widest px-3">
+            <div className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#1E5A8E]/10 text-[#1E5A8E] border-none font-black text-[10px] uppercase tracking-widest">
               {requests?.length || 0} Total
-            </Badge>
+            </div>
           </div>
 
           <Card className="border-none shadow-sm rounded-[2.5rem] overflow-hidden bg-white min-h-[500px]">
@@ -196,13 +210,13 @@ export function CitizenRequestView() {
                             <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{req.type}</p>
                           </div>
                         </div>
-                        <Badge className={cn(
-                          "border-none text-[8px] font-black uppercase tracking-widest",
+                        <div className={cn(
+                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border-none text-[8px] font-black uppercase tracking-widest",
                           req.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 
                           req.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-primary/10 text-primary'
                         )}>
                           {req.status}
-                        </Badge>
+                        </div>
                       </div>
                       <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed font-medium">
                         {req.details}
@@ -210,7 +224,7 @@ export function CitizenRequestView() {
                       {req.remarks && (
                         <div className="mt-4 p-4 bg-primary/5 rounded-xl border border-primary/10">
                           <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1 flex items-center gap-2">
-                            <Shield className="w-3 h-3" /> Personnel Remarks
+                            <ShieldCheck className="w-3 h-3" /> Personnel Remarks
                           </p>
                           <p className="text-[11px] text-primary/80 font-bold">{req.remarks}</p>
                         </div>
@@ -225,16 +239,4 @@ export function CitizenRequestView() {
       </div>
     </div>
   );
-}
-
-function Badge({ children, className }: { children: React.ReactNode, className?: string }) {
-  return (
-    <div className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors", className)}>
-      {children}
-    </div>
-  );
-}
-
-function Shield({ className }: { className?: string }) {
-  return <ShieldCheck className={className} />;
 }
