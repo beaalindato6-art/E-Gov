@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -218,15 +217,15 @@ export default function CivicPromoterApp() {
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC] overflow-hidden">
-          <header className="h-20 border-b border-border/40 bg-white/80 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between px-10 shrink-0">
+          <header className="h-24 border-b border-border/40 bg-white/80 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between px-12 shrink-0">
             <div className="flex items-center gap-8">
               <SidebarTrigger className="hover:bg-muted rounded-lg" />
-              <div className="h-8 w-px bg-border/40 mx-2" />
+              <div className="h-10 w-px bg-border/40 mx-2" />
               <div className="flex flex-col">
                 <h2 className="text-sm font-black text-[#0F172A] tracking-tight">
                   {view === 'dashboard' ? (isAdmin ? 'Personnel Management Hub' : 'Citizen Portal') : view === 'account' ? 'Account Settings' : 'Brochure Editor'}
                 </h2>
-                <p className="text-[9px] text-muted-foreground flex items-center gap-2 font-black uppercase tracking-[0.2em] mt-1">
+                <p className="text-[10px] text-muted-foreground flex items-center gap-2 font-bold uppercase tracking-[0.2em] mt-1">
                   {view === 'dashboard' ? `SYSTEM STATUS: OPERATIONAL` : view === 'account' ? 'Manage credentials' : `Active Project: ${loadedProject?.name || 'Loading...'}`}
                 </p>
               </div>
