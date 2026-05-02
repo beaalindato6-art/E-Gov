@@ -2,13 +2,13 @@
 
 import React, { useState } from 'react';
 import { useAuth, useFirestore } from '@/firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Globe, Shield, Loader2, Key, UserPlus, LogIn, Eye, EyeOff, Users } from 'lucide-react';
+import { Globe, Shield, Loader2, UserPlus, Eye, EyeOff, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -67,21 +67,6 @@ export function Login() {
         variant: "destructive",
         title: isSignUp ? "Registration Failed" : "Authentication Failed",
         description: error.message || "Please check your credentials.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAnonymousLogin = async () => {
-    setLoading(true);
-    try {
-      await signInAnonymously(auth);
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Guest Access Failed",
-        description: "Could not initiate guest session.",
       });
     } finally {
       setLoading(false);
@@ -182,36 +167,18 @@ export function Login() {
                   <><Shield className="w-4 h-4 mr-2" /> Admin Sign In</>
                 )}
               </Button>
+              
+              <div className="pt-2 text-center">
+                <button 
+                  type="button"
+                  onClick={() => setIsSignUp(!isSignUp)}
+                  className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4"
+                >
+                  {isSignUp ? "Already have an account? Sign In" : "Not an admin? Register as a Citizen"}
+                </button>
+              </div>
             </form>
           </CardContent>
-          <div className="px-6 pb-6 text-center space-y-4">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-muted-foreground">Verification</span>
-              </div>
-            </div>
-            
-            <Button 
-              variant="ghost" 
-              className="w-full text-xs hover:bg-muted" 
-              onClick={() => setIsSignUp(!isSignUp)}
-              disabled={loading}
-            >
-              {isSignUp ? (
-                <><LogIn className="w-3 h-3 mr-2" /> Switching to Admin Login?</>
-              ) : (
-                <><Users className="w-3 h-3 mr-2" /> Not an admin? Register as a Citizen</>
-              )}
-            </Button>
-
-            <Button variant="outline" className="w-full border-dashed" onClick={handleAnonymousLogin} disabled={loading}>
-              <Key className="w-4 h-4 mr-2" />
-              Quick Guest Access
-            </Button>
-          </div>
           <CardFooter className="bg-muted/50 py-4 flex justify-center">
             <p className="text-[10px] text-muted-foreground flex items-center gap-1.5 uppercase font-bold tracking-widest">
               <Shield className="w-3 h-3" /> Secure Government Access Protocol
