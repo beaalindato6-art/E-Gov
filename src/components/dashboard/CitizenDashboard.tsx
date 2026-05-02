@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X, FileCheck, Newspaper } from 'lucide-react';
+import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X, FileCheck, Newspaper, BookOpen, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -23,8 +23,10 @@ export function CitizenDashboard() {
   const { toast } = useToast();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
   const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
+  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
   const [activeService, setActiveService] = useState<string | null>(null);
   const [selectedNews, setSelectedNews] = useState<any>(null);
+  const [activeDocType, setActiveDocType] = useState<'handbook' | 'privacy' | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestType, setRequestType] = useState<string>("");
   
@@ -76,7 +78,7 @@ export function CitizenDashboard() {
       setRequestType("");
       setIsServiceModalOpen(true);
     } else if (name === 'Latest Announcements' || name === 'View All Announcements') {
-      setSelectedNews(communityNews[0]); // Default to first or specific list
+      setSelectedNews(communityNews[0]);
       setIsNewsModalOpen(true);
     } else if (name === 'Locate Offices') {
       toast({
@@ -84,6 +86,11 @@ export function CitizenDashboard() {
         description: "Mapping city offices... Viewing Central City Hall, District 1, and Health Hub locations.",
       });
     }
+  };
+
+  const handleDocOpen = (type: 'handbook' | 'privacy') => {
+    setActiveDocType(type);
+    setIsDocModalOpen(true);
   };
 
   const handleNewsClick = (news: any) => {
@@ -128,7 +135,6 @@ export function CitizenDashboard() {
         </div>
         <Button 
           onClick={() => {
-            toast({ title: "Portal Access", description: "Navigating to official government resource directory..." });
             window.open('https://www.google.com/search?q=official+government+portal', '_blank');
           }}
           className="bg-secondary hover:bg-secondary/90 flex items-center gap-2 shadow-lg shadow-secondary/20 border-none px-6 py-6 text-sm font-bold"
@@ -214,7 +220,7 @@ export function CitizenDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30" 
-                onClick={() => toast({ title: "Citizen Handbook", description: "Opening interactive handbook. Accessing city guidelines..." })}
+                onClick={() => handleDocOpen('handbook')}
               >
                 <span className="flex items-center"><FileText className="w-4 h-4 mr-3 text-primary opacity-60" /> Citizen Handbook</span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -222,7 +228,7 @@ export function CitizenDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30" 
-                onClick={() => toast({ title: "Privacy Policy", description: "Accessing privacy protocol and data protection statement..." })}
+                onClick={() => handleDocOpen('privacy')}
               >
                 <span className="flex items-center"><Info className="w-4 h-4 mr-3 text-primary opacity-60" /> Privacy Policy</span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -298,6 +304,72 @@ export function CitizenDashboard() {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Document Viewer Modal (Handbook / Privacy) */}
+      <Dialog open={isDocModalOpen} onOpenChange={setIsDocModalOpen}>
+        <DialogContent className="sm:max-w-[650px] max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-primary uppercase tracking-tight">
+              {activeDocType === 'handbook' ? (
+                <><BookOpen className="w-6 h-6 text-secondary" /> Resident Handbook</>
+              ) : (
+                <><ShieldCheck className="w-6 h-6 text-secondary" /> Privacy Protocol</>
+              )}
+            </DialogTitle>
+            <DialogDescription className="font-bold text-primary opacity-60">
+              Official Digital Publication • City Government Archives
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-8 space-y-6">
+            {activeDocType === 'handbook' ? (
+              <>
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-primary border-b pb-2">CHAPTER 1: PORTAL NAVIGATION</h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    Welcome to the digital frontier of our city. This portal is designed for accessibility. Residents can navigate through 'Permits', 'Certificates', and 'Announcements' with a single click. Our AI-driven search assists in finding specific civic services instantly.
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-primary border-b pb-2">CHAPTER 2: SERVICE TIMELINES</h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    Most standard requests are processed within 3-5 business days. Real-time tracking allows you to see the exact department handling your request. If a request exceeds the timeline, you may use the 'Feedback Hub' for immediate escalation.
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-primary border-b pb-2">CHAPTER 3: COMMUNITY ENGAGEMENT</h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    The 'Announcements' section is the pulse of our city. Stay updated on town halls, health initiatives, and community development projects. Your participation drives our transparency mission.
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-primary border-b pb-2">1. DATA ENCRYPTION STANDARDS</h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    CivicPromoter utilizes AES-256 bit encryption for all data at rest and TLS 1.3 for data in transit. Your personal identification numbers and sensitive documents are stored in a secure, isolated vault environment.
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-primary border-b pb-2">2. INFORMATION USAGE</h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    The city government uses collected data exclusively for service processing and community statistics. We do not share resident information with third-party commercial entities. All data access is strictly logged and audited.
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-primary border-b pb-2">3. YOUR RIGHTS</h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    Residents have the right to review their digital records, request corrections, and understand how their data influences civic decision-making. Access requests can be made via the 'Account Settings' portal.
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+          <DialogFooter className="bg-muted/30 p-4 -mx-6 -mb-6 border-t">
+            <Button onClick={() => setIsDocModalOpen(false)} className="bg-primary text-white font-black px-12">Close Document</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

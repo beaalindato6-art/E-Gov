@@ -6,7 +6,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus } from 'lucide-react';
+import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus, X, Info, Book } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
 type ViewType = 'dashboard' | 'editor' | 'account';
 
@@ -31,6 +32,7 @@ export default function CivicPromoterApp() {
   const [view, setView] = useState<ViewType>('dashboard');
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   // User Profile
   const userProfileRef = useMemoFirebase(() => {
@@ -122,7 +124,7 @@ export default function CivicPromoterApp() {
               <div>
                 <h1 className="text-lg font-bold text-primary tracking-tight">CivicPromoter</h1>
                 <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-widest">
-                  {isAdmin ? 'Admin Portal' : 'Citizen Portal'}
+                  {isAdmin ? 'Authorized Personnel' : 'Resident'}
                 </p>
               </div>
             </div>
@@ -186,7 +188,7 @@ export default function CivicPromoterApp() {
           </SidebarContent>
           <div className="mt-auto p-4 border-t space-y-2">
             <button 
-              onClick={() => toast({ title: "Help Center", description: "Loading civic support documentation..." })}
+              onClick={() => setIsHelpOpen(true)}
               className="flex items-center gap-2 w-full px-4 py-2 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
             >
               <HelpCircle className="w-4 h-4" />
@@ -292,7 +294,69 @@ export default function CivicPromoterApp() {
             )}
           </main>
         </SidebarInset>
+
+        <Dialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
+          <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-2xl font-black text-primary">
+                <HelpCircle className="w-6 h-6 text-secondary" />
+                CivicPromoter Help Center
+              </DialogTitle>
+              <DialogDescription className="font-medium">
+                Comprehensive guide to using the E-Governance Portal tools.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-6 py-6 border-y my-2">
+              <section className="space-y-2">
+                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-sm tracking-widest">
+                  <Layout className="w-4 h-4" /> Managing Brochures (Admins)
+                </h3>
+                <p className="text-sm text-foreground/80 leading-relaxed">
+                  As authorized personnel, you can create and modify brochures for government services. Use the <strong>AI Assistant</strong> in the sidebar to generate professional copy based on your mission statement.
+                </p>
+              </section>
+              <section className="space-y-2">
+                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-sm tracking-widest">
+                  <CheckCircle2 className="w-4 h-4 text-secondary" /> Citizen Services
+                </h3>
+                <p className="text-sm text-foreground/80 leading-relaxed">
+                  Residents can request permits and certificates through their dashboard. Each submission is assigned a unique <strong>Tracking ID</strong> for real-time status monitoring.
+                </p>
+              </section>
+              <section className="space-y-2">
+                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-sm tracking-widest">
+                  <ShieldCheck className="w-4 h-4" /> Security & Privacy
+                </h3>
+                <p className="text-sm text-foreground/80 leading-relaxed">
+                  Our portal uses bank-grade encryption for all civic data. All personal information is handled according to the National Data Protection Act.
+                </p>
+              </section>
+            </div>
+            <DialogFooter>
+              <Button onClick={() => setIsHelpOpen(false)} className="bg-primary text-white font-bold px-8">Got it</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </SidebarProvider>
+  );
+}
+
+function CheckCircle2({ className }: { className?: string }) {
+  return (
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+    >
+      <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+    </svg>
   );
 }
