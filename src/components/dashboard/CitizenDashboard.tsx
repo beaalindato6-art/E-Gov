@@ -11,12 +11,20 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function CitizenDashboard() {
   const { toast } = useToast();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
   const [activeService, setActiveService] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [requestType, setRequestType] = useState<string>("");
   
   const communityNews = [
     { id: 1, title: 'New E-Governance Portal Live', date: 'Oct 25, 2023', category: 'Announcement' },
@@ -31,9 +39,28 @@ export function CitizenDashboard() {
     { name: 'Locate Offices', icon: MapPin, color: 'text-purple-600', description: 'Find nearby centers' },
   ];
 
+  const permitTypes = [
+    "Business Permit Renewal",
+    "New Business Permit",
+    "Building Permit",
+    "Occupancy Permit",
+    "Sanitary Permit",
+    "Fire Safety Certificate",
+    "Zoning Clearance"
+  ];
+
+  const feedbackTypes = [
+    "General Inquiry",
+    "Service Complaint",
+    "Staff Commendation",
+    "Website Technical Issue",
+    "Community Suggestion"
+  ];
+
   const handleQuickAction = (name: string) => {
     if (name === 'Apply for Permits' || name === 'Feedback Hub') {
       setActiveService(name);
+      setRequestType(""); // Reset selection
       setIsServiceModalOpen(true);
     } else {
       toast({
@@ -45,6 +72,15 @@ export function CitizenDashboard() {
 
   const handleSubmitService = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requestType) {
+      toast({
+        variant: "destructive",
+        title: "Selection Required",
+        description: "Please select a request type from the dropdown.",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     
     setTimeout(() => {
@@ -52,7 +88,7 @@ export function CitizenDashboard() {
       setIsServiceModalOpen(false);
       toast({
         title: "Submission Received",
-        description: `Your ${activeService?.toLowerCase()} has been logged and assigned a tracking ID.`,
+        description: `Your ${requestType} request has been logged and assigned a tracking ID.`,
       });
     }, 1500);
   };
@@ -183,8 +219,19 @@ export function CitizenDashboard() {
           </DialogHeader>
           <form onSubmit={handleSubmitService} className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="subject" className="text-sm font-bold">Subject / Type of Request</Label>
-              <Input id="subject" placeholder="e.g., Business Permit Renewal" required className="h-11" />
+              <Label htmlFor="requestType" className="text-sm font-bold">Subject / Type of Request</Label>
+              <Select onValueChange={setRequestType} value={requestType} required>
+                <SelectTrigger id="requestType" className="h-11">
+                  <SelectValue placeholder="Select type of request" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(activeService === 'Apply for Permits' ? permitTypes : feedbackTypes).map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="details" className="text-sm font-bold">Additional Details</Label>
