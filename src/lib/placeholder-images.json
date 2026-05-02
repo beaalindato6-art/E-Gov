@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "gov-building",
+      "description": "Modern government building with flags",
+      "imageUrl": "https://picsum.photos/seed/civic1/800/600",
+      "imageHint": "government building"
+    },
+    {
+      "id": "diverse-people",
+      "description": "Diverse group of people using technology in a civic setting",
+      "imageUrl": "https://picsum.photos/seed/civic2/800/600",
+      "imageHint": "diverse people"
+    },
+    {
+      "id": "ui-mockup",
+      "description": "Clean dashboard interface on a laptop",
+      "imageUrl": "https://picsum.photos/seed/civic3/800/600",
+      "imageHint": "dashboard interface"
+    },
+    {
+      "id": "qr-code-placeholder",
+      "description": "Generic QR code",
+      "imageUrl": "https://picsum.photos/seed/qr/300/300",
+      "imageHint": "qr code"
+    }
+  ]
 }
