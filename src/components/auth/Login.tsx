@@ -158,13 +158,17 @@ export function Login() {
                   </Button>
                 </div>
               </div>
-              <Button type="submit" className={`w-full ${isSignUp ? 'bg-secondary hover:bg-secondary/90' : 'bg-primary hover:bg-primary/90'}`} disabled={loading}>
+              <Button 
+                type="submit" 
+                className={`w-full py-6 text-base font-bold transition-all shadow-lg ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20' : 'bg-primary hover:bg-primary/90 shadow-primary/20'}`} 
+                disabled={loading}
+              >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : isSignUp ? (
-                  <><UserPlus className="w-4 h-4 mr-2" /> Register as Citizen</>
+                  <><UserPlus className="w-5 h-5 mr-2" /> Register as Citizen</>
                 ) : (
-                  <><Shield className="w-4 h-4 mr-2" /> Admin Sign In</>
+                  <><Shield className="w-5 h-5 mr-2" /> Admin Sign In</>
                 )}
               </Button>
               
