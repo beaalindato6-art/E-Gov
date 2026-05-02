@@ -98,7 +98,7 @@ export function Login() {
             </CardTitle>
             <CardDescription className="text-xs font-medium text-[#64748B]">
               {isSignUp 
-                ? 'Register with admin@Gov.com for Personnel access privileges.' 
+                ? 'Register to create your municipal identity.' 
                 : 'Enter your municipal credentials to access the Management Hub.'}
             </CardDescription>
           </CardHeader>
@@ -110,7 +110,7 @@ export function Login() {
                     <Label htmlFor="firstName" className="text-[10px] font-black uppercase tracking-widest text-[#94A3B8]">First Name</Label>
                     <Input 
                       id="firstName" 
-                      placeholder="Jane" 
+                      placeholder="Enter first name" 
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] focus:ring-[#1E5A8E]/10"
@@ -120,7 +120,7 @@ export function Login() {
                     <Label htmlFor="lastName" className="text-[10px] font-black uppercase tracking-widest text-[#94A3B8]">Last Name</Label>
                     <Input 
                       id="lastName" 
-                      placeholder="Doe" 
+                      placeholder="Enter last name" 
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] focus:ring-[#1E5A8E]/10"
@@ -133,7 +133,7 @@ export function Login() {
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder="admin@Gov.com" 
+                  placeholder="name@government.com" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] focus:ring-[#1E5A8E]/10 font-medium"
@@ -146,7 +146,7 @@ export function Login() {
                   <Input 
                     id="password" 
                     type={showPassword ? "text" : "password"} 
-                    placeholder="admin123"
+                    placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pr-12 h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] focus:ring-[#1E5A8E]/10 font-medium"
@@ -184,7 +184,7 @@ export function Login() {
                   onClick={() => setIsSignUp(!isSignUp)}
                   className="text-[10px] font-black uppercase tracking-widest text-[#94A3B8] hover:text-[#1E5A8E] transition-colors underline underline-offset-8 decoration-gray-200"
                 >
-                  {isSignUp ? "Return to Sign In" : "Need to register? Create Personnel Account"}
+                  {isSignUp ? "Return to Sign In" : "Need to register? Create Account"}
                 </button>
               </div>
             </form>
