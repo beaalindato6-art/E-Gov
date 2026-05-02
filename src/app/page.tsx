@@ -249,10 +249,7 @@ export default function EGovernancePortalApp() {
           <main className="flex-1 overflow-auto p-12 lg:p-16">
             {view === 'dashboard' ? (
               isAdmin ? (
-                <ProjectDashboard 
-                  onStartNew={handleCreateProject} 
-                  onSelectProject={handleSelectProject}
-                />
+                <ProjectDashboard viewMode="analytics" />
               ) : (
                 <CitizenDashboard />
               )
@@ -301,10 +298,7 @@ export default function EGovernancePortalApp() {
             ) : view === 'requests' ? (
               isAdmin && (
                 <div className="max-w-[1500px] mx-auto animate-in fade-in duration-700">
-                  <ProjectDashboard 
-                    onStartNew={handleCreateProject} 
-                    onSelectProject={handleSelectProject}
-                  />
+                  <ProjectDashboard viewMode="requests" />
                 </div>
               )
             ) : (

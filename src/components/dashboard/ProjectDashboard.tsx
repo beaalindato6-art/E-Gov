@@ -15,7 +15,8 @@ import {
   MessageSquare,
   ThumbsUp,
   ThumbsDown,
-  Loader2
+  Loader2,
+  User
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
@@ -36,8 +37,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 
 interface ProjectDashboardProps {
-  onStartNew: () => void;
-  onSelectProject: (id: string) => void;
+  onStartNew?: () => void;
+  onSelectProject?: (id: string) => void;
+  viewMode?: 'analytics' | 'requests';
 }
 
 const MOCK_ANALYTICS_DATA = [
@@ -52,7 +54,7 @@ const MOCK_ANALYTICS_DATA = [
 
 type RequestStatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected' | 'Processing';
 
-export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboardProps) {
+export function ProjectDashboard({ viewMode = 'analytics' }: ProjectDashboardProps) {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -95,11 +97,11 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
   };
 
   const municipalKPIs = [
-    { label: 'Total Users', value: stats.totalUsers.toLocaleString(), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Total Requests', value: stats.totalRequests.toLocaleString(), icon: FileText, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    { label: 'Pending', value: stats.pendingRequests.toLocaleString(), icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Approved', value: stats.approvedRequests.toLocaleString(), icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Rejected', value: stats.rejectedRequests.toLocaleString(), icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50' },
+    { label: 'TOTAL USERS', value: stats.totalUsers, icon: Users, color: 'text-blue-500', bg: 'bg-blue-50/50' },
+    { label: 'TOTAL REQUESTS', value: stats.totalRequests, icon: FileText, color: 'text-indigo-500', bg: 'bg-indigo-50/50' },
+    { label: 'PENDING', value: stats.pendingRequests, icon: Clock, color: 'text-amber-500', bg: 'bg-amber-50/50' },
+    { label: 'APPROVED', value: stats.approvedRequests, icon: CheckCircle2, color: 'text-emerald-500', bg: 'bg-emerald-50/50' },
+    { label: 'REJECTED', value: stats.rejectedRequests, icon: XCircle, color: 'text-rose-500', bg: 'bg-rose-50/50' },
   ];
 
   const handleUpdateStatus = (req: any, newStatus: string) => {
@@ -140,59 +142,9 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
     }, 500);
   };
 
-  return (
-    <div className="max-w-[1400px] mx-auto space-y-10 animate-in fade-in duration-700">
-      {/* KPI Section */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {municipalKPIs.map((kpi, i) => (
-          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-all bg-white rounded-[2rem] p-6 flex flex-col justify-between min-h-[160px]">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-2xl ${kpi.bg}`}>
-                <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
-              </div>
-              <Badge variant="outline" className="text-[9px] font-black opacity-40 uppercase border-none">Live</Badge>
-            </div>
-            <div>
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">{kpi.label}</p>
-              <h3 className="text-3xl font-black text-[#0F172A] tracking-tighter">{kpi.value}</h3>
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-8">
-        {/* Analytics Section */}
-        <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2.5rem]">
-          <CardHeader className="p-10 pb-4">
-            <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Municipal Analytics</CardTitle>
-            <CardDescription className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest mt-1">Weekly Processing Volume</CardDescription>
-          </CardHeader>
-          <CardContent className="px-10 pb-10">
-            <div className="h-[300px] w-full mt-6">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={MOCK_ANALYTICS_DATA}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                  <XAxis 
-                    dataKey="name" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fontSize: 10, fontWeight: 900, fill: '#64748B' }} 
-                    dy={10}
-                  />
-                  <YAxis hide />
-                  <Tooltip 
-                    cursor={{ fill: '#F8FAFC' }} 
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.1)', fontWeight: 'bold' }}
-                  />
-                  <Bar dataKey="requests" fill="#0F172A" radius={[4, 4, 0, 0]} barSize={40} />
-                  <Bar dataKey="approved" fill="#22C55E" radius={[4, 4, 0, 0]} barSize={40} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Service Requests Section */}
+  if (viewMode === 'requests') {
+    return (
+      <div className="max-w-[1400px] mx-auto space-y-10 animate-in fade-in duration-700">
         <div className="space-y-6">
           <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2.5rem]">
             <CardHeader className="p-10 pb-0 flex flex-col space-y-6">
@@ -211,7 +163,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                 </div>
               </div>
 
-              {/* SECTION NAVBAR (FILTER) */}
               <nav className="flex items-center gap-1 p-1.5 bg-muted/30 rounded-2xl w-fit">
                 {(['All', 'Pending', 'Processing', 'Approved', 'Rejected'] as RequestStatusFilter[]).map((status) => (
                   <button
@@ -323,33 +274,85 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
             </CardContent>
           </Card>
         </div>
+
+        <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
+          <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] p-10">
+            <DialogHeader>
+              <DialogTitle className="text-3xl font-black text-[#0F172A] tracking-tighter uppercase">Personnel Remarks</DialogTitle>
+              <DialogDescription className="font-medium">Provide official feedback for this municipal request.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-6 pt-6">
+              <div className="space-y-3">
+                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-muted/50 py-1 px-4">{selectedRequest?.type}</Badge>
+                <Textarea 
+                  value={remarks}
+                  onChange={(e) => setRemarks(e.target.value)}
+                  placeholder="Enter remarks here..."
+                  className="min-h-[150px] rounded-2xl border-border/40 p-6 font-medium text-lg leading-relaxed"
+                />
+              </div>
+              <DialogFooter>
+                <Button onClick={handleSaveRemarks} className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-primary/30" disabled={isUpdating}>
+                  {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Commit Remarks to Ledger"}
+                </Button>
+              </DialogFooter>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-[1400px] mx-auto space-y-12 animate-in fade-in duration-700">
+      {/* KPI Section - High Fidelity */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        {municipalKPIs.map((kpi, i) => (
+          <Card key={i} className="border-none shadow-[0_10px_40px_-15px_rgba(0,0,0,0.08)] bg-white rounded-[2.5rem] p-8 flex flex-col justify-between min-h-[220px]">
+            <div className="flex items-center justify-between">
+              <div className={`p-4 rounded-3xl ${kpi.bg}`}>
+                <kpi.icon className={`w-6 h-6 ${kpi.color}`} />
+              </div>
+              <span className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.2em]">Live</span>
+            </div>
+            <div className="mt-8">
+              <p className="text-[11px] font-black text-muted-foreground/50 uppercase tracking-[0.2em] mb-2">{kpi.label}</p>
+              <h3 className="text-5xl font-black text-[#0F172A] tracking-tighter leading-none">{kpi.value}</h3>
+            </div>
+          </Card>
+        ))}
       </div>
 
-      {/* Remarks Dialog */}
-      <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
-        <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] p-10">
-          <DialogHeader>
-            <DialogTitle className="text-3xl font-black text-[#0F172A] tracking-tighter uppercase">Personnel Remarks</DialogTitle>
-            <DialogDescription className="font-medium">Provide official feedback for this municipal request.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-6 pt-6">
-            <div className="space-y-3">
-              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-muted/50 py-1 px-4">{selectedRequest?.type}</Badge>
-              <Textarea 
-                value={remarks}
-                onChange={(e) => setRemarks(e.target.value)}
-                placeholder="Enter remarks here..."
-                className="min-h-[150px] rounded-2xl border-border/40 p-6 font-medium text-lg leading-relaxed"
-              />
-            </div>
-            <DialogFooter>
-              <Button onClick={handleSaveRemarks} className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-primary/30" disabled={isUpdating}>
-                {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Commit Remarks to Ledger"}
-              </Button>
-            </DialogFooter>
+      {/* Analytics Section - High Fidelity */}
+      <Card className="border-none shadow-[0_20px_60px_-20px_rgba(0,0,0,0.1)] bg-white overflow-hidden rounded-[3rem]">
+        <CardHeader className="p-12 pb-0">
+          <CardTitle className="text-4xl font-black text-[#0F172A] tracking-tighter">Municipal Analytics</CardTitle>
+          <CardDescription className="text-[11px] font-black text-muted-foreground/30 uppercase tracking-[0.3em] mt-3">Weekly Processing Volume</CardDescription>
+        </CardHeader>
+        <CardContent className="p-12 pt-16">
+          <div className="h-[450px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={MOCK_ANALYTICS_DATA} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                <XAxis 
+                  dataKey="name" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 12, fontWeight: 900, fill: '#94A3B8' }} 
+                  dy={20}
+                />
+                <YAxis hide />
+                <Tooltip 
+                  cursor={{ fill: '#F8FAFC' }} 
+                  contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 20px 40px -10px rgba(0,0,0,0.1)', padding: '20px', fontWeight: 'bold' }}
+                />
+                <Bar dataKey="requests" fill="#0F172A" radius={[8, 8, 0, 0]} barSize={50} />
+                <Bar dataKey="approved" fill="#22C55E" radius={[8, 8, 0, 0]} barSize={50} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        </DialogContent>
-      </Dialog>
+        </CardContent>
+      </Card>
     </div>
   );
 }
