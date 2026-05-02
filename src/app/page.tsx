@@ -191,7 +191,7 @@ export default function EGovernancePortalApp() {
           <div className="mt-auto p-8 border-t border-gray-50 flex flex-col gap-4">
              <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-[#1E5A8E] opacity-20" />
-                <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Local Gov't Gubat</span>
+                <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Local Gov't</span>
              </div>
              <button onClick={handleLogout} className="flex items-center gap-3 text-xs font-bold text-red-400 hover:text-red-500 transition-colors">
                 <LogOut className="w-4 h-4" /> Sign Out
@@ -210,7 +210,6 @@ export default function EGovernancePortalApp() {
             <div className="flex items-center gap-4">
               <div className="text-right">
                 <p className="text-sm font-bold leading-none">Welcome, {profile?.firstName || 'Resident'}.</p>
-                <p className="text-[10px] opacity-60 mt-1 uppercase font-bold tracking-widest">District 3, Gubat Municipality</p>
               </div>
               <Avatar className="w-10 h-10 border-2 border-white/20">
                 <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`} />
@@ -261,7 +260,7 @@ export default function EGovernancePortalApp() {
                   {[
                     { title: "Town Hall Budget Hearing", date: "June 15, 2024", time: "6:00 PM", location: "Municipal Hall", category: "Governance" },
                     { title: "Civic Parade & Festival", date: "July 04, 2024", time: "8:00 AM", location: "City Plaza", category: "Culture" },
-                    { title: "Vaccination Drive: Brgy. 3", date: "June 18, 2024", time: "9:00 AM", location: "Health Center", category: "Health" },
+                    { title: "Vaccination Drive", date: "June 18, 2024", time: "9:00 AM", location: "Health Center", category: "Health" },
                     { title: "Zumba in the Park", date: "June 20, 2024", time: "5:00 PM", location: "People's Park", category: "Wellness" },
                     { title: "Digital Literacy Workshop", date: "June 22, 2024", time: "1:00 PM", location: "Public Library", category: "Education" },
                     { title: "Clean-up Drive (Coastal)", date: "June 25, 2024", time: "6:00 AM", location: "Beach Front", category: "Environment" }
@@ -297,12 +296,12 @@ export default function EGovernancePortalApp() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {[
-                    { name: "Emergency Response (911)", dept: "Public Safety", contact: "911 / 0917-123-4567", icon: Shield },
-                    { name: "Treasury & Finance", dept: "Tax & Payments", contact: "treasury@gubat.gov.ph", icon: FileText },
-                    { name: "Civil Registrar", dept: "Legal Documents", contact: "registrar@gubat.gov.ph", icon: User },
-                    { name: "Public Works & Engineering", dept: "Infrastructure", contact: "engineering@gubat.gov.ph", icon: Settings },
-                    { name: "Health & Social Services", dept: "Wellness", contact: "health@gubat.gov.ph", icon: Shield },
-                    { name: "Tourism & Cultural Office", dept: "Promotion", contact: "tourism@gubat.gov.ph", icon: Globe }
+                    { name: "Emergency Response (911)", dept: "Public Safety", contact: "911", icon: Shield },
+                    { name: "Treasury & Finance", dept: "Tax & Payments", contact: "treasury@gov.ph", icon: FileText },
+                    { name: "Civil Registrar", dept: "Legal Documents", contact: "registrar@gov.ph", icon: User },
+                    { name: "Public Works & Engineering", dept: "Infrastructure", contact: "engineering@gov.ph", icon: Settings },
+                    { name: "Health & Social Services", dept: "Wellness", contact: "health@gov.ph", icon: Shield },
+                    { name: "Tourism & Cultural Office", dept: "Promotion", contact: "tourism@gov.ph", icon: Globe }
                   ].map((service, i) => (
                     <Card key={i} className="border-none shadow-xl rounded-[2rem] overflow-hidden p-10 bg-white group hover:bg-[#1E5A8E] transition-all">
                       <div className="flex items-center gap-8">

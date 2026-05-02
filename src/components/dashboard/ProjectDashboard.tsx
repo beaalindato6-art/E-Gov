@@ -295,19 +295,19 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
               <div className="absolute inset-0 p-10 flex items-center justify-center">
                 <div className="relative w-full h-full border-2 border-dashed border-[#1E5A8E]/10 rounded-[3rem] flex items-center justify-center">
                   <div className="absolute top-10 left-10 w-48 h-40 bg-[#A8D9F2]/60 rounded-[40%] flex items-center justify-center border-2 border-white shadow-inner">
-                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">District 1</span>
+                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">Zone A</span>
                   </div>
                   <div className="absolute top-8 right-24 w-40 h-48 bg-[#C2E8BA]/60 rounded-[50%] flex items-center justify-center border-2 border-white shadow-inner">
-                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">District 2</span>
+                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">Zone B</span>
                     <Badge className="absolute -top-3 bg-white text-[#22C55E] border-none shadow-md flex gap-2 items-center px-4 py-1 rounded-full">
                       <CheckCircle2 className="w-4 h-4" /> <span className="text-[10px] font-black uppercase">Services Active</span>
                     </Badge>
                   </div>
                   <div className="absolute bottom-12 right-12 w-56 h-40 bg-[#B5C9EB]/60 rounded-[30%] flex items-center justify-center border-2 border-white shadow-inner">
-                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">District 3</span>
+                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">Zone C</span>
                     <div className="absolute -bottom-3 -left-3 bg-white rounded-2xl px-4 py-2 shadow-xl flex items-center gap-3 border-none">
                       <MapPin className="w-4 h-4 text-[#1E5A8E]" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Gubat Hub</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Civic Hub</span>
                     </div>
                   </div>
                   <div className="z-10 bg-white shadow-2xl rounded-full px-8 py-4 flex items-center gap-4 border-none scale-110">
@@ -338,7 +338,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                   </div>
                   <div className="flex-1">
                     <div className="flex justify-between items-center mb-6">
-                      <span className="text-lg font-black text-[#1E5A8E] tracking-tight">Business Permit (Maria G.)</span>
+                      <span className="text-lg font-black text-[#1E5A8E] tracking-tight">Business Permit</span>
                       <span className="text-sm font-bold text-gray-300 tracking-tight italic opacity-60">Processing...</span>
                     </div>
                     <div className="relative h-2 w-full bg-gray-100 rounded-full">
@@ -360,7 +360,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             </CardHeader>
             <CardContent className="p-0 space-y-8">
               {[
-                { title: 'Road Repair Project Status (Dist. 2)', sub: 'Updated 1 hr ago', icon: MapPin, color: 'bg-blue-50 text-blue-600' },
+                { title: 'Road Repair Project Status', sub: 'Updated 1 hr ago', icon: MapPin, color: 'bg-blue-50 text-blue-600' },
                 { title: 'City Council Meeting Minutes', sub: 'Published today', icon: FileText, color: 'bg-purple-50 text-purple-600' },
                 { title: 'Budget Allocation Report Q1', sub: 'Available', icon: ShieldCheck, color: 'bg-emerald-50 text-emerald-600' }
               ].map((update, i) => (

@@ -49,7 +49,7 @@ export function CitizenDashboard() {
     { title: "Town Hall Meeting on Budget: Tuesday at 6 PM", date: "Today" },
     { title: "New Recycling Guidelines in effect", date: "2 days ago" },
     { title: "Municipal Vaccination Program Expansion", date: "3 days ago" },
-    { title: "Upcoming Power Maintenance - Brgy. District 3", date: "4 days ago" },
+    { title: "Upcoming Power Maintenance", date: "4 days ago" },
   ];
 
   const bills = [
@@ -177,7 +177,7 @@ export function CitizenDashboard() {
                       <div className="absolute top-1/2 right-1/2 w-3 h-3 bg-[#4FB0AE] rounded-full shadow-lg" />
                       
                       <div className="absolute top-10 left-10 bg-white shadow-xl rounded-xl p-4 border border-border/50 max-w-[180px] animate-in zoom-in duration-500">
-                        <p className="text-[10px] font-black text-gray-800 leading-tight">Road Concreting - District 1:</p>
+                        <p className="text-[10px] font-black text-gray-800 leading-tight">Road Concreting:</p>
                         <p className="text-[10px] text-[#4FB0AE] font-bold">85% Complete</p>
                       </div>
 
