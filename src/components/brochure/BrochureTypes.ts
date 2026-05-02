@@ -31,7 +31,7 @@ export interface BrochureState {
 }
 
 export const initialBrochureState: BrochureState = {
-  portalMission: "Empowering citizens through digital accessibility and government transparency.",
+  portalMission: "The E-Governance Portal is a digital platform designed to modernize and improve how local government services are delivered to citizens. It aims to make government transactions faster, more transparent, and more accessible by shifting traditional paper-based processes into an online system. Residents can conveniently access essential services such as document requests, permits, payments, and public information without physical visits, reducing queues and processing delays. The system promotes transparency and accountability through clear tracking and enhances communication via real-time updates.",
   leftPanel: {
     title: "Building a Smart, Transparent, and People-Centered Local Government",
     shortDescription: "Our digital platform is designed to bridge the gap between citizens and their local government, providing a seamless and efficient way to interact and access vital services.",
