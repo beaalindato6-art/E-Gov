@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Legend 
 } from 'recharts';
@@ -9,12 +9,33 @@ import {
   FileText, Users, Clock, CheckCircle2, Search, 
   MapPin, Newspaper, Settings, LayoutDashboard, 
   Eye, Calendar, Shield, LogOut, ChevronRight, 
-  Smile, ClipboardList, Zap, Map as MapIcon, Layers, Info
+  Smile, ClipboardList, Zap, Map as MapIcon, Layers, Info,
+  MoreVertical, Check, X, RotateCcw, MessageSquare, Loader2
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogFooter, 
+  DialogHeader, 
+  DialogTitle 
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collectionGroup, doc, serverTimestamp } from 'firebase/firestore';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useToast } from '@/hooks/use-toast';
 
 const BUDGET_DATA = [
   { name: 'Budget Status', value: 65, color: '#1E5A8E' },
@@ -23,29 +44,191 @@ const BUDGET_DATA = [
 ];
 
 export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analytics' | 'requests' }) {
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [isRemarksOpen, setIsRemarksOpen] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [selectedRequestPath, setSelectedRequestPath] = useState<string | null>(null);
+  const [remarks, setRemarks] = useState('');
+
+  // Collection Group Query for Admin to see ALL requests
+  const allRequestsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collectionGroup(db, 'requests');
+  }, [db]);
+
+  const { data: requests, isLoading: isRequestsLoading } = useCollection(allRequestsQuery);
+
+  const handleUpdateStatus = (request: any, newStatus: string) => {
+    if (!db) return;
+    // Note: Collection Group items in our useCollection hook don't have the parent path by default 
+    // but we can reconstruct it or ensure it's in the data. For now we assume we have the doc ref path.
+    // In a real scenario we'd store the full path or use the user ID from the doc data.
+    const path = `/users/${request.userId}/requests/${request.id}`;
+    const docRef = doc(db, path);
+    
+    updateDocumentNonBlocking(docRef, { 
+      status: newStatus, 
+      updatedAt: serverTimestamp() 
+    });
+
+    toast({
+      title: "Status Updated",
+      description: `Request ${request.id} is now ${newStatus}.`,
+    });
+  };
+
+  const handleOpenRemarks = (request: any) => {
+    setSelectedRequestId(request.id);
+    setSelectedRequestPath(`/users/${request.userId}/requests/${request.id}`);
+    setRemarks(request.remarks || '');
+    setIsRemarksOpen(true);
+  };
+
+  const handleSaveRemarks = () => {
+    if (!db || !selectedRequestPath) return;
+    const docRef = doc(db, selectedRequestPath);
+    updateDocumentNonBlocking(docRef, { 
+      remarks: remarks,
+      updatedAt: serverTimestamp()
+    });
+    setIsRemarksOpen(false);
+    toast({
+      title: "Remarks Saved",
+      description: "Personnel feedback has been added to the request.",
+    });
+  };
+
   if (viewMode === 'requests') {
     return (
-      <div className="p-8">
-        <h1 className="text-2xl font-bold mb-6">Service Request Ledger</h1>
-        {/* Simplified request list for context */}
-        <div className="space-y-4">
-          <Card className="p-6">
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="font-bold">Business Permit Application</h3>
-                <p className="text-sm text-muted-foreground">User: Maria Garcia</p>
-              </div>
-              <Badge>Pending</Badge>
-            </div>
-          </Card>
+      <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-black text-[#1E5A8E] tracking-tighter">Service Request Ledger</h1>
+            <p className="text-muted-foreground font-medium">Manage and process community service applications.</p>
+          </div>
+          <Badge variant="outline" className="px-4 py-1.5 border-[#1E5A8E]/20 text-[#1E5A8E] font-bold">
+            {requests?.length || 0} TOTAL SUBMISSIONS
+          </Badge>
         </div>
+
+        <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white">
+          <CardContent className="p-0">
+            {isRequestsLoading ? (
+              <div className="flex flex-col items-center justify-center p-20 gap-4">
+                <Loader2 className="h-10 w-10 animate-spin text-[#1E5A8E] opacity-20" />
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Accessing Municipal Ledger...</p>
+              </div>
+            ) : !requests || requests.length === 0 ? (
+              <div className="flex flex-col items-center justify-center p-20 gap-4">
+                <FileText className="h-12 w-12 text-gray-200" />
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">No requests pending authorization</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-50">
+                {requests.map((req) => (
+                  <div key={req.id} className="p-8 hover:bg-gray-50/50 transition-all group flex items-center justify-between">
+                    <div className="flex items-center gap-6">
+                      <div className={cn(
+                        "w-12 h-12 rounded-2xl flex items-center justify-center border",
+                        req.status === 'Pending' ? 'bg-amber-50 text-amber-600 border-amber-100' : 
+                        req.status === 'Processing' ? 'bg-blue-50 text-blue-600 border-blue-100' :
+                        req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
+                        'bg-rose-50 text-rose-600 border-rose-100'
+                      )}>
+                        {req.type?.toLowerCase().includes('permit') ? <FileText className="w-6 h-6" /> : <ClipboardList className="w-6 h-6" />}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <h4 className="text-lg font-black text-gray-800 tracking-tight">{req.type}</h4>
+                          <Badge className={cn(
+                            "border-none text-[8px] font-black uppercase tracking-widest",
+                            req.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 
+                            req.status === 'Processing' ? 'bg-blue-100 text-blue-700' :
+                            req.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 
+                            'bg-rose-100 text-rose-700'
+                          )}>
+                            {req.status}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-gray-500 font-medium mt-1">
+                          Subject: <span className="font-bold text-gray-700">{req.subject}</span> • ID: <span className="font-mono text-[10px]">{req.id.substring(0, 8)}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="text-emerald-600 hover:bg-emerald-50 font-bold text-[10px] uppercase tracking-widest px-4"
+                        onClick={() => handleUpdateStatus(req, 'Approved')}
+                      >
+                        <Check className="w-3 h-3 mr-2" /> Approve
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="text-blue-600 hover:bg-blue-50 font-bold text-[10px] uppercase tracking-widest px-4"
+                        onClick={() => handleUpdateStatus(req, 'Processing')}
+                      >
+                        <RotateCcw className="w-3 h-3 mr-2" /> Process
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="text-rose-600 hover:bg-rose-50 font-bold text-[10px] uppercase tracking-widest px-4"
+                        onClick={() => handleUpdateStatus(req, 'Rejected')}
+                      >
+                        <X className="w-3 h-3 mr-2" /> Reject
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="text-gray-400 hover:bg-gray-100 font-bold text-[10px] uppercase tracking-widest px-4"
+                        onClick={() => handleOpenRemarks(req)}
+                      >
+                        <MessageSquare className="w-3 h-3 mr-2" /> Remarks
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Remarks Dialog */}
+        <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
+          <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-black text-gray-800 tracking-tighter uppercase">Personnel Remarks</DialogTitle>
+              <DialogDescription className="font-medium">Add official feedback or instructions for the resident.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-6 pt-6">
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Message</Label>
+                <Input 
+                  value={remarks} 
+                  onChange={(e) => setRemarks(e.target.value)} 
+                  placeholder="E.g., Please visit Office 302 for document verification..."
+                  className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                />
+              </div>
+            </div>
+            <DialogFooter className="mt-8">
+              <Button onClick={handleSaveRemarks} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-[#1E5A8E]/20">
+                Update Remarks
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     );
   }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-700">
-      {/* Overview Heading */}
       <div className="flex items-center gap-2 mb-2">
         <h2 className="text-3xl font-bold text-[#1E5A8E]">Overview</h2>
       </div>
@@ -120,10 +303,8 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
           <div className="md:col-span-2 relative">
             <Card className="dashboard-card overflow-hidden h-[400px] border border-[#BDE4E4]/30">
               <div className="absolute inset-0 bg-[#D8F0FA] opacity-50" />
-              {/* Simplified Map Visualization */}
               <div className="absolute inset-0 p-8 flex items-center justify-center">
                 <div className="relative w-full h-full border-2 border-dashed border-[#1E5A8E]/20 rounded-3xl flex items-center justify-center">
-                  {/* Districts */}
                   <div className="absolute top-10 left-10 w-40 h-32 bg-[#A8D9F2] rounded-[40%] flex items-center justify-center border-2 border-white/50">
                     <span className="text-xs font-bold text-[#1E5A8E]/60 uppercase">Dist. 1</span>
                   </div>
@@ -139,23 +320,15 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                       <Badge variant="outline" className="text-[10px] p-0 border-none"><MapPin className="w-3 h-3 text-[#1E5A8E]" /> Gubat</Badge>
                     </div>
                   </div>
-                  
-                  {/* Markers */}
                   <div className="z-10 bg-white shadow-xl rounded-full px-4 py-2 flex items-center gap-2 border">
                     <div className="w-6 h-6 rounded-full bg-[#4FB0AE] flex items-center justify-center text-white"><LayoutDashboard className="w-3 h-3" /></div>
                     <span className="text-[10px] font-bold uppercase tracking-tight">Open projects</span>
                   </div>
                 </div>
               </div>
-              
-              {/* Map UI Controls */}
               <div className="absolute top-4 right-4 flex flex-col gap-2">
                 <Button variant="secondary" size="icon" className="w-8 h-8 rounded-md shadow-sm"><Layers className="w-4 h-4" /></Button>
                 <Button variant="secondary" size="icon" className="w-8 h-8 rounded-md shadow-sm"><Users className="w-4 h-4" /></Button>
-              </div>
-              <div className="absolute bottom-4 right-4 flex flex-col gap-1">
-                <Button variant="secondary" size="icon" className="w-6 h-6 rounded-md shadow-sm text-xs">+</Button>
-                <Button variant="secondary" size="icon" className="w-6 h-6 rounded-md shadow-sm text-xs">-</Button>
               </div>
             </Card>
           </div>
@@ -182,24 +355,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                       </div>
                       <div className="absolute top-[-10px] left-[65%] -translate-x-1/2 w-4 h-4 rounded-full bg-white border-4 border-[#4FB0AE]" />
                     </div>
-                    <div className="flex justify-between mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                      <span>Low</span>
-                      <span>Progress</span>
-                      <span>High</span>
-                    </div>
                   </div>
-                </div>
-
-                <div className="w-full flex justify-center mt-4">
-                   <div className="flex items-center gap-6">
-                      <div className="w-24 h-24 relative opacity-40">
-                         {/* Building placeholder as per screenshot */}
-                         <div className="absolute inset-x-0 bottom-0 h-16 bg-[#1E5A8E] rounded-t-lg" />
-                         <div className="absolute left-1/2 -translate-x-1/2 bottom-16 w-8 h-8 bg-[#1E5A8E] rounded-full flex items-center justify-center">
-                            <Clock className="w-4 h-4 text-white" />
-                         </div>
-                      </div>
-                   </div>
                 </div>
               </div>
             </CardContent>
