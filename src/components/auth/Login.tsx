@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Globe, Shield, Loader2, Key, UserPlus, LogIn, Eye, EyeOff } from 'lucide-react';
+import { Globe, Shield, Loader2, Key, UserPlus, LogIn, Eye, EyeOff, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -41,6 +41,7 @@ export function Login() {
           email: user.email,
           firstName,
           lastName,
+          role: 'citizen',
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         };
@@ -55,8 +56,8 @@ export function Login() {
           });
           
         toast({
-          title: "Account Created",
-          description: "Welcome to CivicPromoter, Administrator.",
+          title: "Registration Successful",
+          description: "Welcome to the community, citizen.",
         });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
@@ -98,19 +99,25 @@ export function Login() {
           <p className="text-muted-foreground text-sm">Professional E-Governance Brochure Suite</p>
         </div>
 
-        <Card className="border-none shadow-2xl">
-          <CardHeader>
-            <CardTitle>{isSignUp ? 'Create Admin Account' : 'Admin Login'}</CardTitle>
+        <Card className="border-none shadow-2xl overflow-hidden">
+          <CardHeader className={isSignUp ? "bg-secondary/5 border-b border-secondary/10" : "bg-primary/5 border-b border-primary/10"}>
+            <CardTitle className="flex items-center gap-2">
+              {isSignUp ? (
+                <><Users className="w-5 h-5 text-secondary" /> Citizen Registration</>
+              ) : (
+                <><Shield className="w-5 h-5 text-primary" /> Administrator Login</>
+              )}
+            </CardTitle>
             <CardDescription>
               {isSignUp 
-                ? 'Register your credentials to start managing city assets.' 
-                : 'Enter your credentials to access the civic dashboard.'}
+                ? 'Join the portal to access services and track your community requests.' 
+                : 'Authorized personnel only. Enter your credentials to manage civic assets.'}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <form onSubmit={handleAuth} className="space-y-4">
               {isSignUp && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="space-y-2">
                     <Label htmlFor="firstName">First Name</Label>
                     <Input 
@@ -134,18 +141,18 @@ export function Login() {
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email Address</Label>
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder="admin@city.gov" 
+                  placeholder={isSignUp ? "you@example.com" : "admin@city.gov"} 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Security Password</Label>
                 <div className="relative">
                   <Input 
                     id="password" 
@@ -166,13 +173,13 @@ export function Login() {
                   </Button>
                 </div>
               </div>
-              <Button type="submit" className="w-full bg-primary" disabled={loading}>
+              <Button type="submit" className={`w-full ${isSignUp ? 'bg-secondary hover:bg-secondary/90' : 'bg-primary hover:bg-primary/90'}`} disabled={loading}>
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : isSignUp ? (
-                  <><UserPlus className="w-4 h-4 mr-2" /> Register Account</>
+                  <><UserPlus className="w-4 h-4 mr-2" /> Register as Citizen</>
                 ) : (
-                  <><Shield className="w-4 h-4 mr-2" /> Sign In</>
+                  <><Shield className="w-4 h-4 mr-2" /> Admin Sign In</>
                 )}
               </Button>
             </form>
@@ -183,31 +190,31 @@ export function Login() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-muted-foreground">Or</span>
+                <span className="bg-white px-2 text-muted-foreground">Verification</span>
               </div>
             </div>
             
             <Button 
               variant="ghost" 
-              className="w-full text-xs" 
+              className="w-full text-xs hover:bg-muted" 
               onClick={() => setIsSignUp(!isSignUp)}
               disabled={loading}
             >
               {isSignUp ? (
-                <><LogIn className="w-3 h-3 mr-2" /> Already have an account? Login</>
+                <><LogIn className="w-3 h-3 mr-2" /> Switching to Admin Login?</>
               ) : (
-                <><UserPlus className="w-3 h-3 mr-2" /> Need an admin account? Register</>
+                <><Users className="w-3 h-3 mr-2" /> Not an admin? Register as a Citizen</>
               )}
             </Button>
 
-            <Button variant="outline" className="w-full" onClick={handleAnonymousLogin} disabled={loading}>
+            <Button variant="outline" className="w-full border-dashed" onClick={handleAnonymousLogin} disabled={loading}>
               <Key className="w-4 h-4 mr-2" />
-              Guest Administrator
+              Quick Guest Access
             </Button>
           </div>
           <CardFooter className="bg-muted/50 py-4 flex justify-center">
             <p className="text-[10px] text-muted-foreground flex items-center gap-1.5 uppercase font-bold tracking-widest">
-              <Shield className="w-3 h-3" /> Secure Government Access
+              <Shield className="w-3 h-3" /> Secure Government Access Protocol
             </p>
           </CardFooter>
         </Card>
