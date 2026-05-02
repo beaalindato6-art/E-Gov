@@ -19,7 +19,10 @@ import {
   History,
   Lock,
   Mail,
-  MoreVertical
+  MoreVertical,
+  CheckCircle2,
+  Clock,
+  MessageSquare
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -38,7 +41,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
   const db = useFirestore();
   const { toast } = useToast();
 
-  const [activeModal, setActiveModal] = useState<'analytics' | 'team' | 'security' | 'published' | null>(null);
+  const [activeModal, setActiveModal] = useState<'analytics' | 'team' | 'security' | 'published' | 'requests' | null>(null);
 
   const projectsQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -52,7 +55,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
   const adminActions = [
     { id: 'new', name: 'New Brochure', icon: Plus, color: 'text-primary', description: 'Start a fresh draft' },
-    { id: 'published', name: 'View Published', icon: FileCheck, color: 'text-secondary', description: 'Check live assets' },
+    { id: 'requests', name: 'User Requests', icon: FileCheck, color: 'text-indigo-600', description: 'Review permit apps' },
     { id: 'analytics', name: 'Analytics', icon: BarChart3, color: 'text-blue-600', description: 'Monitor engagement' },
     { id: 'team', name: 'Team Access', icon: Users, color: 'text-purple-600', description: 'Manage permissions' },
     { id: 'security', name: 'Security', icon: ShieldCheck, color: 'text-slate-500', description: 'Audit logs' },
@@ -234,6 +237,62 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           </div>
           <DialogFooter>
             <Button onClick={() => setActiveModal(null)} className="bg-primary text-white font-black">Export Detailed Report</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* User Requests Modal */}
+      <Dialog open={activeModal === 'requests'} onOpenChange={() => setActiveModal(null)}>
+        <DialogContent className="sm:max-w-[800px] max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-[#0F172A] tracking-tight">
+              <FileCheck className="w-6 h-6 text-indigo-600" />
+              Citizen Service Requests
+            </DialogTitle>
+            <DialogDescription className="font-medium">
+              Review and process permits, certificates, and community feedback.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-6 space-y-4">
+            {[
+              { id: 'REQ-902', resident: 'Marcus Aurelius', type: 'Business Permit', date: 'Oct 28, 2023', status: 'Pending', icon: FileText },
+              { id: 'REQ-899', resident: 'Serena Williams', type: 'Barangay Clearance', date: 'Oct 27, 2023', status: 'Processing', icon: FileCheck },
+              { id: 'REQ-895', resident: 'John Doe', type: 'Building Permit', date: 'Oct 26, 2023', status: 'Reviewing', icon: Clock },
+              { id: 'REQ-890', resident: 'Jane Smith', type: 'Community Feedback', date: 'Oct 25, 2023', status: 'Closed', icon: MessageSquare },
+            ].map((req, i) => (
+              <div key={i} className="flex items-center justify-between p-5 bg-muted/20 rounded-xl border border-border/40 hover:bg-muted/40 transition-all cursor-pointer group">
+                <div className="flex items-center gap-5">
+                  <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm border border-border/10 group-hover:bg-indigo-50 transition-colors">
+                    <req.icon className="w-5 h-5 text-indigo-600 opacity-60 group-hover:opacity-100" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-black text-[#0F172A]">{req.type}</p>
+                      <Badge variant="outline" className="text-[9px] font-bold text-muted-foreground/60">{req.id}</Badge>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground font-medium">{req.resident} • {req.date}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-6">
+                  <Badge className={`text-[9px] font-black px-3 py-1 rounded-full ${
+                    req.status === 'Pending' ? 'bg-amber-100 text-amber-700' :
+                    req.status === 'Processing' ? 'bg-blue-100 text-blue-700' :
+                    req.status === 'Reviewing' ? 'bg-purple-100 text-purple-700' :
+                    'bg-green-100 text-green-700'
+                  } border-none`}>
+                    {req.status.toUpperCase()}
+                  </Badge>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-white rounded-full">
+                    <ArrowRight className="w-4 h-4 text-muted-foreground" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <DialogFooter className="bg-muted/30 -mx-6 -mb-6 p-6 border-t">
+            <Button onClick={() => setActiveModal(null)} className="bg-primary text-white font-black w-full py-6">
+              Access Full Municipal Ledger
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
