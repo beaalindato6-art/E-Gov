@@ -7,22 +7,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, Send, Clock, CheckCircle2, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
+import { FileText, Send, Clock, CheckCircle2, AlertCircle, Loader2, ShieldCheck, ClipboardList } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-const SERVICE_TYPES = [
+const APPLICATION_TYPES = [
   "Business Permit Application",
   "Birth Certificate Request",
   "Marriage Certificate Request",
   "Death Certificate Request",
   "Building Permit Application",
-  "Property Tax Inquiry",
   "Community Tax Certificate (Cedula)",
-  "Waste Management Feedback",
-  "Infrastructure Report",
   "Zoning Clearance",
   "Occupational/Working Permit",
   "Health/Sanitary Permit",
@@ -33,12 +30,23 @@ const SERVICE_TYPES = [
   "Locational Clearance",
   "Transfer of Tax Declaration",
   "Fire Safety Inspection Certificate",
-  "Burial/Financial Assistance (AICS)",
   "Tricycle Operator's Permit (MTOP)",
   "Special Use Permit"
 ];
 
-export function CitizenRequestView() {
+const REQUEST_TYPES = [
+  "Property Tax Inquiry",
+  "Waste Management Feedback",
+  "Infrastructure Report",
+  "Burial/Financial Assistance (AICS)",
+  "General Feedback & Inquiries"
+];
+
+interface CitizenRequestViewProps {
+  mode: 'request' | 'applications';
+}
+
+export function CitizenRequestView({ mode }: CitizenRequestViewProps) {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -53,7 +61,17 @@ export function CitizenRequestView() {
     return collection(db, 'users', user.uid, 'requests');
   }, [db, user?.uid]);
   
-  const { data: requests, isLoading: isRequestsLoading } = useCollection(myRequestsQuery);
+  const { data: allRequests, isLoading: isRequestsLoading } = useCollection(myRequestsQuery);
+
+  const currentServiceTypes = mode === 'applications' ? APPLICATION_TYPES : REQUEST_TYPES;
+  
+  const filteredRequests = allRequests?.filter(req => {
+    if (mode === 'applications') {
+      return APPLICATION_TYPES.includes(req.type);
+    } else {
+      return REQUEST_TYPES.includes(req.type);
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,14 +101,14 @@ export function CitizenRequestView() {
       setSubject("");
       setDetails("");
       toast({
-        title: "Request Submitted",
-        description: "Your municipal application has been logged and is pending review."
+        title: mode === 'applications' ? "Application Logged" : "Request Submitted",
+        description: `Your ${mode} has been entered into the municipal system.`
       });
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Submission Error",
-        description: "Could not submit request. Please try again later."
+        description: "Could not submit. Please try again later."
       });
     } finally {
       setSubmitting(false);
@@ -100,8 +118,12 @@ export function CitizenRequestView() {
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
       <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter">Municipal Request Center</h1>
-        <p className="text-muted-foreground font-medium">Submit and monitor your local government service applications with ease.</p>
+        <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">
+          {mode === 'applications' ? 'Municipal Application Hub' : 'Citizen Request Center'}
+        </h1>
+        <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">
+          {mode === 'applications' ? 'Secure Permit & Document Processing' : 'Direct Civic Feedback & Assistance'}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -110,10 +132,13 @@ export function CitizenRequestView() {
           <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white sticky top-32">
             <CardHeader className="bg-[#1E5A8E] text-white p-10">
               <CardTitle className="text-xl font-black uppercase tracking-widest flex items-center gap-3">
-                <Send className="w-5 h-5" /> New Application
+                {mode === 'applications' ? <ClipboardList className="w-5 h-5" /> : <Send className="w-5 h-5" />}
+                {mode === 'applications' ? 'File Application' : 'New Request'}
               </CardTitle>
               <CardDescription className="text-white/60 font-medium">
-                Fill out the details below to start a formal municipal request.
+                {mode === 'applications' 
+                  ? 'Complete the following fields to start your formal document processing.' 
+                  : 'Submit your civic inquiries or reports for municipal review.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="p-10 space-y-6">
@@ -122,10 +147,10 @@ export function CitizenRequestView() {
                   <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Service Category</Label>
                   <Select value={serviceType} onValueChange={setServiceType}>
                     <SelectTrigger className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10">
-                      <SelectValue placeholder="Select a municipal service..." />
+                      <SelectValue placeholder={mode === 'applications' ? "Select a permit or certificate..." : "Select inquiry type..."} />
                     </SelectTrigger>
                     <SelectContent className="max-h-[300px]">
-                      {SERVICE_TYPES.map((type) => (
+                      {currentServiceTypes.map((type) => (
                         <SelectItem key={type} value={type}>{type}</SelectItem>
                       ))}
                     </SelectContent>
@@ -135,7 +160,7 @@ export function CitizenRequestView() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Subject</Label>
                   <Input 
-                    placeholder="Brief title of your request" 
+                    placeholder="Brief title" 
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
@@ -143,9 +168,9 @@ export function CitizenRequestView() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Request Details</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Specific Details</Label>
                   <Textarea 
-                    placeholder="Provide specific information or context for your request..." 
+                    placeholder="Provide context..." 
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     className="min-h-[160px] rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10 p-4"
@@ -158,7 +183,7 @@ export function CitizenRequestView() {
                   className="w-full bg-[#1E5A8E] hover:bg-[#154167] text-white font-black py-8 rounded-2xl uppercase tracking-[0.2em] text-xs shadow-xl shadow-[#1E5A8E]/20"
                 >
                   {submitting ? <Loader2 className="w-5 h-5 animate-spin mr-3" /> : <Send className="w-5 h-5 mr-3" />}
-                  Submit Application
+                  Submit to Personnel
                 </Button>
               </form>
             </CardContent>
@@ -168,9 +193,9 @@ export function CitizenRequestView() {
         {/* Status Ledger */}
         <div className="lg:col-span-7 space-y-8">
           <div className="flex items-center justify-between px-2">
-            <h2 className="text-xl font-black text-[#0F172A] tracking-tight">Recent Submissions</h2>
+            <h2 className="text-xl font-black text-[#0F172A] tracking-tight uppercase">Authorized Ledger</h2>
             <div className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#1E5A8E]/10 text-[#1E5A8E] border-none font-black text-[10px] uppercase tracking-widest">
-              {requests?.length || 0} Total
+              {filteredRequests?.length || 0} ACTIVE
             </div>
           </div>
 
@@ -179,21 +204,21 @@ export function CitizenRequestView() {
               {isRequestsLoading ? (
                 <div className="flex flex-col items-center justify-center p-20 gap-4">
                   <Loader2 className="h-10 w-10 animate-spin text-[#1E5A8E] opacity-20" />
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Accessing Ledger...</p>
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Accessing Node...</p>
                 </div>
-              ) : !requests || requests.length === 0 ? (
+              ) : !filteredRequests || filteredRequests.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-20 gap-6 text-center">
                   <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center">
                     <FileText className="h-10 w-10 text-gray-200" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-gray-800">No active applications found.</p>
-                    <p className="text-xs text-gray-400 mt-1 font-medium">Your formal requests will appear here once submitted.</p>
+                    <p className="text-sm font-bold text-gray-800">No active {mode} found.</p>
+                    <p className="text-xs text-gray-400 mt-1 font-medium">Your formal documents will appear here once processed.</p>
                   </div>
                 </div>
               ) : (
                 <div className="divide-y divide-gray-50">
-                  {requests.map((req) => (
+                  {filteredRequests.map((req) => (
                     <div key={req.id} className="p-8 hover:bg-gray-50/50 transition-all group">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-4">
@@ -221,14 +246,6 @@ export function CitizenRequestView() {
                       <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed font-medium">
                         {req.details}
                       </p>
-                      {req.remarks && (
-                        <div className="mt-4 p-4 bg-primary/5 rounded-xl border border-primary/10">
-                          <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1 flex items-center gap-2">
-                            <ShieldCheck className="w-3 h-3" /> Personnel Remarks
-                          </p>
-                          <p className="text-[11px] text-primary/80 font-bold">{req.remarks}</p>
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>

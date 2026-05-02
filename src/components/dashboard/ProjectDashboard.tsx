@@ -37,7 +37,36 @@ const BUDGET_DATA = [
   { name: 'Progress', value: 15, color: '#BDE4E4' },
 ];
 
-export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analytics' | 'requests' }) {
+const APPLICATION_TYPES = [
+  "Business Permit Application",
+  "Birth Certificate Request",
+  "Marriage Certificate Request",
+  "Death Certificate Request",
+  "Building Permit Application",
+  "Community Tax Certificate (Cedula)",
+  "Zoning Clearance",
+  "Occupational/Working Permit",
+  "Health/Sanitary Permit",
+  "Senior Citizen ID Application",
+  "PWD ID Application",
+  "Solo Parent ID Application",
+  "Mayor's Clearance",
+  "Locational Clearance",
+  "Transfer of Tax Declaration",
+  "Fire Safety Inspection Certificate",
+  "Tricycle Operator's Permit (MTOP)",
+  "Special Use Permit"
+];
+
+const REQUEST_TYPES = [
+  "Property Tax Inquiry",
+  "Waste Management Feedback",
+  "Infrastructure Report",
+  "Burial/Financial Assistance (AICS)",
+  "General Feedback & Inquiries"
+];
+
+export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analytics' | 'requests' | 'applications' }) {
   const db = useFirestore();
   const { toast } = useToast();
   const [isRemarksOpen, setIsRemarksOpen] = useState(false);
@@ -50,7 +79,16 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
     return collectionGroup(db, 'requests');
   }, [db]);
 
-  const { data: requests, isLoading: isRequestsLoading } = useCollection(allRequestsQuery);
+  const { data: rawRequests, isLoading: isRequestsLoading } = useCollection(allRequestsQuery);
+
+  const filteredRequests = rawRequests?.filter(req => {
+    if (viewMode === 'applications') {
+      return APPLICATION_TYPES.includes(req.type);
+    } else if (viewMode === 'requests') {
+      return REQUEST_TYPES.includes(req.type);
+    }
+    return true;
+  });
 
   const handleUpdateStatus = (request: any, newStatus: string) => {
     if (!db) return;
@@ -64,7 +102,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
 
     toast({
       title: "Status Updated",
-      description: `Request ${request.id} is now ${newStatus}.`,
+      description: `Entry ${request.id} is now ${newStatus}.`,
     });
   };
 
@@ -85,20 +123,24 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
     setIsRemarksOpen(false);
     toast({
       title: "Remarks Saved",
-      description: "Personnel feedback has been added to the request.",
+      description: "Personnel feedback has been added.",
     });
   };
 
-  if (viewMode === 'requests') {
+  if (viewMode === 'requests' || viewMode === 'applications') {
     return (
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-black text-[#1E5A8E] tracking-tighter">Service Request Ledger</h1>
-            <p className="text-muted-foreground font-medium">Manage and process community service applications.</p>
+            <h1 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">
+              {viewMode === 'applications' ? 'Authorized Permit Ledger' : 'Citizen Request Tracker'}
+            </h1>
+            <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">
+              {viewMode === 'applications' ? 'Manage Formal document applications' : 'Review community feedback and reports'}
+            </p>
           </div>
           <Badge variant="outline" className="px-4 py-1.5 border-[#1E5A8E]/20 text-[#1E5A8E] font-bold">
-            {requests?.length || 0} TOTAL SUBMISSIONS
+            {filteredRequests?.length || 0} ACTIVE ENTRIES
           </Badge>
         </div>
 
@@ -107,16 +149,16 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             {isRequestsLoading ? (
               <div className="flex flex-col items-center justify-center p-20 gap-4">
                 <Loader2 className="h-10 w-10 animate-spin text-[#1E5A8E] opacity-20" />
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Accessing Municipal Ledger...</p>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Accessing Node Ledger...</p>
               </div>
-            ) : !requests || requests.length === 0 ? (
+            ) : !filteredRequests || filteredRequests.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-20 gap-4">
                 <FileText className="h-12 w-12 text-gray-200" />
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">No requests pending authorization</p>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">No entries pending review</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-50">
-                {requests.map((req) => (
+                {filteredRequests.map((req) => (
                   <div key={req.id} className="p-8 hover:bg-gray-50/50 transition-all group flex items-center justify-between">
                     <div className="flex items-center gap-6">
                       <div className={cn(
@@ -126,7 +168,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                         req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
                         'bg-rose-50 text-rose-600 border-rose-100'
                       )}>
-                        {req.type?.toLowerCase().includes('permit') ? <FileText className="w-6 h-6" /> : <ClipboardList className="w-6 h-6" />}
+                        {viewMode === 'applications' ? <ClipboardList className="w-6 h-6" /> : <Info className="w-6 h-6" />}
                       </div>
                       <div>
                         <div className="flex items-center gap-3">
@@ -191,8 +233,8 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
           <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black text-gray-800 tracking-tighter uppercase">Personnel Remarks</DialogTitle>
-              <DialogDescription className="font-medium">Add official feedback or instructions for the resident.</DialogDescription>
+              <DialogTitle className="text-2xl font-black text-gray-800 tracking-tighter uppercase">Authorized Remarks</DialogTitle>
+              <DialogDescription className="font-medium">Update the resident on their {viewMode === 'applications' ? 'application' : 'request'} status.</DialogDescription>
             </DialogHeader>
             <div className="space-y-6 pt-6">
               <div className="space-y-3">
@@ -200,7 +242,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                 <Input 
                   value={remarks} 
                   onChange={(e) => setRemarks(e.target.value)} 
-                  placeholder="E.g., Please visit Office 302 for document verification..."
+                  placeholder="Official feedback..."
                   className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
                 />
               </div>
@@ -219,7 +261,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
   return (
     <div className="space-y-10 animate-in fade-in duration-700 pb-20">
       <div className="flex items-center gap-2 mb-2">
-        <h2 className="text-4xl font-black text-[#1E5A8E] tracking-tighter">Overview</h2>
+        <h2 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Overview</h2>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8">

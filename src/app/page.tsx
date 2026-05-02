@@ -246,8 +246,10 @@ export default function EGovernancePortalApp() {
                     </div>
                 </div>
                ) : <CitizenDashboard />
-            ) : view === 'request' || view === 'applications' ? (
-               isAdmin ? <ProjectDashboard viewMode="requests" /> : <CitizenRequestView />
+            ) : view === 'request' ? (
+               isAdmin ? <ProjectDashboard viewMode="requests" /> : <CitizenRequestView mode="request" />
+            ) : view === 'applications' ? (
+               isAdmin ? <ProjectDashboard viewMode="applications" /> : <CitizenRequestView mode="applications" />
             ) : view === 'events' ? (
               <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-2">
@@ -440,3 +442,4 @@ export default function EGovernancePortalApp() {
     </SidebarProvider>
   );
 }
+
