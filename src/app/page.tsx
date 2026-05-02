@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -221,12 +221,33 @@ export default function EGovernancePortalApp() {
                ) : (
                  <CitizenDashboard />
                )
-            ) : view === 'request' ? (
+            ) : view === 'request' || view === 'applications' ? (
                isAdmin ? <ProjectDashboard viewMode="requests" /> : <CitizenRequestView />
             ) : (
-              <div className="flex flex-col items-center justify-center h-96 gap-6">
-                <Globe className="h-12 w-12 text-[#1E5A8E] opacity-10" />
-                <p className="text-sm text-gray-400 font-bold uppercase tracking-widest">Workspace Initializing...</p>
+              <div className="max-w-4xl mx-auto py-20 animate-in fade-in duration-700">
+                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
+                  <CardContent className="p-20 flex flex-col items-center text-center gap-10">
+                    <div className="w-32 h-32 bg-[#1E5A8E]/5 rounded-full flex items-center justify-center">
+                      <Lock className="h-12 w-12 text-[#1E5A8E] opacity-20" />
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">Module Integration Pending</h3>
+                      <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-[10px]">Authorized Personnel Access Node</p>
+                    </div>
+                    <div className="w-full max-w-sm h-1 bg-gray-50 rounded-full overflow-hidden">
+                      <div className="h-full bg-[#1E5A8E] w-[40%] animate-pulse" />
+                    </div>
+                    <p className="text-sm text-gray-500 font-medium max-w-md leading-relaxed">
+                      The <span className="font-bold text-[#1E5A8E]">{view.toUpperCase()}</span> workspace is currently undergoing municipal encryption. This high-fidelity module will be activated upon your next security clearance sync.
+                    </p>
+                    <button 
+                      onClick={() => setView('dashboard')}
+                      className="px-8 py-4 bg-[#1E5A8E] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20 hover:-translate-y-1 transition-all"
+                    >
+                      Return to Command Center
+                    </button>
+                  </CardContent>
+                </Card>
               </div>
             )}
           </main>
