@@ -1,337 +1,310 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, FileCheck, Newspaper, BookOpen, ShieldCheck, Clock, RotateCcw, XCircle, MessageSquare } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { Progress } from '@/components/ui/progress';
+import { 
+  Search, 
+  MoreVertical, 
+  CheckCircle2, 
+  Clock, 
+  FileText, 
+  MapPin, 
+  Volume2, 
+  Type, 
+  Contrast, 
+  Globe, 
+  Bell, 
+  ArrowRight,
+  ShieldCheck,
+  CreditCard
+} from 'lucide-react';
+import { 
+  PieChart, Pie, Cell, ResponsiveContainer 
+} from 'recharts';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+
+const BUDGET_DATA = [
+  { name: 'Education', value: 30, color: '#1E5A8E' },
+  { name: 'Public Safety', value: 25, color: '#2C7A7B' },
+  { name: 'Infrastructure', value: 20, color: '#4FB0AE' },
+  { name: 'Healthcare', value: 15, color: '#BDE4E4' },
+  { name: 'Administration', value: 10, color: '#E2E8F0' },
+];
 
 export function CitizenDashboard() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
-  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
-  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
-  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
-  const [activeService, setActiveService] = useState<string | null>(null);
-  const [selectedNews, setSelectedNews] = useState<any>(null);
-  const [activeDocType, setActiveDocType] = useState<'handbook' | 'privacy' | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [requestType, setRequestType] = useState<string>("");
-  
-  // Real-time My Requests Fetching
+
   const myRequestsQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return collection(db, 'users', user.uid, 'requests');
   }, [db, user?.uid]);
-  const { data: myRequests } = useCollection(myRequestsQuery);
+  const { data: requests } = useCollection(myRequestsQuery);
 
-  const communityNews = [
-    { id: 1, title: 'New E-Governance Portal Live', date: 'Oct 25, 2023', category: 'Announcement', content: 'Our city is proud to announce the official launch of the new E-Governance Portal. Citizens can now access 50+ services online including permits, certificates, and community feedback tools. This initiative aims to reduce processing time by 60%.' },
-    { id: 2, title: 'Health Center Service Hours', date: 'Oct 22, 2023', category: 'Public Service', content: 'Starting next week, the Central City Health Center will extend its operating hours from 8:00 AM to 8:00 PM on weekdays to accommodate more residents. Weekend hours remain 9:00 AM to 1:00 PM.' },
-    { id: 3, title: 'Upcoming Town Hall Meeting', date: 'Oct 18, 2023', category: 'Community', content: 'Join Mayor Johnson and the City Council for a town hall meeting regarding the new urban park project. Your input is vital for the development of our green spaces. Wednesday, 6:00 PM at City Hall Auditorium.' },
+  const announcements = [
+    { title: "Town Hall Meeting on Budget: Tuesday at 6 PM", date: "Today" },
+    { title: "New Recycling Guidelines in effect", date: "2 days ago" },
+    { title: "Recent Updating Town Propated", date: "3 days ago" },
   ];
 
-  const quickLinks = [
-    { name: 'Apply for Permits', icon: FileText, color: 'text-blue-600', description: 'Access services instantly' },
-    { name: 'Request Certificates', icon: FileCheck, color: 'text-indigo-600', description: 'Convenient online documents' },
-    { name: 'Latest Announcements', icon: Bell, color: 'text-amber-600', description: 'Stay informed on news' },
-    { name: 'Feedback Hub', icon: MessageCircle, color: 'text-green-600', description: 'Share your thoughts' },
-    { name: 'Locate Offices', icon: MapPin, color: 'text-purple-600', description: 'Find nearby centers' },
+  const bills = [
+    { title: "Property Tax due", amount: "$450" },
+    { title: "Water Bill due", amount: "$75" },
+    { title: "Water Bill due", amount: "$8" },
   ];
-
-  const getDropdownOptions = () => {
-    if (activeService === 'Apply for Permits') return ["Business Permit", "Building Permit", "Occupancy Permit", "Sanitary Permit"];
-    if (activeService === 'Request Certificates') return ["Barangay Clearance", "Cedula", "Birth Certificate", "Residency Certificate"];
-    return ["General Inquiry", "Complaint", "Suggestion", "Technical Support"];
-  };
-
-  const handleQuickAction = (name: string) => {
-    if (name === 'Apply for Permits' || name === 'Feedback Hub' || name === 'Request Certificates') {
-      setActiveService(name);
-      setRequestType("");
-      setIsServiceModalOpen(true);
-    } else if (name === 'Latest Announcements') {
-      setSelectedNews(communityNews[0]);
-      setIsNewsModalOpen(true);
-    } else if (name === 'Locate Offices') {
-      toast({ title: "City Directory", description: "Mapping city offices... Accessing municipal coordinates." });
-    }
-  };
-
-  const handleSubmitService = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!requestType || !user || !db) return;
-
-    setIsSubmitting(true);
-    
-    const requestData = {
-      type: activeService,
-      subject: requestType,
-      userId: user.uid,
-      status: 'Pending',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-
-    const colRef = collection(db, 'users', user.uid, 'requests');
-    addDocumentNonBlocking(colRef, requestData);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsServiceModalOpen(false);
-      toast({
-        title: "Request Submitted",
-        description: `Your ${requestType} has been logged in the municipal ledger.`,
-      });
-    }, 1000);
-  };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-12 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-4xl font-black text-[#0F172A] tracking-tighter">Citizen Hub</h1>
-          <p className="text-muted-foreground font-medium text-lg">Welcome to your community service portal.</p>
-        </div>
-        <Button className="bg-secondary hover:bg-secondary/90 text-white font-black px-8 py-7 rounded-2xl shadow-xl shadow-secondary/20 border-none uppercase tracking-widest text-xs">
-          <Globe className="w-4 h-4 mr-3" /> Visit Official Portal
-        </Button>
+    <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700">
+      {/* Search Header */}
+      <div className="relative w-full">
+        <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <Input 
+          placeholder="Search for services, documents, or data..." 
+          className="w-full h-16 pl-16 pr-8 rounded-full border-none shadow-sm bg-white text-lg font-medium focus-visible:ring-primary/20"
+        />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-        {quickLinks.map((link, i) => (
-          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-2xl border-border/40 bg-white rounded-3xl p-2" onClick={() => handleQuickAction(link.name)}>
-            <CardHeader className="flex flex-row items-center justify-between pb-4">
-              <span className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.2em]">Service</span>
-              <link.icon className={`w-5 h-5 ${link.color} opacity-60 group-hover:opacity-100 transition-all`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-sm font-black text-[#0F172A] group-hover:text-primary transition-colors leading-tight">{link.name}</div>
-              <p className="text-[10px] text-muted-foreground mt-2 font-medium leading-tight">
-                {link.description}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          {/* My Submissions Ledger */}
-          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
-            <CardHeader className="p-10 pb-6 border-b border-border/10">
-              <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">My Submissions</CardTitle>
-              <CardDescription className="text-sm font-medium">Track your active requests and official feedback.</CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              {!myRequests || myRequests.length === 0 ? (
-                <div className="p-20 text-center flex flex-col items-center gap-4">
-                  <FileText className="w-12 h-12 text-muted-foreground/20" />
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">No active requests in ledger</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-border/5">
-                  {myRequests.sort((a, b) => b.updatedAt?.seconds - a.updatedAt?.seconds).map((req) => (
-                    <div key={req.id} className="p-8 hover:bg-muted/30 transition-all group">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6">
-                          <div className={cn(
-                            "w-12 h-12 rounded-2xl flex items-center justify-center border border-border/10",
-                            req.status === 'Pending' ? 'bg-amber-50 text-amber-600' : 
-                            req.status === 'Processing' ? 'bg-blue-50 text-blue-600' :
-                            req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 
-                            'bg-rose-50 text-rose-600'
-                          )}>
-                            {req.status === 'Pending' ? <Clock className="w-6 h-6" /> : 
-                             req.status === 'Processing' ? <RotateCcw className="w-6 h-6" /> :
-                             req.status === 'Approved' ? <CheckCircle2 className="w-6 h-6" /> : 
-                             <XCircle className="w-6 h-6" />}
-                          </div>
-                          <div>
-                            <h4 className="text-lg font-black text-[#0F172A] tracking-tight">{req.type}</h4>
-                            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-0.5 opacity-60">{req.subject}</p>
-                          </div>
-                        </div>
-                        <Badge className={cn(
-                          "border-none text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm",
-                          req.status === 'Pending' ? 'bg-[#FEF3C7] text-[#92400E]' : 
-                          req.status === 'Processing' ? 'bg-blue-100 text-blue-800' :
-                          req.status === 'Approved' ? 'bg-[#D1FAE5] text-[#065F46]' : 
-                          'bg-[#FEE2E2] text-[#991B1B]'
-                        )}>
-                          {req.status}
-                        </Badge>
-                      </div>
-                      {req.remarks && (
-                        <div className="mt-6 p-6 bg-primary/5 rounded-2xl border border-primary/10 animate-in slide-in-from-top-2 duration-500">
-                          <div className="flex items-center gap-3 mb-2">
-                            <MessageSquare className="w-4 h-4 text-primary opacity-40" />
-                            <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Personnel Remarks</span>
-                          </div>
-                          <p className="text-sm font-medium text-primary/80 leading-relaxed italic">
-                            "{req.remarks}"
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
-            <CardHeader className="p-10 pb-6 border-b border-border/10">
-              <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Community Newsfeed</CardTitle>
-              <CardDescription className="text-sm font-medium">Stay updated with the latest city announcements.</CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              {communityNews.map((news) => (
-                <div key={news.id} className="flex items-center justify-between p-8 hover:bg-muted/30 transition-all cursor-pointer group" onClick={() => { setSelectedNews(news); setIsNewsModalOpen(true); }}>
-                  <div className="flex items-center gap-6">
-                    <div className="w-12 h-12 rounded-2xl bg-muted/50 flex items-center justify-center border border-border/10 group-hover:bg-white transition-all">
-                      <Newspaper className="w-5 h-5 text-primary opacity-40 group-hover:opacity-100" />
-                    </div>
-                    <div>
-                      <h4 className="text-lg font-black text-[#0F172A] tracking-tight group-hover:text-secondary transition-colors">{news.title}</h4>
-                      <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-1 opacity-60">{news.date} • {news.category}</p>
-                    </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Column: Services & Payments */}
+        <div className="lg:col-span-4 space-y-8">
+          <section>
+            <h2 className="text-xl font-black text-[#0F172A] mb-6 tracking-tight px-2">Your Services at a Glance</h2>
+            <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+              <CardHeader className="bg-[#1E5A8E] text-white py-4 px-6 flex flex-row items-center justify-between space-y-0">
+                <CardTitle className="text-sm font-black uppercase tracking-widest">My Applications</CardTitle>
+                <MoreVertical className="h-4 w-4 opacity-60" />
+              </CardHeader>
+              <CardContent className="p-0">
+                {!requests || requests.length === 0 ? (
+                  <div className="p-10 text-center text-muted-foreground text-xs font-bold uppercase tracking-widest opacity-40">
+                    No active applications
                   </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground/20 group-hover:text-primary transition-all group-hover:translate-x-1" />
+                ) : (
+                  <div className="divide-y divide-gray-50">
+                    {requests.map((req) => (
+                      <div key={req.id} className="p-6 space-y-3">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <p className="text-sm font-bold text-gray-800">
+                              {req.subject}: <span className={cn(
+                                "ml-1",
+                                req.status === 'Approved' ? 'text-green-600' : 
+                                req.status === 'Pending' ? 'text-amber-600' : 'text-primary'
+                              )}>
+                                {req.status === 'Pending' ? 'Under Review' : req.status}
+                                {req.status === 'Approved' && ' ✅'}
+                              </span>
+                            </p>
+                            {req.status === 'Pending' && (
+                              <p className="text-[10px] text-muted-foreground font-bold mt-1 uppercase tracking-tighter">
+                                [60% Complete Bar]
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        {req.status === 'Pending' && (
+                          <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-[#1E5A8E] w-[60%] transition-all" />
+                          </div>
+                        )}
+                        {req.status === 'Approved' && (
+                          <p className="text-[10px] text-gray-400 font-medium italic">Document issued on municipal portal.</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </section>
+
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+            <CardHeader className="bg-[#1E5A8E] text-white py-4 px-6 flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm font-black uppercase tracking-widest">Make a Payment</CardTitle>
+              <MoreVertical className="h-4 w-4 opacity-60" />
+            </CardHeader>
+            <CardContent className="p-6">
+              <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">Common Financial Transactions</h4>
+              <div className="space-y-6">
+                {bills.map((bill, i) => (
+                  <div key={i} className="flex items-center justify-between group">
+                    <div className="flex items-center gap-4">
+                      <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center">
+                        <CreditCard className="w-4 h-4 text-primary/40" />
+                      </div>
+                      <span className="text-sm font-bold text-gray-700">{bill.title}: <span className="text-primary">{bill.amount}</span></span>
+                    </div>
+                    <Button 
+                      size="sm" 
+                      className="bg-[#4FB0AE] hover:bg-[#3D8A88] text-white font-black text-[10px] uppercase tracking-widest h-8 px-4 rounded-md shadow-sm"
+                      onClick={() => toast({ title: "Redirecting to Payment Gateway", description: "Securely connecting to municipal treasury..." })}
+                    >
+                      Pay Now
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Middle Column: Map & Budget */}
+        <div className="lg:col-span-4 space-y-8">
+          <section>
+            <h2 className="text-xl font-black text-[#0F172A] mb-6 tracking-tight px-2">City Transparency Indicators</h2>
+            <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+              <CardHeader className="bg-[#1E5A8E] text-white py-4 px-6 flex flex-row items-center justify-between space-y-0">
+                <CardTitle className="text-sm font-black uppercase tracking-widest">Project Status</CardTitle>
+                <MoreVertical className="h-4 w-4 opacity-60" />
+              </CardHeader>
+              <CardContent className="p-0 h-[300px] relative bg-[#D8F0FA]/30">
+                {/* Stylized Map View */}
+                <div className="absolute inset-0 p-6 flex flex-col items-center justify-center">
+                   <div className="relative w-full h-full border-2 border-dashed border-primary/10 rounded-xl overflow-hidden">
+                      {/* District Labels & Markers */}
+                      <div className="absolute top-1/4 left-1/3 w-3 h-3 bg-[#4FB0AE] rounded-full shadow-lg animate-pulse" />
+                      <div className="absolute bottom-1/3 right-1/4 w-3 h-3 bg-[#1E5A8E] rounded-full shadow-lg" />
+                      <div className="absolute top-1/2 right-1/2 w-3 h-3 bg-[#4FB0AE] rounded-full shadow-lg" />
+                      
+                      <div className="absolute top-10 left-10 bg-white shadow-xl rounded-xl p-4 border border-border/50 max-w-[180px] animate-in zoom-in duration-500">
+                        <p className="text-[10px] font-black text-gray-800 leading-tight">Road Repair on Main St:</p>
+                        <p className="text-[10px] text-[#4FB0AE] font-bold">80% Complete</p>
+                      </div>
+
+                      <div className="absolute bottom-10 right-10 bg-white shadow-xl rounded-xl p-4 border border-border/50 max-w-[180px]">
+                        <p className="text-[10px] font-black text-gray-800 leading-tight">New Park Construction:</p>
+                        <p className="text-[10px] text-[#1E5A8E] font-bold">Scheduled</p>
+                      </div>
+                   </div>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+            <CardHeader className="bg-[#1E5A8E] text-white py-4 px-6 flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm font-black uppercase tracking-widest">Budget Allocation</CardTitle>
+              <MoreVertical className="h-4 w-4 opacity-60" />
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center p-8">
+              <div className="h-[200px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={BUDGET_DATA}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={70}
+                      paddingAngle={4}
+                      dataKey="value"
+                    >
+                      {BUDGET_DATA.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="grid grid-cols-2 gap-x-8 gap-y-2 w-full mt-6">
+                {BUDGET_DATA.map((item, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="text-[10px] font-bold text-gray-600 uppercase tracking-tight">{item.name}: {item.value}%</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Column: Quick Actions & News */}
+        <div className="lg:col-span-4 space-y-8">
+          <section>
+            <h2 className="text-xl font-black text-[#0F172A] mb-6 tracking-tight px-2">Quick Actions & Announcements</h2>
+            <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-[#2C7A7B] text-white">
+              <CardHeader className="py-4 px-6 flex flex-row items-center justify-between space-y-0">
+                <CardTitle className="text-sm font-black uppercase tracking-widest">Apply for Service</CardTitle>
+                <MoreVertical className="h-4 w-4 opacity-60" />
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <button className="w-full text-left text-sm font-bold py-2 border-b border-white/10 hover:text-white/80 transition-all flex justify-between items-center group">
+                  Apply for Business License <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                </button>
+                <button className="w-full text-left text-sm font-bold py-2 border-b border-white/10 hover:text-white/80 transition-all flex justify-between items-center group">
+                  Request Birth Certificate <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                </button>
+                <button className="w-full text-left text-sm font-bold py-2 hover:text-white/80 transition-all flex justify-between items-center group">
+                  Report a Pothole <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                </button>
+              </CardContent>
+            </Card>
+          </section>
+
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+            <CardHeader className="bg-[#1E5A8E] text-white py-4 px-6 flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm font-black uppercase tracking-widest">Accessibility Tools</CardTitle>
+              <MoreVertical className="h-4 w-4 opacity-60" />
+            </CardHeader>
+            <CardContent className="p-8">
+               <div className="grid grid-cols-4 gap-6">
+                 {[
+                   { label: 'Text-to-Speech', icon: Volume2 },
+                   { label: 'Adjust Font Size', icon: Type },
+                   { label: 'High Contrast Mode', icon: Contrast },
+                   { label: 'Select Language', icon: Globe },
+                 ].map((tool, i) => (
+                   <button key={i} className="flex flex-col items-center gap-2 group">
+                      <div className="w-12 h-12 rounded-full border border-gray-100 flex items-center justify-center group-hover:bg-primary/5 group-hover:border-primary/20 transition-all">
+                        <tool.icon className="h-5 w-5 text-gray-800" />
+                      </div>
+                      <span className="text-[9px] font-black text-center text-gray-500 uppercase tracking-tighter leading-tight max-w-[60px]">
+                        {tool.label}
+                      </span>
+                   </button>
+                 ))}
+               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-[#2C7A7B] text-white">
+            <CardHeader className="py-4 px-6 flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-sm font-black uppercase tracking-widest">City Announcements</CardTitle>
+              <MoreVertical className="h-4 w-4 opacity-60" />
+            </CardHeader>
+            <CardContent className="p-6 space-y-6">
+              {announcements.map((news, i) => (
+                <div key={i} className="space-y-1 group cursor-pointer">
+                  <h4 className="text-sm font-bold leading-tight group-hover:underline underline-offset-4">{news.title}</h4>
+                  <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">{news.date}</p>
                 </div>
               ))}
             </CardContent>
           </Card>
         </div>
-
-        <div className="space-y-8">
-          <Card className="border-none bg-[#E6F4EA] shadow-none relative overflow-hidden group rounded-[2.5rem] p-4">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-[10px] font-black text-secondary flex items-center gap-2 tracking-[0.2em] uppercase">
-                <ShieldCheck className="w-4 h-4" />
-                Security Notice
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-2 pb-6">
-              <p className="text-xl text-secondary leading-relaxed font-bold">
-                Your data is protected by <strong className="font-black underline underline-offset-4 decoration-2">Gov-Vault</strong> encryption standards.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
-            <CardHeader className="px-10 py-8 border-b border-border/20">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">Civic Resources</CardTitle>
-            </CardHeader>
-            <CardContent className="p-8 space-y-4">
-              <Button variant="outline" className="w-full justify-between h-14 rounded-2xl font-black text-xs uppercase tracking-widest px-8 border-border/40 hover:bg-muted/50" onClick={() => { setActiveDocType('handbook'); setIsDocModalOpen(true); }}>
-                Handbook <BookOpen className="w-4 h-4 text-primary opacity-40" />
-              </Button>
-              <Button variant="outline" className="w-full justify-between h-14 rounded-2xl font-black text-xs uppercase tracking-widest px-8 border-border/40 hover:bg-muted/50" onClick={() => { setActiveDocType('privacy'); setIsDocModalOpen(true); }}>
-                Privacy <ShieldCheck className="w-4 h-4 text-primary opacity-40" />
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
       </div>
 
-      {/* Modals */}
-      <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
-        <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
-          <DialogHeader>
-            <DialogTitle className="text-3xl font-black text-[#0F172A] tracking-tighter uppercase">{activeService}</DialogTitle>
-            <DialogDescription className="font-medium">Submit your details for official processing.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmitService} className="space-y-6 pt-6">
-            <div className="space-y-3">
-              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Request Type</Label>
-              <Select onValueChange={setRequestType} required>
-                <SelectTrigger className="h-14 rounded-2xl border-border/40 font-bold">
-                  <SelectValue placeholder="Select specific service" />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl">
-                  {getDropdownOptions().map((opt) => (
-                    <SelectItem key={opt} value={opt} className="rounded-xl font-bold">{opt}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-3">
-              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Message / Context</Label>
-              <Textarea className="min-h-[120px] rounded-2xl border-border/40 p-6 font-medium" placeholder="Provide any relevant information for the municipal office..." required />
-            </div>
-            <DialogFooter>
-              <Button type="submit" className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-primary/30" disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Authorize Submission"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isNewsModalOpen} onOpenChange={setIsNewsModalOpen}>
-        <DialogContent className="sm:max-w-[600px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
-          {selectedNews && (
-            <>
-              <div className="p-12 bg-[#0F172A] text-white">
-                <Badge className="bg-secondary text-white border-none uppercase font-black px-4 py-1 mb-6">{selectedNews.category}</Badge>
-                <DialogTitle className="text-4xl font-black tracking-tighter leading-tight">{selectedNews.title}</DialogTitle>
-                <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mt-4">Official Publication • {selectedNews.date}</p>
-              </div>
-              <div className="p-12 bg-white">
-                <p className="text-lg font-medium leading-relaxed text-[#0F172A]/80">{selectedNews.content}</p>
-                <div className="mt-12 pt-8 border-t flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white"><ShieldCheck className="w-5 h-5" /></div>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#0F172A]">Verified Gov Source</span>
-                  </div>
-                  <Button onClick={() => setIsNewsModalOpen(false)} variant="ghost" className="font-black uppercase tracking-widest text-[10px]">Close Announcement</Button>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isDocModalOpen} onOpenChange={setIsDocModalOpen}>
-        <DialogContent className="sm:max-w-[700px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
-          <div className="p-12 bg-[#0F172A] text-white">
-            <DialogTitle className="text-4xl font-black tracking-tighter uppercase leading-none">
-              {activeDocType === 'handbook' ? "Resident Handbook" : "Privacy Protocol"}
-            </DialogTitle>
-            <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mt-4">Digital Archive v2.1.0</p>
-          </div>
-          <div className="p-12 bg-white space-y-8 max-h-[500px] overflow-y-auto">
-             <div className="space-y-4">
-               <h4 className="text-sm font-black text-primary border-b-2 border-primary/10 pb-2 tracking-widest uppercase">System Overview</h4>
-               <p className="text-base font-medium leading-relaxed text-muted-foreground">This official document outlines the protocols for municipal interaction. Residents are expected to adhere to civic standards when using the digital portal.</p>
-             </div>
-             <div className="space-y-4">
-               <h4 className="text-sm font-black text-primary border-b-2 border-primary/10 pb-2 tracking-widest uppercase">Data Privacy</h4>
-               <p className="text-base font-medium leading-relaxed text-muted-foreground">All interactions are encrypted and stored in the secure municipal ledger. Your data will never be shared with non-authorized entities.</p>
-             </div>
-          </div>
-          <div className="p-12 pt-0 bg-white">
-            <Button onClick={() => setIsDocModalOpen(false)} className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs">Acknowledge Document</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Footer Navigation (as seen in screenshot) */}
+      <footer className="pt-12 pb-6 border-t border-gray-100 flex items-center justify-between px-2">
+        <div className="flex items-center gap-6 opacity-40">
+           <ShieldCheck className="h-5 w-5" />
+           <Globe className="h-5 w-5" />
+           <Bell className="h-5 w-5" />
+        </div>
+        <div className="flex items-center gap-8 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <button className="hover:text-primary transition-colors">Contact Support</button>
+          <button className="hover:text-primary transition-colors">Terms of Service</button>
+        </div>
+      </footer>
     </div>
   );
 }
