@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
   Plus, 
   FileText, 
-  BarChart3, 
   Users, 
-  Eye, 
   Loader2, 
   FileCheck,
   TrendingUp,
@@ -18,12 +16,11 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
-  Search,
   Filter
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, orderBy, limit, collectionGroup } from 'firebase/firestore';
 import { 
   BarChart, 
   Bar, 
@@ -31,8 +28,7 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer,
-  Cell
+  ResponsiveContainer
 } from 'recharts';
 
 interface ProjectDashboardProps {
@@ -54,6 +50,21 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
   const { user } = useUser();
   const db = useFirestore();
 
+  // Real-time Users Fetching
+  const usersQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, 'users');
+  }, [db]);
+  const { data: allUsers } = useCollection(usersQuery);
+
+  // Real-time Requests Fetching (Collection Group)
+  const requestsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collectionGroup(db, 'requests');
+  }, [db]);
+  const { data: allRequests } = useCollection(requestsQuery);
+
+  // Recent Projects Fetching
   const projectsQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return query(
@@ -62,15 +73,23 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
       limit(5)
     );
   }, [db, user?.uid]);
+  const { data: projects, isLoading: projectsLoading } = useCollection(projectsQuery);
 
-  const { data: projects, isLoading } = useCollection(projectsQuery);
+  // Calculate Metrics
+  const stats = {
+    totalUsers: allUsers?.length || 0,
+    totalRequests: allRequests?.length || 0,
+    pendingRequests: allRequests?.filter(r => r.status === 'Pending').length || 0,
+    approvedRequests: allRequests?.filter(r => r.status === 'Approved').length || 0,
+    rejectedRequests: allRequests?.filter(r => r.status === 'Rejected').length || 0,
+  };
 
   const municipalKPIs = [
-    { label: 'Total Users', value: '1,284', icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Total Requests', value: '452', icon: FileText, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    { label: 'Pending Requests', value: '24', icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Approved Requests', value: '380', icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Rejected Requests', value: '48', icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50' },
+    { label: 'Total Users', value: stats.totalUsers.toLocaleString(), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Total Requests', value: stats.totalRequests.toLocaleString(), icon: FileText, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+    { label: 'Pending Requests', value: stats.pendingRequests.toLocaleString(), icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: 'Approved Requests', value: stats.approvedRequests.toLocaleString(), icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Rejected Requests', value: stats.rejectedRequests.toLocaleString(), icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50' },
   ];
 
   return (
@@ -78,7 +97,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
       {/* KPI Section */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {municipalKPIs.map((kpi, i) => (
-          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-all bg-white rounded-3xl p-6 flex flex-col justify-between">
+          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-all bg-white rounded-[2rem] p-6 flex flex-col justify-between aspect-square lg:aspect-auto min-h-[160px]">
             <div className="flex items-center justify-between mb-4">
               <div className={`p-3 rounded-2xl ${kpi.bg}`}>
                 <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
@@ -87,7 +106,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
             </div>
             <div>
               <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">{kpi.label}</p>
-              <h3 className="text-2xl font-black text-[#0F172A] tracking-tighter">{kpi.value}</h3>
+              <h3 className="text-3xl font-black text-[#0F172A] tracking-tighter">{kpi.value}</h3>
             </div>
           </Card>
         ))}
@@ -146,13 +165,13 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
              <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2rem]">
               <CardHeader className="p-8 pb-4 flex items-center justify-between">
-                <CardTitle className="text-lg font-black text-[#0F172A] tracking-tight">Recent Projects</CardTitle>
+                <CardTitle className="text-lg font-black text-[#0F172A] tracking-tight">Active Brochures</CardTitle>
                 <Button variant="ghost" size="sm" onClick={onStartNew} className="h-8 w-8 p-0 rounded-full hover:bg-muted">
                   <Plus className="w-4 h-4" />
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
-                {isLoading ? (
+                {projectsLoading ? (
                   <div className="p-10 flex justify-center"><Loader2 className="animate-spin opacity-20" /></div>
                 ) : (
                   <div className="divide-y divide-border/5">
@@ -167,9 +186,12 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                             <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Municipal Asset</p>
                           </div>
                         </div>
-                        <Badge className="bg-secondary/10 text-secondary border-none text-[8px] font-black px-3 py-1">ACTIVE</Badge>
+                        <Badge className="bg-secondary/10 text-secondary border-none text-[8px] font-black px-3 py-1 uppercase">DRAFT</Badge>
                       </div>
                     ))}
+                    {projects?.length === 0 && (
+                      <div className="p-10 text-center text-muted-foreground text-xs font-bold uppercase tracking-widest opacity-40">No active assets</div>
+                    )}
                   </div>
                 )}
               </CardContent>
@@ -177,14 +199,14 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
             <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2rem]">
               <CardHeader className="p-8 pb-4">
-                <CardTitle className="text-lg font-black text-[#0F172A] tracking-tight">Live Activity</CardTitle>
+                <CardTitle className="text-lg font-black text-[#0F172A] tracking-tight">System Integrity</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-border/5">
                   {[
-                    { user: 'Jane Doe', action: 'Permit Applied', time: '2m ago', icon: FileCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
-                    { user: 'System', action: 'Ledger Audit', time: '14m ago', icon: Activity, color: 'text-indigo-500', bg: 'bg-indigo-50' },
-                    { user: 'Admin', action: 'Brochure Drafted', time: '1h ago', icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+                    { user: 'Personnel', action: 'Auth Audit', time: 'Active', icon: FileCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
+                    { user: 'Security', action: 'Ledger Node', time: 'Optimal', icon: Activity, color: 'text-indigo-500', bg: 'bg-indigo-50' },
+                    { user: 'Engine', action: 'Asset Sync', time: 'Standby', icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-50' },
                   ].map((act, i) => (
                     <div key={i} className="p-6 flex items-center justify-between">
                       <div className="flex items-center gap-4">
@@ -196,7 +218,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                           <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">{act.action}</p>
                         </div>
                       </div>
-                      <span className="text-[9px] font-black text-muted-foreground/30">{act.time}</span>
+                      <span className="text-[9px] font-black text-muted-foreground/30 uppercase">{act.time}</span>
                     </div>
                   ))}
                 </div>
@@ -207,16 +229,16 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
         {/* Right Sidebar Widgets */}
         <div className="lg:col-span-4 space-y-8">
-          <Card className="border-none bg-[#0F172A] shadow-none relative overflow-hidden group rounded-[2.5rem] p-10 text-white">
+          <Card className="border-none bg-[#0F172A] shadow-none relative overflow-hidden group rounded-[2.5rem] p-10 text-white min-h-[280px] flex flex-col justify-between">
             <div className="absolute top-0 right-0 w-48 h-48 bg-secondary/10 rounded-bl-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
             <div className="relative z-10 space-y-6">
-              <Badge className="bg-secondary text-white border-none text-[9px] font-black px-4 py-1.5 uppercase tracking-widest">Engagement</Badge>
-              <h4 className="text-3xl font-black leading-tight tracking-tighter">Citizen reach up <span className="text-secondary">+28.4%</span> this period.</h4>
+              <Badge className="bg-secondary text-white border-none text-[9px] font-black px-4 py-1.5 uppercase tracking-widest">Growth Insights</Badge>
+              <h4 className="text-3xl font-black leading-tight tracking-tighter">Citizen engagement up <span className="text-secondary">+28.4%</span> this period.</h4>
               <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">System performance is within optimal municipal parameters.</p>
-              <Button variant="link" className="text-secondary p-0 font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:gap-3 transition-all">
-                Full Narrative <ArrowUpRight className="w-3 h-3" />
-              </Button>
             </div>
+            <Button variant="link" className="text-secondary p-0 font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:gap-3 transition-all relative z-10">
+              Full Narrative <ArrowUpRight className="w-3 h-3" />
+            </Button>
           </Card>
 
           <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
@@ -250,7 +272,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
               <div className="divide-y divide-border/5">
                 {[
                   { msg: 'System Backup Complete', icon: CheckCircle2, color: 'text-emerald-500' },
-                  { msg: 'New High Priority Request', icon: AlertCircle, color: 'text-amber-500' },
+                  { msg: 'New Priority Request', icon: AlertCircle, color: 'text-amber-500' },
                 ].map((alert, i) => (
                   <div key={i} className="px-10 py-6 flex items-center gap-4">
                     <alert.icon className={`w-4 h-4 ${alert.color}`} />

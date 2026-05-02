@@ -4,7 +4,7 @@ service cloud.firestore {
 
     /**
      * CivicPromoter Security Rules
-     * Updated to support hierarchical user requests.
+     * Updated to support hierarchical user requests and admin overrides.
      */
 
     function isSignedIn() {
@@ -13,6 +13,10 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     function isExistingOwner(userId) {
@@ -24,33 +28,38 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow get, list: if isOwner(userId);
+      allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && isImmutable('id');
-      allow delete: if isExistingOwner(userId);
+      allow update: if (isExistingOwner(userId) || isAdmin()) && isImmutable('id');
+      allow delete: if isExistingOwner(userId) || isAdmin();
 
       // Support for Service Requests subcollection
       match /requests/{requestId} {
-        allow get, list, create, update, delete: if isOwner(userId);
+        allow get, list, create, update, delete: if isOwner(userId) || isAdmin();
       }
 
       match /brochureProjects/{brochureProjectId} {
-        allow get, list: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) && request.resource.data.userId == userId;
-        allow update: if isExistingOwner(userId) && isImmutable('userId');
-        allow delete: if isExistingOwner(userId);
+        allow update: if (isExistingOwner(userId) || isAdmin()) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId) || isAdmin();
 
         match /brochurePanels/{brochurePanelId} {
-          allow get, list: if isOwner(userId);
-          allow create, update, delete: if isOwner(userId);
+          allow get, list: if isOwner(userId) || isAdmin();
+          allow create, update, delete: if isOwner(userId) || isAdmin();
 
-          match /brochureBenefits/{id} { allow get, list, create, update, delete: if isOwner(userId); }
-          match /brochureFeatures/{id} { allow get, list, create, update, delete: if isOwner(userId); }
-          match /brochureSteps/{id} { allow get, list, create, update, delete: if isOwner(userId); }
-          match /brochureBottomIcons/{id} { allow get, list, create, update, delete: if isOwner(userId); }
-          match /brochureImageAssets/{id} { allow get, list, create, update, delete: if isOwner(userId); }
+          match /brochureBenefits/{id} { allow get, list, create, update, delete: if isOwner(userId) || isAdmin(); }
+          match /brochureFeatures/{id} { allow get, list, create, update, delete: if isOwner(userId) || isAdmin(); }
+          match /brochureSteps/{id} { allow get, list, create, update, delete: if isOwner(userId) || isAdmin(); }
+          match /brochureBottomIcons/{id} { allow get, list, create, update, delete: if isOwner(userId) || isAdmin(); }
+          match /brochureImageAssets/{id} { allow get, list, create, update, delete: if isOwner(userId) || isAdmin(); }
         }
       }
+    }
+
+    // Allow collection group queries for requests if admin
+    match /{path=**}/requests/{requestId} {
+      allow read: if isAdmin();
     }
   }
 }
