@@ -1,27 +1,39 @@
+
+'use client';
+
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Clock, BarChart3, Users, ArrowUpRight, Search, Settings, Eye } from 'lucide-react';
+import { Plus, FileText, Clock, BarChart3, Users, ArrowUpRight, Search, Eye, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 
 interface ProjectDashboardProps {
   onStartNew: () => void;
+  onSelectProject: (id: string) => void;
 }
 
-export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
-  const stats = [
-    { label: 'Total Brochures', value: '12', icon: FileText, change: '+2 this month', color: 'text-blue-600' },
-    { label: 'Active Drafts', value: '4', icon: Clock, change: 'Updated 2h ago', color: 'text-amber-600' },
-    { label: 'Engagement', value: '2.4k', icon: BarChart3, change: '+12% vs last week', color: 'text-green-600' },
-    { label: 'Team Members', value: '8', icon: Users, change: 'City Admin Dept', color: 'text-purple-600' },
-  ];
+export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboardProps) {
+  const { user } = useUser();
+  const db = useFirestore();
 
-  const recentProjects = [
-    { id: 1, name: 'City Portal 2024', status: 'Draft', date: 'Oct 24, 2023', author: 'John Doe' },
-    { id: 2, name: 'Public Health Init', status: 'Published', date: 'Oct 20, 2023', author: 'Sarah Smith' },
-    { id: 3, name: 'Smart City Expo', status: 'In Review', date: 'Oct 15, 2023', author: 'Mike Ross' },
-    { id: 4, name: 'Utility Services', status: 'Published', date: 'Oct 10, 2023', author: 'John Doe' },
+  const projectsQuery = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return query(
+      collection(db, 'users', user.uid, 'brochureProjects'),
+      orderBy('updatedAt', 'desc')
+    );
+  }, [db, user?.uid]);
+
+  const { data: projects, isLoading } = useCollection(projectsQuery);
+
+  const stats = [
+    { label: 'Total Brochures', value: projects?.length || '0', icon: FileText, change: projects?.length ? '+Live' : 'No data', color: 'text-blue-600' },
+    { label: 'Active Drafts', value: projects?.filter(p => p.status === 'Draft').length || '0', icon: Clock, change: 'In progress', color: 'text-amber-600' },
+    { label: 'Engagement', value: '2.4k', icon: BarChart3, change: '+12% vs last week', color: 'text-green-600' },
+    { label: 'Team Members', value: '1', icon: Users, change: 'City Admin Dept', color: 'text-purple-600' },
   ];
 
   return (
@@ -63,7 +75,7 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-lg">Recent Projects</CardTitle>
-                <CardDescription>Your recently modified brochure designs.</CardDescription>
+                <CardDescription>Your recently modified brochure designs from Firestore.</CardDescription>
               </div>
               <div className="relative w-48 hidden sm:block">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -72,41 +84,59 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="relative overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="text-xs text-muted-foreground uppercase border-b border-border bg-muted/30">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">Project Name</th>
-                    <th className="px-4 py-3 font-bold">Status</th>
-                    <th className="px-4 py-3 font-bold">Last Edited</th>
-                    <th className="px-4 py-3 font-bold text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {recentProjects.map((project) => (
-                    <tr key={project.id} className="hover:bg-muted/20 transition-colors">
-                      <td className="px-4 py-4 font-semibold text-primary">{project.name}</td>
-                      <td className="px-4 py-4">
-                        <Badge variant={project.status === 'Published' ? 'default' : project.status === 'Draft' ? 'secondary' : 'outline'} className="text-[10px] uppercase font-bold px-2 py-0">
-                          {project.status}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-4 text-xs text-muted-foreground">{project.date}</td>
-                      <td className="px-4 py-4 text-right">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 text-muted-foreground hover:text-primary transition-colors"
-                          onClick={onStartNew}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </td>
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-12 gap-2">
+                <Loader2 className="h-8 w-8 animate-spin text-primary/30" />
+                <p className="text-xs text-muted-foreground">Fetching your collection...</p>
+              </div>
+            ) : projects && projects.length > 0 ? (
+              <div className="relative overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-xs text-muted-foreground uppercase border-b border-border bg-muted/30">
+                    <tr>
+                      <th className="px-4 py-3 font-bold">Project Name</th>
+                      <th className="px-4 py-3 font-bold">Status</th>
+                      <th className="px-4 py-3 font-bold">Last Edited</th>
+                      <th className="px-4 py-3 font-bold text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {projects.map((project) => (
+                      <tr key={project.id} className="hover:bg-muted/20 transition-colors">
+                        <td className="px-4 py-4 font-semibold text-primary">{project.name}</td>
+                        <td className="px-4 py-4">
+                          <Badge variant={project.status === 'Published' ? 'default' : project.status === 'Draft' ? 'secondary' : 'outline'} className="text-[10px] uppercase font-bold px-2 py-0">
+                            {project.status}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-4 text-xs text-muted-foreground">
+                          {project.updatedAt?.toDate ? project.updatedAt.toDate().toLocaleDateString() : 'Just now'}
+                        </td>
+                        <td className="px-4 py-4 text-right">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-muted-foreground hover:text-primary transition-colors"
+                            onClick={() => onSelectProject(project.id)}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-12 bg-muted/20 rounded-lg border-2 border-dashed border-border/50">
+                <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
+                <p className="text-sm font-bold text-primary">No projects yet</p>
+                <p className="text-xs text-muted-foreground mb-6">Create your first brochure to get started.</p>
+                <Button onClick={onStartNew} variant="outline" size="sm">
+                  Create New
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -137,10 +167,6 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
               <Button variant="outline" className="w-full justify-start text-xs font-medium h-9">
                 <Users className="w-3.5 h-3.5 mr-2 text-primary" />
                 Manage Team Access
-              </Button>
-              <Button variant="outline" className="w-full justify-start text-xs font-medium h-9">
-                <Settings className="w-3.5 h-3.5 mr-2 text-primary" />
-                Portal API Settings
               </Button>
             </CardContent>
           </Card>

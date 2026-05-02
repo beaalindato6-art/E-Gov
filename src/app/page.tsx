@@ -1,18 +1,20 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User } from 'lucide-react';
+import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
-import { doc } from 'firebase/firestore';
+import { doc, collection, addDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 type ViewType = 'dashboard' | 'editor';
 
@@ -20,16 +22,32 @@ export default function CivicPromoterApp() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
+  const { toast } = useToast();
   
+  const [view, setView] = useState<ViewType>('dashboard');
+  const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
+  const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
+
+  // User Profile
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return doc(db, 'users', user.uid);
   }, [db, user?.uid]);
-
   const { data: profile, isLoading: isProfileLoading } = useDoc(userProfileRef);
-  
-  const [view, setView] = useState<ViewType>('dashboard');
-  const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
+
+  // Active Project Document
+  const activeProjectRef = useMemoFirebase(() => {
+    if (!db || !user?.uid || !currentProjectId) return null;
+    return doc(db, 'users', user.uid, 'brochureProjects', currentProjectId);
+  }, [db, user?.uid, currentProjectId]);
+  const { data: loadedProject, isLoading: isProjectLoading } = useDoc(activeProjectRef);
+
+  // Sync state when a project is loaded
+  useEffect(() => {
+    if (loadedProject) {
+      setBrochureData(loadedProject.content || initialBrochureState);
+    }
+  }, [loadedProject]);
 
   const isAdmin = profile?.role === 'admin';
   const isCitizen = profile?.role === 'citizen';
@@ -47,10 +65,46 @@ export default function CivicPromoterApp() {
   }
 
   const handleUpdate = (updates: Partial<BrochureState>) => {
-    setBrochureData(prev => ({ ...prev, ...updates }));
+    const newData = { ...brochureData, ...updates };
+    setBrochureData(newData);
+    
+    // Auto-save to Firestore if we have an active project
+    if (activeProjectRef) {
+      updateDocumentNonBlocking(activeProjectRef, {
+        content: newData,
+        updatedAt: serverTimestamp()
+      });
+    }
   };
 
-  const navigateToEditor = () => setView('editor');
+  const handleCreateProject = async () => {
+    if (!db || !user?.uid) return;
+    try {
+      const colRef = collection(db, 'users', user.uid, 'brochureProjects');
+      const docRef = await addDoc(colRef, {
+        name: `New Portal Brochure ${new Date().toLocaleDateString()}`,
+        status: 'Draft',
+        userId: user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        content: initialBrochureState
+      });
+      setCurrentProjectId(docRef.id);
+      setView('editor');
+      toast({
+        title: "Project Created",
+        description: "Your new brochure draft is ready.",
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSelectProject = (id: string) => {
+    setCurrentProjectId(id);
+    setView('editor');
+  };
+
   const navigateToDashboard = () => setView('dashboard');
   const handleLogout = () => signOut(auth);
 
@@ -84,7 +138,7 @@ export default function CivicPromoterApp() {
               
               {isAdmin && (
                 <button 
-                  onClick={navigateToEditor}
+                  onClick={handleCreateProject}
                   className={`flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-md transition-colors ${view === 'editor' ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'}`}
                 >
                   <Layout className="w-4 h-4" />
@@ -154,7 +208,7 @@ export default function CivicPromoterApp() {
                   {view === 'dashboard' ? (isAdmin ? 'Admin Overview' : 'Citizen Portal') : 'Brochure Editor'}
                 </h2>
                 <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                  {view === 'dashboard' ? `Welcome, ${profile?.firstName || 'User'}` : 'Drafting: City Portal 2024'}
+                  {view === 'dashboard' ? `Welcome, ${profile?.firstName || 'User'}` : `Drafting: ${loadedProject?.name || 'Loading...'}`}
                 </p>
               </div>
             </div>
@@ -162,7 +216,14 @@ export default function CivicPromoterApp() {
 
           <main className="flex-1 overflow-auto p-4 md:p-8">
             {view === 'dashboard' ? (
-              isAdmin ? <ProjectDashboard onStartNew={navigateToEditor} /> : <CitizenDashboard />
+              isAdmin ? (
+                <ProjectDashboard 
+                  onStartNew={handleCreateProject} 
+                  onSelectProject={handleSelectProject}
+                />
+              ) : (
+                <CitizenDashboard />
+              )
             ) : (
               isAdmin && (
                 <div className="max-w-[1400px] mx-auto space-y-12">
@@ -171,10 +232,17 @@ export default function CivicPromoterApp() {
                     <h2 className="text-3xl font-extrabold text-primary tracking-tight">Tri-Fold Master View</h2>
                   </div>
                   
-                  <div className="relative group">
-                    <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] blur-3xl group-hover:bg-primary/10 transition-colors -z-10" />
-                    <BrochurePreview data={brochureData} />
-                  </div>
+                  {isProjectLoading ? (
+                    <div className="flex flex-col items-center justify-center h-64 gap-4">
+                      <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
+                      <p className="text-xs text-muted-foreground font-medium animate-pulse">Synchronizing project data...</p>
+                    </div>
+                  ) : (
+                    <div className="relative group">
+                      <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] blur-3xl group-hover:bg-primary/10 transition-colors -z-10" />
+                      <BrochurePreview data={brochureData} />
+                    </div>
+                  )}
                 </div>
               )
             )}
