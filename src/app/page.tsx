@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -132,7 +132,7 @@ export default function EGovernancePortalApp() {
   const handleLogout = () => signOut(auth);
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'dashboard', label: 'Home', icon: Home },
     { id: 'request', label: 'Request', icon: FileText },
     { id: 'applications', label: 'Applications', icon: ClipboardList },
     { id: 'events', label: 'Events', icon: Calendar },
@@ -442,4 +442,3 @@ export default function EGovernancePortalApp() {
     </SidebarProvider>
   );
 }
-
