@@ -35,6 +35,9 @@ export function Login() {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
         
+        // Auto-assign admin role for the specific demo email
+        const assignedRole = email.toLowerCase() === 'admin@gov.com' ? 'admin' : 'citizen';
+
         // Create UserProfile in Firestore
         const userDocRef = doc(db, 'users', user.uid);
         const profileData = {
@@ -42,7 +45,7 @@ export function Login() {
           email: user.email,
           firstName,
           lastName,
-          role: 'citizen',
+          role: assignedRole,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         };
@@ -57,8 +60,8 @@ export function Login() {
           });
           
         toast({
-          title: "Registration Successful",
-          description: "Welcome to the community, citizen.",
+          title: assignedRole === 'admin' ? "Personnel Authorized" : "Registration Successful",
+          description: assignedRole === 'admin' ? "Welcome back to the management suite." : "Welcome to the community portal.",
         });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
@@ -89,7 +92,7 @@ export function Login() {
           <CardHeader className={isSignUp ? "bg-secondary/5 border-b border-secondary/10" : "bg-primary/5 border-b border-primary/10"}>
             <CardTitle className="flex items-center gap-2">
               {isSignUp ? (
-                <><Users className="w-5 h-5 text-secondary" /> Citizen Registration</>
+                <><Users className="w-5 h-5 text-secondary" /> User Registration</>
               ) : (
                 <><Shield className="w-5 h-5 text-primary" /> Personnel Sign In</>
               )}
@@ -97,7 +100,7 @@ export function Login() {
             <CardDescription>
               {isSignUp 
                 ? 'Join the community portal to access digital government services.' 
-                : 'Enter your city hall credentials (e.g., admin@Gov.com) to manage civic assets.'}
+                : 'Enter your city hall credentials (admin@Gov.com) to manage civic assets.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
@@ -143,7 +146,7 @@ export function Login() {
                   <Input 
                     id="password" 
                     type={showPassword ? "text" : "password"} 
-                    placeholder={isSignUp ? "••••••••" : "admin123"}
+                    placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pr-10"
@@ -162,7 +165,7 @@ export function Login() {
               </div>
               <Button 
                 type="submit" 
-                className={`w-full py-6 text-base font-bold transition-all shadow-xl ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20 border-none' : 'bg-[#0a1a3a] hover:bg-primary shadow-primary/30 border-none'}`} 
+                className={`w-full py-7 text-base font-black transition-all shadow-xl ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20 border-none' : 'bg-[#0a1a3a] hover:bg-primary shadow-primary/30 border-none uppercase tracking-widest'}`} 
                 disabled={loading}
               >
                 {loading ? (
@@ -170,12 +173,12 @@ export function Login() {
                 ) : isSignUp ? (
                   <div className="flex items-center gap-3">
                     <UserPlus className="w-5 h-5" />
-                    <span>Register as Citizen</span>
+                    <span>Register Account</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <Shield className="w-4 h-4" />
-                    <span>Sign In</span>
+                    <Shield className="w-5 h-5" />
+                    <span>Admin Sign In</span>
                   </div>
                 )}
               </Button>
@@ -186,7 +189,7 @@ export function Login() {
                   onClick={() => setIsSignUp(!isSignUp)}
                   className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4"
                 >
-                  {isSignUp ? "Already have an account? Sign In" : "Not an admin? Register as a Citizen"}
+                  {isSignUp ? "Personnel? Switch to Sign In" : "Not an admin? Create a citizen account"}
                 </button>
               </div>
             </form>

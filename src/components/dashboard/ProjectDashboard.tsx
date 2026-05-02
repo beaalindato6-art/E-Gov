@@ -20,7 +20,9 @@ import {
   Layout, 
   FileCheck,
   TrendingUp,
-  Info
+  Info,
+  CheckCircle2,
+  AlertCircle
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -51,7 +53,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
     { name: 'View Published', icon: FileCheck, color: 'text-secondary', description: 'Check live assets' },
     { name: 'Analytics', icon: BarChart3, color: 'text-blue-600', description: 'Monitor engagement' },
     { name: 'Team Access', icon: Users, color: 'text-purple-600', description: 'Manage permissions' },
-    { name: 'System Settings', icon: Settings, color: 'text-muted-foreground', description: 'Global configurations' },
+    { name: 'Security', icon: ShieldCheck, color: 'text-muted-foreground', description: 'Audit logs' },
   ];
 
   return (
@@ -94,7 +96,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold text-primary">Recent Brochure Projects</CardTitle>
+                <CardTitle className="text-xl font-bold text-primary">Active Brochures</CardTitle>
                 <CardDescription className="text-sm">Manage and track your digital brochures in real-time.</CardDescription>
               </div>
               <div className="relative w-48 hidden sm:block">
@@ -163,35 +165,42 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           <Card className="border-secondary/20 bg-secondary/5 shadow-none relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/10 rounded-bl-full -mr-6 -mt-6 group-hover:scale-110 transition-transform" />
             <CardHeader>
-              <CardTitle className="text-sm font-black text-secondary flex items-center gap-2 tracking-tight">
+              <CardTitle className="text-sm font-black text-secondary flex items-center gap-2 tracking-tight uppercase">
                 <TrendingUp className="w-4 h-4" />
-                Growth Tip
+                Growth Insights
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-[13px] text-secondary/80 leading-relaxed font-medium">
-                Brochures with <strong className="text-secondary font-black">QR Codes</strong> see 45% higher engagement. Bridge the gap between paper and the portal instantly.
+                Brochures with <strong className="text-secondary font-black">QR Codes</strong> see 45% higher citizen engagement. Bridge the gap between paper and digital instantly.
               </p>
             </CardContent>
           </Card>
 
           <Card className="border-border/40 shadow-sm">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-black uppercase tracking-widest opacity-70">Admin Resources</CardTitle>
+              <CardTitle className="text-[10px] font-black uppercase tracking-widest opacity-70">System Integrity</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 pt-2">
+            <CardContent className="space-y-3 pt-2">
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-xs font-bold text-primary">API Status</span>
+                </div>
+                <Badge variant="outline" className="text-[8px] font-black uppercase">Active</Badge>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className="w-2 h-2 rounded-full bg-green-500" />
+                  <span className="text-xs font-bold text-primary">Auth Vault</span>
+                </div>
+                <Badge variant="outline" className="text-[8px] font-black uppercase">Secure</Badge>
+              </div>
               <Button 
                 variant="outline" 
-                className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30"
+                className="w-full justify-between text-xs font-bold h-11 group bg-white border-border/40 hover:bg-muted/30"
               >
                 <span className="flex items-center"><ShieldCheck className="w-4 h-4 mr-3 text-primary opacity-60" /> Security Protocol</span>
-                <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Button>
-              <Button 
-                variant="outline" 
-                className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30"
-              >
-                <span className="flex items-center"><Info className="w-4 h-4 mr-3 text-primary opacity-60" /> Branding Guide</span>
                 <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </Button>
             </CardContent>
