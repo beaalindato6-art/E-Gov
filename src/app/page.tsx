@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus, X, Info, Book, MessageSquare, PieChart, Activity } from 'lucide-react';
+import { Globe, Layout, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Plus, X, Info, Book, MessageSquare, PieChart, Activity, Users } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 
-type ViewType = 'dashboard' | 'editor' | 'account';
+type ViewType = 'dashboard' | 'editor' | 'account' | 'requests';
 
 export default function CivicPromoterApp() {
   const { user, isUserLoading } = useUser();
@@ -144,16 +144,25 @@ export default function CivicPromoterApp() {
               </button>
               
               {isAdmin && (
-                <button 
-                  onClick={() => {
-                    if (currentProjectId) setView('editor');
-                    else handleCreateProject();
-                  }}
-                  className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'editor' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
-                >
-                  <Layout className="w-5 h-5" />
-                  <span>Brochure Editor</span>
-                </button>
+                <>
+                  <button 
+                    onClick={() => {
+                      if (currentProjectId) setView('editor');
+                      else handleCreateProject();
+                    }}
+                    className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'editor' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
+                  >
+                    <Layout className="w-5 h-5" />
+                    <span>Brochure Editor</span>
+                  </button>
+                  <button 
+                    onClick={() => setView('requests')}
+                    className={`flex items-center gap-4 w-full px-5 py-4 text-sm font-bold rounded-xl transition-all ${view === 'requests' ? 'bg-[#0F172A] text-white shadow-2xl shadow-primary/30' : 'text-[#0F172A]/60 hover:bg-muted/50'}`}
+                  >
+                    <FileText className="w-5 h-5" />
+                    <span>Service Requests</span>
+                  </button>
+                </>
               )}
             </div>
 
@@ -217,7 +226,7 @@ export default function CivicPromoterApp() {
               <div className="h-10 w-px bg-border/20 mx-2" />
               <div className="flex flex-col">
                 <h2 className="text-base font-black text-[#0F172A] tracking-tighter uppercase">
-                  {view === 'dashboard' ? 'Personnel Management Hub' : view === 'account' ? 'Account Settings' : 'Brochure Editor'}
+                  {view === 'dashboard' ? 'Personnel Management Hub' : view === 'account' ? 'Account Settings' : view === 'requests' ? 'Service Request Ledger' : 'Brochure Editor'}
                 </h2>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
@@ -289,6 +298,15 @@ export default function CivicPromoterApp() {
                   </CardContent>
                 </Card>
               </div>
+            ) : view === 'requests' ? (
+              isAdmin && (
+                <div className="max-w-[1500px] mx-auto animate-in fade-in duration-700">
+                  <ProjectDashboard 
+                    onStartNew={handleCreateProject} 
+                    onSelectProject={handleSelectProject}
+                  />
+                </div>
+              )
             ) : (
               isAdmin && (
                 <div className="max-w-[1500px] mx-auto space-y-12 animate-in fade-in duration-1000">
