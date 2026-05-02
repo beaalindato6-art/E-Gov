@@ -4,7 +4,7 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CivicPromoter - E-Governance Brochure Designer',
+  title: 'E-Governance Portal - Brochure Designer',
   description: 'A modern tri-fold brochure design tool for E-Governance Portals',
 };
 

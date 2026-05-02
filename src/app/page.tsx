@@ -23,7 +23,7 @@ import { Badge } from '@/components/ui/badge';
 
 type ViewType = 'dashboard' | 'editor' | 'account' | 'requests';
 
-export default function CivicPromoterApp() {
+export default function EGovernancePortalApp() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const db = useFirestore();
@@ -125,7 +125,7 @@ export default function CivicPromoterApp() {
                 <Globe className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-black text-[#0F172A] tracking-tighter leading-none">CivicPromoter</h1>
+                <h1 className="text-xl font-black text-[#0F172A] tracking-tighter leading-none">E-Governance Portal</h1>
                 <p className="text-[9px] uppercase font-black tracking-[0.2em] mt-1.5 text-muted-foreground/60">
                   {isAdmin ? 'PERSONNEL' : 'RESIDENT'}
                 </p>
@@ -338,7 +338,7 @@ export default function CivicPromoterApp() {
             <DialogHeader className="p-12 bg-[#0F172A] text-white">
               <DialogTitle className="flex items-center gap-5 text-4xl font-black uppercase tracking-tight">
                 <HelpCircle className="w-12 h-12 text-secondary" />
-                CivicPromoter Hub
+                E-Governance Portal Hub
               </DialogTitle>
               <DialogDescription className="font-bold text-white/50 tracking-[0.2em] mt-4 uppercase text-xs">
                 Official Personnel Knowledge Base • System v2.1.0

@@ -83,7 +83,7 @@ export function Login() {
           <div className="mx-auto w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/20 mb-6 group transition-transform hover:scale-105">
             <Globe className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-3xl font-extrabold text-primary tracking-tight">CivicPromoter</h1>
+          <h1 className="text-3xl font-extrabold text-primary tracking-tight">E-Governance Portal</h1>
           <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest opacity-70">Municipal Asset Management</p>
         </div>
 
