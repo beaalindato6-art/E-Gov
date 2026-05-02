@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -43,8 +42,8 @@ export function Login() {
         const profileData = {
           id: user.uid,
           email: user.email,
-          firstName,
-          lastName,
+          firstName: firstName || (assignedRole === 'admin' ? 'Personnel' : 'Resident'),
+          lastName: lastName || '',
           role: assignedRole,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -79,77 +78,78 @@ export function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
-      <div className="w-full max-w-md space-y-8">
+      <div className="w-full max-w-md space-y-8 animate-in fade-in duration-500">
         <div className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-xl shadow-primary/20 mb-6">
+          <div className="mx-auto w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/20 mb-6 group transition-transform hover:scale-105">
             <Globe className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-3xl font-extrabold text-primary tracking-tight">CivicPromoter</h1>
-          <p className="text-muted-foreground text-sm">Professional E-Governance Brochure Suite</p>
+          <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest opacity-70">Municipal Asset Management</p>
         </div>
 
-        <Card className="border-none shadow-2xl overflow-hidden">
+        <Card className="border-none shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] overflow-hidden">
           <CardHeader className={isSignUp ? "bg-secondary/5 border-b border-secondary/10" : "bg-primary/5 border-b border-primary/10"}>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-xl">
               {isSignUp ? (
                 <><Users className="w-5 h-5 text-secondary" /> User Registration</>
               ) : (
-                <><Shield className="w-5 h-5 text-primary" /> Personnel Sign In</>
+                <><Shield className="w-5 h-5 text-primary" /> Personnel Access</>
               )}
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs font-medium">
               {isSignUp 
-                ? 'Join the community portal to access digital government services.' 
-                : 'Enter your city hall credentials (admin@Gov.com) to manage civic assets.'}
+                ? 'Register with admin@Gov.com for Personnel access privileges.' 
+                : 'Enter your municipal credentials to access the Management Hub.'}
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent className="pt-8">
             <form onSubmit={handleAuth} className="space-y-4">
               {isSignUp && (
                 <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
+                    <Label htmlFor="firstName" className="text-[10px] font-bold uppercase tracking-widest opacity-70">First Name</Label>
                     <Input 
                       id="firstName" 
                       placeholder="Jane" 
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      required={isSignUp}
+                      className="h-11"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
+                    <Label htmlFor="lastName" className="text-[10px] font-bold uppercase tracking-widest opacity-70">Last Name</Label>
                     <Input 
                       id="lastName" 
                       placeholder="Doe" 
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      required={isSignUp}
+                      className="h-11"
                     />
                   </div>
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest opacity-70">Civic Email</Label>
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder={isSignUp ? "you@example.com" : "admin@Gov.com"} 
+                  placeholder={isSignUp ? "admin@Gov.com" : "admin@Gov.com"} 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="h-11 font-medium"
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Security Password</Label>
+                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest opacity-70">Secure Password</Label>
                 <div className="relative">
                   <Input 
                     id="password" 
                     type={showPassword ? "text" : "password"} 
-                    placeholder="••••••••"
+                    placeholder="admin123"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pr-10"
+                    className="pr-10 h-11 font-medium tracking-widest"
                     required
                   />
                   <Button
@@ -165,38 +165,33 @@ export function Login() {
               </div>
               <Button 
                 type="submit" 
-                className={`w-full py-7 text-base font-black transition-all shadow-xl ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20 border-none' : 'bg-[#0a1a3a] hover:bg-primary shadow-primary/30 border-none uppercase tracking-widest'}`} 
+                className={`w-full py-7 text-base font-black transition-all shadow-xl hover:-translate-y-0.5 active:scale-[0.98] ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20 border-none' : 'bg-primary hover:bg-primary/90 shadow-primary/30 border-none uppercase tracking-[0.2em]'}`} 
                 disabled={loading}
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
-                ) : isSignUp ? (
-                  <div className="flex items-center gap-3">
-                    <UserPlus className="w-5 h-5" />
-                    <span>Register Account</span>
-                  </div>
                 ) : (
                   <div className="flex items-center gap-3">
                     <Shield className="w-5 h-5" />
-                    <span>Admin Sign In</span>
+                    <span>{isSignUp ? 'Authorize Registration' : 'Sign In Now'}</span>
                   </div>
                 )}
               </Button>
               
-              <div className="pt-4 text-center">
+              <div className="pt-6 text-center">
                 <button 
                   type="button"
                   onClick={() => setIsSignUp(!isSignUp)}
-                  className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4"
+                  className="text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors underline underline-offset-8"
                 >
-                  {isSignUp ? "Personnel? Switch to Sign In" : "Not an admin? Create a citizen account"}
+                  {isSignUp ? "Return to Sign In" : "Need to register? Create Personnel Account"}
                 </button>
               </div>
             </form>
           </CardContent>
-          <CardFooter className="bg-muted/50 py-4 flex justify-center">
-            <p className="text-[10px] text-muted-foreground flex items-center gap-1.5 uppercase font-bold tracking-widest">
-              <Shield className="w-3 h-3" /> Secure Government Access Protocol
+          <CardFooter className="bg-muted/50 py-4 flex justify-center border-t">
+            <p className="text-[9px] text-muted-foreground flex items-center gap-2 uppercase font-black tracking-[0.2em]">
+              <Shield className="w-3 h-3" /> Secure Government Access Node
             </p>
           </CardFooter>
         </Card>

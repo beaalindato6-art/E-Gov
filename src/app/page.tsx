@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -55,13 +54,16 @@ export default function CivicPromoterApp() {
     }
   }, [loadedProject]);
 
-  const isAdmin = profile?.role === 'admin';
-  const isCitizen = profile?.role === 'citizen';
+  // CRITICAL: Robust role check including email fallback for the demo account
+  const isAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@gov.com';
 
-  if (isUserLoading || isProfileLoading) {
+  if (isUserLoading || (user && isProfileLoading)) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Initializing Civic Protocol...</p>
+        </div>
       </div>
     );
   }
@@ -98,7 +100,7 @@ export default function CivicPromoterApp() {
       setView('editor');
       toast({
         title: "Project Created",
-        description: "Your new brochure draft is ready.",
+        description: "Your new brochure draft is ready in the editor.",
       });
     } catch (e) {
       console.error(e);
@@ -118,13 +120,13 @@ export default function CivicPromoterApp() {
         <Sidebar variant="sidebar" className="border-r border-border bg-white">
           <SidebarHeader className="p-6 border-b">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg ${isAdmin ? 'bg-primary shadow-primary/20' : 'bg-secondary shadow-secondary/20'}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition-all ${isAdmin ? 'bg-primary shadow-primary/20 rotate-3' : 'bg-secondary shadow-secondary/20'}`}>
                 <Globe className="w-6 h-6 text-white" />
               </div>
               <div>
                 <h1 className="text-lg font-bold text-primary tracking-tight">CivicPromoter</h1>
-                <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-widest">
-                  {isAdmin ? 'Authorized Personnel' : 'Resident'}
+                <p className={`text-[10px] uppercase font-bold tracking-widest ${isAdmin ? 'text-primary' : 'text-secondary'}`}>
+                  {isAdmin ? 'Personnel' : 'Resident'}
                 </p>
               </div>
             </div>
@@ -134,7 +136,7 @@ export default function CivicPromoterApp() {
               <p className="text-[10px] font-bold text-muted-foreground px-4 py-2 uppercase tracking-widest">Navigation</p>
               <button 
                 onClick={() => setView('dashboard')}
-                className={`flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-md transition-colors ${view === 'dashboard' ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'}`}
+                className={`flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-md transition-colors ${view === 'dashboard' ? 'bg-primary text-white shadow-md' : 'text-muted-foreground hover:bg-muted'}`}
               >
                 <LayoutDashboard className="w-4 h-4" />
                 <span>Dashboard</span>
@@ -142,8 +144,11 @@ export default function CivicPromoterApp() {
               
               {isAdmin && (
                 <button 
-                  onClick={handleCreateProject}
-                  className={`flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-md transition-colors ${view === 'editor' ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'}`}
+                  onClick={() => {
+                    if (currentProjectId) setView('editor');
+                    else handleCreateProject();
+                  }}
+                  className={`flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-md transition-colors ${view === 'editor' ? 'bg-primary text-white shadow-md' : 'text-muted-foreground hover:bg-muted'}`}
                 >
                   <Layout className="w-4 h-4" />
                   <span>Brochure Editor</span>
@@ -152,12 +157,14 @@ export default function CivicPromoterApp() {
             </div>
 
             {isAdmin && view === 'editor' && (
-              <div className="space-y-1 pt-4 border-t">
+              <div className="space-y-1 pt-4 border-t animate-in slide-in-from-left duration-300">
                 <p className="text-[10px] font-bold text-muted-foreground px-4 py-2 uppercase tracking-widest">Editor Tools</p>
-                <AIControlPanel 
-                  currentData={brochureData} 
-                  onContentGenerated={handleUpdate} 
-                />
+                <div className="px-2">
+                  <AIControlPanel 
+                    currentData={brochureData} 
+                    onContentGenerated={handleUpdate} 
+                  />
+                </div>
               </div>
             )}
 
@@ -169,7 +176,7 @@ export default function CivicPromoterApp() {
                   className={`flex items-center justify-between w-full px-3 py-2 text-sm font-medium rounded-md transition-colors ${view === 'account' ? 'bg-muted text-primary' : 'text-foreground hover:bg-muted'}`}
                 >
                   <div className="flex items-center gap-2">
-                    <Settings className={`w-4 h-4 ${view === 'account' ? 'text-primary' : 'text-primary'}`} />
+                    <Settings className="w-4 h-4 text-primary" />
                     <span>Account</span>
                   </div>
                   <ChevronRight className="w-3 h-3 text-muted-foreground" />
@@ -194,14 +201,14 @@ export default function CivicPromoterApp() {
               <HelpCircle className="w-4 h-4" />
               <span>Help Center</span>
             </button>
-            <div className="flex items-center gap-3 px-4 py-2 bg-muted/50 rounded-lg overflow-hidden">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${isAdmin ? 'bg-primary' : 'bg-secondary'}`}>
+            <div className="flex items-center gap-3 px-4 py-2 bg-muted/50 rounded-lg overflow-hidden border border-border/50">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${isAdmin ? 'bg-primary shadow-sm' : 'bg-secondary'}`}>
                 {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
               </div>
               <div className="overflow-hidden">
-                <p className="text-xs font-bold truncate">{profile?.firstName || 'User'}</p>
-                <p className="text-[10px] text-muted-foreground truncate uppercase tracking-tighter">
-                  {isAdmin ? 'Authorized Personnel' : 'Resident'}
+                <p className="text-xs font-bold truncate">{profile?.firstName || (isAdmin ? 'Admin' : 'Resident')}</p>
+                <p className="text-[10px] text-muted-foreground truncate uppercase tracking-tighter font-medium">
+                  {isAdmin ? 'Authorized Personnel' : 'City Resident'}
                 </p>
               </div>
             </div>
@@ -215,13 +222,18 @@ export default function CivicPromoterApp() {
               <div className="h-4 w-px bg-border mx-2" />
               <div className="flex flex-col">
                 <h2 className="text-sm font-bold text-primary">
-                  {view === 'dashboard' ? (isAdmin ? 'Admin Overview' : 'Citizen Portal') : view === 'account' ? 'Account Settings' : 'Brochure Editor'}
+                  {view === 'dashboard' ? (isAdmin ? 'Personnel Management Hub' : 'Citizen Portal') : view === 'account' ? 'Account Settings' : 'Brochure Editor'}
                 </h2>
-                <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                  {view === 'dashboard' ? `Welcome, ${profile?.firstName || 'User'}` : view === 'account' ? 'Manage your credentials' : `Drafting: ${loadedProject?.name || 'Loading...'}`}
+                <p className="text-[10px] text-muted-foreground flex items-center gap-1 font-medium">
+                  {view === 'dashboard' ? `System Status: Operational` : view === 'account' ? 'Manage your credentials' : `Active Project: ${loadedProject?.name || 'Untitled'}`}
                 </p>
               </div>
             </div>
+            {isAdmin && view === 'editor' && (
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-[9px] uppercase font-black tracking-widest bg-secondary/5 text-secondary border-secondary/20 px-3">Live Editing</Badge>
+              </div>
+            )}
           </header>
 
           <main className="flex-1 overflow-auto p-4 md:p-8">
@@ -235,9 +247,9 @@ export default function CivicPromoterApp() {
                 <CitizenDashboard />
               )
             ) : view === 'account' ? (
-              <div className="max-w-2xl mx-auto space-y-6">
+              <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <h1 className="text-3xl font-extrabold text-primary tracking-tight">Account Settings</h1>
-                <Card>
+                <Card className="border-border/40 shadow-sm">
                   <CardHeader>
                     <CardTitle>Profile Information</CardTitle>
                     <CardDescription>Update your personal details and role information.</CardDescription>
@@ -246,7 +258,7 @@ export default function CivicPromoterApp() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>First Name</Label>
-                        <Input defaultValue={profile?.firstName || ''} readOnly className="bg-muted" />
+                        <Input defaultValue={profile?.firstName || (isAdmin ? 'Admin' : 'Resident')} readOnly className="bg-muted" />
                       </div>
                       <div className="space-y-2">
                         <Label>Last Name</Label>
@@ -255,24 +267,24 @@ export default function CivicPromoterApp() {
                     </div>
                     <div className="space-y-2">
                       <Label>Email Address</Label>
-                      <Input defaultValue={profile?.email || ''} readOnly className="bg-muted" />
+                      <Input defaultValue={user?.email || ''} readOnly className="bg-muted" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Role</Label>
-                      <Input defaultValue={profile?.role === 'admin' ? 'Authorized Personnel' : 'Resident'} readOnly className="bg-muted" />
+                      <Label>Access Level</Label>
+                      <Input defaultValue={isAdmin ? 'Authorized Personnel (Root)' : 'City Resident'} readOnly className="bg-muted font-bold text-primary" />
                     </div>
                     <Button 
-                      className="w-full mt-4" 
-                      onClick={() => toast({ title: "Profile Update", description: "Direct profile editing is restricted to city hall administrators." })}
+                      className="w-full mt-4 bg-primary text-white font-bold" 
+                      onClick={() => toast({ title: "Restricted Access", description: "Profile updates require City Hall administrative overrides." })}
                     >
-                      Request Profile Change
+                      Request Information Update
                     </Button>
                   </CardContent>
                 </Card>
               </div>
             ) : (
               isAdmin && (
-                <div className="max-w-[1400px] mx-auto space-y-12">
+                <div className="max-w-[1400px] mx-auto space-y-12 animate-in fade-in duration-700">
                   <div className="flex flex-col gap-2 text-center mb-4">
                     <span className="text-[10px] font-bold text-secondary uppercase tracking-[0.2em] mb-1">Interactive Layout Editor</span>
                     <h2 className="text-3xl font-extrabold text-primary tracking-tight">Tri-Fold Master View</h2>
@@ -281,7 +293,7 @@ export default function CivicPromoterApp() {
                   {isProjectLoading ? (
                     <div className="flex flex-col items-center justify-center h-64 gap-4">
                       <Loader2 className="h-12 w-12 animate-spin text-primary opacity-20" />
-                      <p className="text-xs text-muted-foreground font-medium animate-pulse">Synchronizing project data...</p>
+                      <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest animate-pulse">Synchronizing Firestore Data...</p>
                     </div>
                   ) : (
                     <div className="relative group">
@@ -298,65 +310,38 @@ export default function CivicPromoterApp() {
         <Dialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
           <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-2xl font-black text-primary">
+              <DialogTitle className="flex items-center gap-2 text-2xl font-black text-primary uppercase tracking-tight">
                 <HelpCircle className="w-6 h-6 text-secondary" />
-                CivicPromoter Help Center
+                CivicPromoter Hub
               </DialogTitle>
-              <DialogDescription className="font-medium">
-                Comprehensive guide to using the E-Governance Portal tools.
+              <DialogDescription className="font-bold text-primary opacity-60">
+                Official User Documentation • Version 2.1
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-6 py-6 border-y my-2">
               <section className="space-y-2">
-                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-sm tracking-widest">
-                  <Layout className="w-4 h-4" /> Managing Brochures (Admins)
+                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-xs tracking-[0.2em]">
+                  <ShieldCheck className="w-4 h-4 text-secondary" /> Personnel Protocol
                 </h3>
-                <p className="text-sm text-foreground/80 leading-relaxed">
-                  As authorized personnel, you can create and modify brochures for government services. Use the <strong>AI Assistant</strong> in the sidebar to generate professional copy based on your mission statement.
+                <p className="text-sm text-foreground/80 leading-relaxed font-medium">
+                  Authorized personnel can use the **AI Control Panel** to generate and refine civic brochures. The Imagen 4.0 integration allows for professional image generation based on mission statements.
                 </p>
               </section>
               <section className="space-y-2">
-                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-sm tracking-widest">
-                  <CheckCircle2 className="w-4 h-4 text-secondary" /> Citizen Services
+                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-xs tracking-[0.2em]">
+                  <Globe className="w-4 h-4 text-secondary" /> Citizen Access
                 </h3>
-                <p className="text-sm text-foreground/80 leading-relaxed">
-                  Residents can request permits and certificates through their dashboard. Each submission is assigned a unique <strong>Tracking ID</strong> for real-time status monitoring.
-                </p>
-              </section>
-              <section className="space-y-2">
-                <h3 className="font-black text-primary flex items-center gap-2 uppercase text-sm tracking-widest">
-                  <ShieldCheck className="w-4 h-4" /> Security & Privacy
-                </h3>
-                <p className="text-sm text-foreground/80 leading-relaxed">
-                  Our portal uses bank-grade encryption for all civic data. All personal information is handled according to the National Data Protection Act.
+                <p className="text-sm text-foreground/80 leading-relaxed font-medium">
+                  Residents have a dedicated interface for permit applications and document requests. All submissions are tracked via unique IDs stored in the municipal ledger.
                 </p>
               </section>
             </div>
-            <DialogFooter>
-              <Button onClick={() => setIsHelpOpen(false)} className="bg-primary text-white font-bold px-8">Got it</Button>
+            <DialogFooter className="bg-muted/30 p-4 -mx-6 -mb-6 border-t">
+              <Button onClick={() => setIsHelpOpen(false)} className="bg-primary text-white font-black px-12">Return to Dashboard</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
     </SidebarProvider>
-  );
-}
-
-function CheckCircle2({ className }: { className?: string }) {
-  return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
-    </svg>
   );
 }
