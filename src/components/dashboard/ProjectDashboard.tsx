@@ -9,14 +9,14 @@ import {
   Users, 
   Loader2, 
   FileCheck,
-  TrendingUp,
   Activity,
   ArrowUpRight,
   Clock,
   CheckCircle2,
   AlertCircle,
   XCircle,
-  Filter
+  Filter,
+  BarChart3
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -118,12 +118,12 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2.5rem]">
             <CardHeader className="p-10 pb-4 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Request Processing Trends</CardTitle>
-                <CardDescription className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest mt-1">Weekly Municipal Volume</CardDescription>
+                <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Municipal Analytics</CardTitle>
+                <CardDescription className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest mt-1">Weekly Processing Volume</CardDescription>
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" className="h-8 rounded-lg text-[10px] font-black uppercase tracking-widest gap-2">
-                  <Filter className="w-3 h-3" /> Filter
+                  <BarChart3 className="w-3 h-3" /> Report
                 </Button>
               </div>
             </CardHeader>
@@ -162,69 +162,39 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-             <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2rem]">
-              <CardHeader className="p-8 pb-4 flex items-center justify-between">
-                <CardTitle className="text-lg font-black text-[#0F172A] tracking-tight">Active Brochures</CardTitle>
-                <Button variant="ghost" size="sm" onClick={onStartNew} className="h-8 w-8 p-0 rounded-full hover:bg-muted">
-                  <Plus className="w-4 h-4" />
-                </Button>
-              </CardHeader>
-              <CardContent className="p-0">
-                {projectsLoading ? (
-                  <div className="p-10 flex justify-center"><Loader2 className="animate-spin opacity-20" /></div>
-                ) : (
-                  <div className="divide-y divide-border/5">
-                    {projects?.map((p) => (
-                      <div key={p.id} className="p-6 hover:bg-muted/30 transition-all cursor-pointer flex items-center justify-between group" onClick={() => onSelectProject(p.id)}>
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center">
-                            <FileText className="w-4 h-4 text-primary/40" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-black text-[#0F172A] truncate max-w-[120px]">{p.name}</p>
-                            <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Municipal Asset</p>
-                          </div>
-                        </div>
-                        <Badge className="bg-secondary/10 text-secondary border-none text-[8px] font-black px-3 py-1 uppercase">DRAFT</Badge>
-                      </div>
-                    ))}
-                    {projects?.length === 0 && (
-                      <div className="p-10 text-center text-muted-foreground text-xs font-bold uppercase tracking-widest opacity-40">No active assets</div>
-                    )}
+          <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2.5rem]">
+            <CardHeader className="p-10 pb-4">
+              <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Service Requests</CardTitle>
+              <CardDescription className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest mt-1">Real-time Citizen Submissions</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-border/10">
+                {allRequests?.length === 0 ? (
+                  <div className="p-20 text-center">
+                    <AlertCircle className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
+                    <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">No requests in ledger</p>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-sm bg-white overflow-hidden rounded-[2rem]">
-              <CardHeader className="p-8 pb-4">
-                <CardTitle className="text-lg font-black text-[#0F172A] tracking-tight">System Integrity</CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="divide-y divide-border/5">
-                  {[
-                    { user: 'Personnel', action: 'Auth Audit', time: 'Active', icon: FileCheck, color: 'text-blue-500', bg: 'bg-blue-50' },
-                    { user: 'Security', action: 'Ledger Node', time: 'Optimal', icon: Activity, color: 'text-indigo-500', bg: 'bg-indigo-50' },
-                    { user: 'Engine', action: 'Asset Sync', time: 'Standby', icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-                  ].map((act, i) => (
-                    <div key={i} className="p-6 flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className={`w-10 h-10 rounded-xl ${act.bg} flex items-center justify-center`}>
-                          <act.icon className={`w-4 h-4 ${act.color}`} />
+                ) : (
+                  allRequests?.map((req) => (
+                    <div key={req.id} className="p-8 hover:bg-muted/30 transition-all flex items-center justify-between group">
+                      <div className="flex items-center gap-6">
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border border-border/10 ${req.status === 'Pending' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                          {req.status === 'Pending' ? <Clock className="w-6 h-6" /> : <CheckCircle2 className="w-6 h-6" />}
                         </div>
                         <div>
-                          <p className="text-xs font-black text-[#0F172A]">{act.user}</p>
-                          <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">{act.action}</p>
+                          <h4 className="text-lg font-black text-[#0F172A] tracking-tight">{req.type}</h4>
+                          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-1">{req.subject}</p>
                         </div>
                       </div>
-                      <span className="text-[9px] font-black text-muted-foreground/30 uppercase">{act.time}</span>
+                      <Badge className={`${req.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} border-none text-[9px] font-black px-4 py-1.5 uppercase`}>
+                        {req.status}
+                      </Badge>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Right Sidebar Widgets */}
@@ -232,7 +202,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           <Card className="border-none bg-[#0F172A] shadow-none relative overflow-hidden group rounded-[2.5rem] p-10 text-white min-h-[280px] flex flex-col justify-between">
             <div className="absolute top-0 right-0 w-48 h-48 bg-secondary/10 rounded-bl-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
             <div className="relative z-10 space-y-6">
-              <Badge className="bg-secondary text-white border-none text-[9px] font-black px-4 py-1.5 uppercase tracking-widest">Growth Insights</Badge>
+              <Badge className="bg-secondary text-white border-none text-[9px] font-black px-4 py-1.5 uppercase tracking-widest">System Insights</Badge>
               <h4 className="text-3xl font-black leading-tight tracking-tighter">Citizen engagement up <span className="text-secondary">+28.4%</span> this period.</h4>
               <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">System performance is within optimal municipal parameters.</p>
             </div>
@@ -261,25 +231,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                   </div>
                 </div>
               ))}
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
-            <CardHeader className="px-10 py-8 border-b border-border/10">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">Critical Alerts</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y divide-border/5">
-                {[
-                  { msg: 'System Backup Complete', icon: CheckCircle2, color: 'text-emerald-500' },
-                  { msg: 'New Priority Request', icon: AlertCircle, color: 'text-amber-500' },
-                ].map((alert, i) => (
-                  <div key={i} className="px-10 py-6 flex items-center gap-4">
-                    <alert.icon className={`w-4 h-4 ${alert.color}`} />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[#0F172A] opacity-80">{alert.msg}</p>
-                  </div>
-                ))}
-              </div>
             </CardContent>
           </Card>
         </div>

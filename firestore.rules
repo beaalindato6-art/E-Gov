@@ -16,7 +16,10 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && (
+        request.auth.token.email == 'admin@gov.com' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
     }
 
     function isExistingOwner(userId) {
@@ -60,6 +63,11 @@ service cloud.firestore {
     // Allow collection group queries for requests if admin
     match /{path=**}/requests/{requestId} {
       allow read: if isAdmin();
+    }
+    
+    // Allow collection list queries for users if admin
+    match /users {
+      allow list: if isAdmin();
     }
   }
 }
