@@ -396,11 +396,11 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                 { label: 'Register for Vaccination', icon: Shield },
                 { label: 'Download Permits', icon: FileText }
               ].map((service, i) => (
-                <Button key={i} variant="ghost" className="w-full justify-start gap-6 h-16 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-2xl border-none transition-all hover:translate-x-1">
-                  <div className="w-10 h-10 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-lg shadow-[#1E5A8E]/20">
+                <Button key={i} variant="ghost" className="w-full justify-start gap-6 h-20 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-2xl border-none transition-all hover:translate-x-1 group px-6">
+                  <div className="w-12 h-12 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-xl shadow-[#1E5A8E]/30 shrink-0">
                     <service.icon className="w-5 h-5" />
                   </div>
-                  <span className="text-sm tracking-tight">{service.label}</span>
+                  <span className="text-sm tracking-tight font-bold">{service.label}</span>
                 </Button>
               ))}
             </CardContent>
