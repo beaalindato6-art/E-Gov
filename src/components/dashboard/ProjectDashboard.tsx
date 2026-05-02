@@ -3,25 +3,18 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
-  PieChart, Pie, Cell, ResponsiveContainer, Legend 
+  PieChart, Pie, Cell, ResponsiveContainer 
 } from 'recharts';
 import { 
-  FileText, Users, Clock, CheckCircle2, Search, 
-  MapPin, Newspaper, Settings, LayoutDashboard, 
-  Eye, Calendar, Shield, LogOut, ChevronRight, 
-  Smile, ClipboardList, Zap, Map as MapIcon, Layers, Info,
-  MoreVertical, Check, X, RotateCcw, MessageSquare, Loader2,
+  FileText, Users, Clock, CheckCircle2, 
+  MapPin, Settings, LayoutDashboard, 
+  Calendar, Shield, ChevronRight, 
+  Smile, ClipboardList, Zap, Layers, Info,
+  Check, X, RotateCcw, MessageSquare, Loader2,
   ShieldCheck, FileBadge
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
 import { 
   Dialog, 
   DialogContent, 
@@ -52,7 +45,6 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
   const [selectedRequestPath, setSelectedRequestPath] = useState<string | null>(null);
   const [remarks, setRemarks] = useState('');
 
-  // Collection Group Query for Admin to see ALL requests
   const allRequestsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collectionGroup(db, 'requests');
@@ -234,7 +226,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         
         {/* Row 1: Left - Budget Status */}
         <div className="md:col-span-4">
-          <Card className="dashboard-card h-full rounded-[2.5rem]">
+          <Card className="dashboard-card h-full rounded-[2.5rem] bg-white border-none shadow-sm">
             <CardHeader className="p-8 pb-0">
               <CardTitle className="text-lg font-black text-gray-800 tracking-tight">Current Budget Status</CardTitle>
             </CardHeader>
@@ -336,7 +328,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         <div className="md:col-span-8">
           <Card className="dashboard-card rounded-[2.5rem] p-10 shadow-sm border-none bg-white h-full">
             <CardHeader className="p-0 mb-10">
-              <CardTitle className="text-xl font-black text-gray-800 tracking-tight">Track Your Application</CardTitle>
+              <CardTitle className="text-xl font-black text-[#1E5A8E] tracking-tight">Track Your Application</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="flex flex-col gap-10">
@@ -345,9 +337,9 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                     <FileBadge className="w-8 h-8 text-[#4FB0AE]" />
                   </div>
                   <div className="flex-1">
-                    <div className="flex justify-between items-center mb-4">
+                    <div className="flex justify-between items-center mb-6">
                       <span className="text-lg font-black text-[#1E5A8E] tracking-tight">Business Permit (Maria G.)</span>
-                      <span className="text-sm font-bold text-gray-300 tracking-tight italic">Processing...</span>
+                      <span className="text-sm font-bold text-gray-300 tracking-tight italic opacity-60">Processing...</span>
                     </div>
                     <div className="relative h-2 w-full bg-gray-100 rounded-full">
                       <div className="absolute h-full bg-[#4FB0AE] rounded-full transition-all duration-1000 ease-out" style={{ width: '85%' }} />
@@ -364,7 +356,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         <div className="md:col-span-4 space-y-8">
           <Card className="dashboard-card rounded-[2.5rem] p-10 shadow-sm border-none bg-white">
             <CardHeader className="p-0 mb-8">
-              <CardTitle className="text-xl font-black text-gray-800 tracking-tight">Recent Transparency Updates</CardTitle>
+              <CardTitle className="text-xl font-black text-[#1E5A8E] tracking-tight">Recent Transparency Updates</CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-8">
               {[
@@ -387,7 +379,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
 
           <Card className="dashboard-card rounded-[2.5rem] p-10 shadow-sm border-none bg-white">
             <CardHeader className="p-0 mb-8">
-              <CardTitle className="text-xl font-black text-gray-800 tracking-tight">Quick Access Services</CardTitle>
+              <CardTitle className="text-xl font-black text-[#1E5A8E] tracking-tight">Quick Access Services</CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-4">
               {[
