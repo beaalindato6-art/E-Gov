@@ -24,7 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-type ViewType = 'dashboard' | 'overview' | 'request' | 'applications' | 'events' | 'service' | 'settings' | 'brochure';
+type ViewType = 'dashboard' | 'request' | 'applications' | 'events' | 'service' | 'settings' | 'brochure';
 
 export default function EGovernancePortalApp() {
   const { user, isUserLoading } = useUser();
@@ -134,7 +134,6 @@ export default function EGovernancePortalApp() {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'overview', label: 'Overview', icon: Eye },
     { id: 'request', label: 'Request', icon: FileText },
     { id: 'applications', label: 'Applications', icon: ClipboardList },
     { id: 'events', label: 'Events', icon: Calendar },
@@ -219,7 +218,7 @@ export default function EGovernancePortalApp() {
           </header>
 
           <main className="flex-1 overflow-auto p-10 lg:p-12">
-            {view === 'dashboard' || view === 'overview' ? (
+            {view === 'dashboard' ? (
               isAdmin ? <ProjectDashboard viewMode="analytics" /> : <CitizenDashboard />
             ) : view === 'brochure' ? (
                isAdmin ? (
