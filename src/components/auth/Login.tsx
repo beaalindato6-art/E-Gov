@@ -90,7 +90,7 @@ export function Login() {
               {isSignUp ? (
                 <><Users className="w-5 h-5 text-secondary" /> Citizen Registration</>
               ) : (
-                <><Shield className="w-5 h-5 text-primary" /> Administrator Login</>
+                <><Shield className="w-5 h-5 text-primary" /> Admin Sign In</>
               )}
             </CardTitle>
             <CardDescription>
@@ -160,15 +160,21 @@ export function Login() {
               </div>
               <Button 
                 type="submit" 
-                className={`w-full py-6 text-base font-extrabold transition-all shadow-xl ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20' : 'bg-primary hover:bg-[#0a1a3a] shadow-primary/30 border-none'}`} 
+                className={`w-full py-6 text-base font-bold transition-all shadow-xl ${isSignUp ? 'bg-secondary hover:bg-secondary/90 shadow-secondary/20 border-none' : 'bg-[#0a1a3a] hover:bg-primary shadow-primary/30 border-none'}`} 
                 disabled={loading}
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : isSignUp ? (
-                  <><UserPlus className="w-5 h-5 mr-3" /> Register as Citizen</>
+                  <div className="flex items-center gap-3">
+                    <UserPlus className="w-5 h-5" />
+                    <span>Register as Citizen</span>
+                  </div>
                 ) : (
-                  <><Shield className="w-5 h-5 mr-3" /> Admin Sign In</>
+                  <div className="flex items-center gap-3">
+                    <Shield className="w-4 h-4" />
+                    <span>Admin Sign In</span>
+                  </div>
                 )}
               </Button>
               
