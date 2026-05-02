@@ -34,7 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 const BUDGET_DATA = [
   { name: 'Budget Status', value: 65, color: '#1E5A8E' },
   { name: 'Allocated', value: 20, color: '#4FB0AE' },
-  { name: 'Raid. Progress', value: 15, color: '#BDE4E4' },
+  { name: 'Progress', value: 15, color: '#BDE4E4' },
 ];
 
 export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analytics' | 'requests' }) {
@@ -332,7 +332,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             </CardHeader>
             <CardContent className="p-0">
               <div className="flex flex-col gap-10">
-                <div className="flex items-center gap-8 group">
+                <div className="flex items-center gap-8 group w-full">
                   <div className="w-16 h-16 rounded-2xl bg-[#E8F3FA] flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-500">
                     <FileBadge className="w-8 h-8 text-[#4FB0AE]" />
                   </div>
@@ -364,13 +364,13 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                 { title: 'City Council Meeting Minutes', sub: 'Published today', icon: FileText, color: 'bg-purple-50 text-purple-600' },
                 { title: 'Budget Allocation Report Q1', sub: 'Available', icon: ShieldCheck, color: 'bg-emerald-50 text-emerald-600' }
               ].map((update, i) => (
-                <div key={i} className="flex gap-6 group cursor-pointer items-start">
+                <div key={i} className="flex gap-6 group cursor-pointer items-center">
                   <div className={cn("shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover:rotate-6", update.color)}>
                     <update.icon className="w-6 h-6" />
                   </div>
-                  <div className="flex-1 space-y-1">
+                  <div className="flex-1 space-y-0.5">
                     <h4 className="text-sm font-black text-gray-800 leading-snug group-hover:text-[#1E5A8E] transition-colors">{update.title}</h4>
-                    <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest">{update.sub}</p>
+                    <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest leading-none">{update.sub}</p>
                   </div>
                 </div>
               ))}
@@ -381,18 +381,18 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             <CardHeader className="p-0 mb-8">
               <CardTitle className="text-xl font-black text-[#1E5A8E] tracking-tight">Quick Access Services</CardTitle>
             </CardHeader>
-            <CardContent className="p-0 space-y-6">
+            <CardContent className="p-0 space-y-4">
               {[
                 { label: 'Pay Property Tax', icon: Zap },
-                { label: 'Report a Streetlight Issue', icon: Info },
-                { label: 'Register for Vaccination', icon: Shield },
+                { label: 'Report a Issue', icon: Info },
+                { label: 'Register Vaccine', icon: Shield },
                 { label: 'Download Permits', icon: FileText }
               ].map((service, i) => (
-                <Button key={i} variant="ghost" className="w-full justify-start gap-8 h-24 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-[2rem] border-none transition-all hover:translate-x-1 group px-8">
-                  <div className="w-14 h-14 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-xl shadow-[#1E5A8E]/20 shrink-0">
-                    <service.icon className="w-6 h-6" />
+                <Button key={i} variant="ghost" className="w-full justify-start gap-4 h-16 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-full border-none transition-all hover:translate-x-1 group px-4">
+                  <div className="w-10 h-10 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-lg shadow-[#1E5A8E]/20 shrink-0">
+                    <service.icon className="w-5 h-5" />
                   </div>
-                  <span className="text-base tracking-tight font-black">{service.label}</span>
+                  <span className="text-sm tracking-tight font-black">{service.label}</span>
                 </Button>
               ))}
             </CardContent>
