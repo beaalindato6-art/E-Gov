@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -18,6 +17,11 @@ import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 type ViewType = 'dashboard' | 'overview' | 'request' | 'applications' | 'events' | 'service' | 'settings' | 'brochure';
@@ -31,6 +35,11 @@ export default function EGovernancePortalApp() {
   const [view, setView] = useState<ViewType>('dashboard');
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
+  
+  // Profile Edit State
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editFirstName, setEditFirstName] = useState('');
+  const [editLastName, setEditLastName] = useState('');
 
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -39,6 +48,13 @@ export default function EGovernancePortalApp() {
   const { data: profile, isLoading: isProfileLoading } = useDoc(userProfileRef);
 
   const isAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@gov.com';
+
+  useEffect(() => {
+    if (profile) {
+      setEditFirstName(profile.firstName || '');
+      setEditLastName(profile.lastName || '');
+    }
+  }, [profile]);
 
   useEffect(() => {
     async function initProject() {
@@ -95,6 +111,20 @@ export default function EGovernancePortalApp() {
     if (activeProjectRef) {
       updateDocumentNonBlocking(activeProjectRef, { content: newData, updatedAt: serverTimestamp() });
     }
+  };
+
+  const handleSaveProfile = () => {
+    if (!userProfileRef) return;
+    updateDocumentNonBlocking(userProfileRef, {
+      firstName: editFirstName,
+      lastName: editLastName,
+      updatedAt: serverTimestamp()
+    });
+    setIsEditingProfile(false);
+    toast({
+      title: "Profile Synchronized",
+      description: "Your municipal credentials have been updated successfully.",
+    });
   };
 
   const handleLogout = () => signOut(auth);
@@ -301,8 +331,50 @@ export default function EGovernancePortalApp() {
                         <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/200/200`} />
                         <AvatarFallback className="text-4xl font-black">{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
                       </Avatar>
-                      <div className="space-y-2">
-                        <h3 className="text-3xl font-black text-[#1E5A8E]">{profile?.firstName} {profile?.lastName}</h3>
+                      <div className="space-y-2 flex-1">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-3xl font-black text-[#1E5A8E]">{profile?.firstName} {profile?.lastName}</h3>
+                          <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
+                            <DialogTrigger asChild>
+                              <Button variant="ghost" size="icon" className="text-[#1E5A8E] hover:bg-[#E8F3FA] rounded-full">
+                                <Edit className="w-5 h-5" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
+                              <DialogHeader>
+                                <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Sync Credentials</DialogTitle>
+                                <DialogDescription className="font-medium">Update your municipal identity across all synchronized nodes.</DialogDescription>
+                              </DialogHeader>
+                              <div className="space-y-6 pt-6">
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">First Name</Label>
+                                    <Input 
+                                      value={editFirstName} 
+                                      onChange={(e) => setEditFirstName(e.target.value)} 
+                                      placeholder="First Name"
+                                      className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                                    />
+                                  </div>
+                                  <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Last Name</Label>
+                                    <Input 
+                                      value={editLastName} 
+                                      onChange={(e) => setEditLastName(e.target.value)} 
+                                      placeholder="Last Name"
+                                      className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                              <DialogFooter className="mt-8">
+                                <Button onClick={handleSaveProfile} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-[#1E5A8E]/20">
+                                  Authorize & Sync
+                                </Button>
+                              </DialogFooter>
+                            </DialogContent>
+                          </Dialog>
+                        </div>
                         <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{profile?.role} • Resident ID: {user?.uid.substring(0,10)}</p>
                       </div>
                     </div>
