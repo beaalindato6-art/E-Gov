@@ -15,8 +15,12 @@ import { Login } from '@/components/auth/Login';
 import { doc, collection, addDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 
-type ViewType = 'dashboard' | 'editor';
+type ViewType = 'dashboard' | 'editor' | 'account';
 
 export default function CivicPromoterApp() {
   const { user, isUserLoading } = useUser();
@@ -68,7 +72,6 @@ export default function CivicPromoterApp() {
     const newData = { ...brochureData, ...updates };
     setBrochureData(newData);
     
-    // Auto-save to Firestore if we have an active project
     if (activeProjectRef) {
       updateDocumentNonBlocking(activeProjectRef, {
         content: newData,
@@ -105,7 +108,6 @@ export default function CivicPromoterApp() {
     setView('editor');
   };
 
-  const navigateToDashboard = () => setView('dashboard');
   const handleLogout = () => signOut(auth);
 
   return (
@@ -129,7 +131,7 @@ export default function CivicPromoterApp() {
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-muted-foreground px-4 py-2 uppercase tracking-widest">Navigation</p>
               <button 
-                onClick={navigateToDashboard}
+                onClick={() => setView('dashboard')}
                 className={`flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-md transition-colors ${view === 'dashboard' ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'}`}
               >
                 <LayoutDashboard className="w-4 h-4" />
@@ -160,9 +162,12 @@ export default function CivicPromoterApp() {
             <div className="pt-4 border-t">
               <p className="text-[10px] font-bold text-muted-foreground px-4 py-2 uppercase tracking-widest">Settings</p>
               <div className="space-y-1 px-2">
-                <button className="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors">
+                <button 
+                  onClick={() => setView('account')}
+                  className={`flex items-center justify-between w-full px-3 py-2 text-sm font-medium rounded-md transition-colors ${view === 'account' ? 'bg-muted text-primary' : 'text-foreground hover:bg-muted'}`}
+                >
                   <div className="flex items-center gap-2">
-                    <Settings className="w-4 h-4 text-primary" />
+                    <Settings className={`w-4 h-4 ${view === 'account' ? 'text-primary' : 'text-primary'}`} />
                     <span>Account</span>
                   </div>
                   <ChevronRight className="w-3 h-3 text-muted-foreground" />
@@ -180,7 +185,10 @@ export default function CivicPromoterApp() {
             </div>
           </SidebarContent>
           <div className="mt-auto p-4 border-t space-y-2">
-            <button className="flex items-center gap-2 w-full px-4 py-2 text-xs font-medium text-muted-foreground hover:text-primary transition-colors">
+            <button 
+              onClick={() => toast({ title: "Help Center", description: "Loading civic support documentation..." })}
+              className="flex items-center gap-2 w-full px-4 py-2 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
               <HelpCircle className="w-4 h-4" />
               <span>Help Center</span>
             </button>
@@ -189,9 +197,9 @@ export default function CivicPromoterApp() {
                 {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
               </div>
               <div className="overflow-hidden">
-                <p className="text-xs font-bold truncate">{profile?.firstName || 'Citizen'}</p>
+                <p className="text-xs font-bold truncate">{profile?.firstName || 'User'}</p>
                 <p className="text-[10px] text-muted-foreground truncate uppercase tracking-tighter">
-                  {profile?.role === 'admin' ? 'Authorized Personnel' : 'Resident'}
+                  {isAdmin ? 'Authorized Personnel' : 'Resident'}
                 </p>
               </div>
             </div>
@@ -205,10 +213,10 @@ export default function CivicPromoterApp() {
               <div className="h-4 w-px bg-border mx-2" />
               <div className="flex flex-col">
                 <h2 className="text-sm font-bold text-primary">
-                  {view === 'dashboard' ? (isAdmin ? 'Admin Overview' : 'Citizen Portal') : 'Brochure Editor'}
+                  {view === 'dashboard' ? (isAdmin ? 'Admin Overview' : 'Citizen Portal') : view === 'account' ? 'Account Settings' : 'Brochure Editor'}
                 </h2>
                 <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                  {view === 'dashboard' ? `Welcome, ${profile?.firstName || 'User'}` : `Drafting: ${loadedProject?.name || 'Loading...'}`}
+                  {view === 'dashboard' ? `Welcome, ${profile?.firstName || 'User'}` : view === 'account' ? 'Manage your credentials' : `Drafting: ${loadedProject?.name || 'Loading...'}`}
                 </p>
               </div>
             </div>
@@ -224,6 +232,42 @@ export default function CivicPromoterApp() {
               ) : (
                 <CitizenDashboard />
               )
+            ) : view === 'account' ? (
+              <div className="max-w-2xl mx-auto space-y-6">
+                <h1 className="text-3xl font-extrabold text-primary tracking-tight">Account Settings</h1>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Profile Information</CardTitle>
+                    <CardDescription>Update your personal details and role information.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>First Name</Label>
+                        <Input defaultValue={profile?.firstName || ''} readOnly className="bg-muted" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Last Name</Label>
+                        <Input defaultValue={profile?.lastName || ''} readOnly className="bg-muted" />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Email Address</Label>
+                      <Input defaultValue={profile?.email || ''} readOnly className="bg-muted" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Role</Label>
+                      <Input defaultValue={profile?.role === 'admin' ? 'Authorized Personnel' : 'Resident'} readOnly className="bg-muted" />
+                    </div>
+                    <Button 
+                      className="w-full mt-4" 
+                      onClick={() => toast({ title: "Profile Update", description: "Direct profile editing is restricted to city hall administrators." })}
+                    >
+                      Request Profile Change
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
             ) : (
               isAdmin && (
                 <div className="max-w-[1400px] mx-auto space-y-12">
