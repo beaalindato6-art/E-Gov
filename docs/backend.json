@@ -1,10 +1,11 @@
+
 {
   "entities": {
     "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user account within the CivicPromoter application, storing basic profile information. This entity enables users to save and manage their brochure projects and settings.",
+      "description": "Represents a user account within the CivicPromoter application, storing profile information and roles.",
       "properties": {
         "id": {
           "type": "string",
@@ -12,7 +13,7 @@
         },
         "email": {
           "type": "string",
-          "description": "The user's email address, used for identification within the application. This is not used for authentication purposes, which are handled by an external system.",
+          "description": "The user's email address.",
           "format": "email"
         },
         "firstName": {
@@ -22,6 +23,11 @@
         "lastName": {
           "type": "string",
           "description": "The last name of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role within the system.",
+          "enum": ["admin", "citizen"]
         },
         "createdAt": {
           "type": "string",
@@ -37,6 +43,7 @@
       "required": [
         "id",
         "email",
+        "role",
         "createdAt",
         "updatedAt"
       ]
@@ -45,7 +52,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureProject",
       "type": "object",
-      "description": "Represents a single tri-fold brochure project created by a user, encapsulating all its content and layout settings.",
+      "description": "Represents a single tri-fold brochure project created by a user.",
       "properties": {
         "id": {
           "type": "string",
@@ -53,28 +60,28 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the UserProfile that owns this brochure project. (Relationship: UserProfile 1:N BrochureProject)"
+          "description": "Reference to the UserProfile that owns this brochure project."
         },
         "name": {
           "type": "string",
-          "description": "A user-defined name for the brochure project (e.g., 'E-Governance Portal Brochure v1')."
+          "description": "A user-defined name for the brochure project."
         },
         "description": {
           "type": "string",
-          "description": "An optional descriptive summary of the brochure project."
+          "description": "An optional descriptive summary."
         },
         "status": {
           "type": "string",
-          "description": "The current workflow status of the brochure project (e.g., 'Draft', 'Finalized', 'Archived')."
+          "description": "The current workflow status."
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the brochure project was initially created.",
+          "description": "Timestamp when created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the brochure project was last modified.",
+          "description": "Timestamp when last modified.",
           "format": "date-time"
         }
       },
@@ -91,7 +98,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochurePanel",
       "type": "object",
-      "description": "Represents one of the three physical panels (Left, Middle, Right) within a BrochureProject, storing its primary textual content and visual style specifics.",
+      "description": "Represents one of the three physical panels in a BrochureProject.",
       "properties": {
         "id": {
           "type": "string",
@@ -99,55 +106,55 @@
         },
         "brochureProjectId": {
           "type": "string",
-          "description": "Reference to the BrochureProject this panel is a part of. (Relationship: BrochureProject 1:N BrochurePanel)"
+          "description": "Reference to the BrochureProject."
         },
         "panelType": {
           "type": "string",
-          "description": "The designated type or position of the panel (e.g., 'Left', 'Middle', 'Right')."
+          "description": "Type or position of the panel."
         },
         "displayOrder": {
           "type": "number",
-          "description": "The sequential order in which the panel appears within the brochure (e.g., 1 for Left, 2 for Middle, 3 for Right)."
+          "description": "Sequential order."
         },
         "mainTitle": {
           "type": "string",
-          "description": "The primary title text for this specific panel."
+          "description": "Primary title text."
         },
         "header": {
           "type": "string",
-          "description": "A secondary header for a section within the panel, such as 'Key Features' or 'How It Works'."
+          "description": "Secondary header."
         },
         "subtitle": {
           "type": "string",
-          "description": "A subtitle that provides additional context or elaboration for the panel's main title."
+          "description": "Additional context subtitle."
         },
         "paragraphText": {
           "type": "string",
-          "description": "A block of descriptive paragraph text featured on the panel."
+          "description": "Paragraph text block."
         },
         "contactInformation": {
           "type": "string",
-          "description": "Contact details to be displayed on the panel, such as an address, phone number, or website."
+          "description": "Contact details."
         },
         "qrCodeData": {
           "type": "string",
-          "description": "The raw data string used to generate a QR code for the panel (e.g., a URL or contact information)."
+          "description": "QR code raw data."
         },
         "backgroundColorHex": {
           "type": "string",
-          "description": "The hexadecimal color code for the panel's background."
+          "description": "Hex color code."
         },
         "primaryColorHex": {
           "type": "string",
-          "description": "The hexadecimal color code for the primary color used in the panel's design elements."
+          "description": "Primary hex color."
         },
         "secondaryColorHex": {
           "type": "string",
-          "description": "The hexadecimal color code for the secondary color used in the panel's design elements."
+          "description": "Secondary hex color."
         },
         "fontFamily": {
           "type": "string",
-          "description": "The name of the font family used for text content within this panel (e.g., 'Inter')."
+          "description": "Font family name."
         }
       },
       "required": [
@@ -166,27 +173,27 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureBenefit",
       "type": "object",
-      "description": "Represents a single benefit listed in a brochure panel, typically found within a 'Benefits for Everyone' section.",
+      "description": "Represents a single benefit listed in a brochure panel.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the BrochureBenefit entity."
+          "description": "Unique identifier."
         },
         "brochurePanelId": {
           "type": "string",
-          "description": "Reference to the BrochurePanel where this benefit is displayed. (Relationship: BrochurePanel 1:N BrochureBenefit)"
+          "description": "Reference to the BrochurePanel."
         },
         "category": {
           "type": "string",
-          "description": "The classification of the benefit (e.g., 'For Citizens', 'For Government Officials', 'For the Community')."
+          "description": "Classification of the benefit."
         },
         "description": {
           "type": "string",
-          "description": "A brief textual description outlining the benefit."
+          "description": "Textual description."
         },
         "displayOrder": {
           "type": "number",
-          "description": "The sequential order in which this benefit should be presented within its section on the panel."
+          "description": "Sequential order."
         }
       },
       "required": [
@@ -201,27 +208,27 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureFeature",
       "type": "object",
-      "description": "Represents a key feature of the E-Governance portal, often listed with an icon in a dedicated 'Key Features' section on a brochure panel.",
+      "description": "Represents a key feature of the E-Governance portal.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the BrochureFeature entity."
+          "description": "Unique identifier."
         },
         "brochurePanelId": {
           "type": "string",
-          "description": "Reference to the BrochurePanel where this feature is displayed. (Relationship: BrochurePanel 1:N BrochureFeature)"
+          "description": "Reference to the BrochurePanel."
         },
         "name": {
           "type": "string",
-          "description": "The name or concise title of the feature (e.g., 'Online Applications')."
+          "description": "Concise title of the feature."
         },
         "iconPrompt": {
           "type": "string",
-          "description": "Textual prompt used by an AI generation tool to create an icon representing this feature (e.g., 'icon for online application form')."
+          "description": "AI prompt for an icon."
         },
         "displayOrder": {
           "type": "number",
-          "description": "The sequential order in which this feature should be displayed within its section on the panel."
+          "description": "Sequential order."
         }
       },
       "required": [
@@ -236,31 +243,31 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureStep",
       "type": "object",
-      "description": "Represents a single step in a multi-step process, such as 'How It Works', displayed on a brochure panel.",
+      "description": "Represents a single step in a multi-step process.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the BrochureStep entity."
+          "description": "Unique identifier."
         },
         "brochurePanelId": {
           "type": "string",
-          "description": "Reference to the BrochurePanel where this step is displayed. (Relationship: BrochurePanel 1:N BrochureStep)"
+          "description": "Reference to the BrochurePanel."
         },
         "stepNumber": {
           "type": "number",
-          "description": "The numeric identifier for the step's position in the sequence."
+          "description": "Numeric position identifier."
         },
         "description": {
           "type": "string",
-          "description": "A brief textual description of the action or outcome for this step (e.g., 'Register')."
+          "description": "Textual description of the action."
         },
         "iconPrompt": {
           "type": "string",
-          "description": "Textual prompt used by an AI generation tool to create an icon representing this step."
+          "description": "AI prompt for an icon."
         },
         "displayOrder": {
           "type": "number",
-          "description": "The explicit display order of the step, useful for flexible reordering independent of 'stepNumber'."
+          "description": "Explicit display order."
         }
       },
       "required": [
@@ -276,27 +283,27 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureBottomIcon",
       "type": "object",
-      "description": "Represents an icon accompanied by a label, typically displayed at the bottom of a brochure panel to convey core values or concepts (e.g., 'Transparency').",
+      "description": "Represents an icon accompanied by a label at the bottom of a panel.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the BrochureBottomIcon entity."
+          "description": "Unique identifier."
         },
         "brochurePanelId": {
           "type": "string",
-          "description": "Reference to the BrochurePanel where this icon is displayed. (Relationship: BrochurePanel 1:N BrochureBottomIcon)"
+          "description": "Reference to the BrochurePanel."
         },
         "label": {
           "type": "string",
-          "description": "The text label associated with the icon (e.g., 'Transparency', 'Accessibility', 'Accountability')."
+          "description": "Text label associated with the icon."
         },
         "iconPrompt": {
           "type": "string",
-          "description": "Textual prompt used by an AI generation tool to create the visual icon image."
+          "description": "AI prompt for the visual icon image."
         },
         "displayOrder": {
           "type": "number",
-          "description": "The sequential order in which this icon should be displayed within its section on the panel."
+          "description": "Sequential order."
         }
       },
       "required": [
@@ -311,32 +318,32 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureImageAsset",
       "type": "object",
-      "description": "Represents an image asset or an image generation prompt used within a brochure panel, managed by the Placeholder Image Generation Tool.",
+      "description": "Represents an image asset or an image generation prompt.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the BrochureImageAsset entity."
+          "description": "Unique identifier."
         },
         "brochurePanelId": {
           "type": "string",
-          "description": "Reference to the BrochurePanel where this image asset is intended to be used. (Relationship: BrochurePanel 1:N BrochureImageAsset)"
+          "description": "Reference to the BrochurePanel."
         },
         "promptText": {
           "type": "string",
-          "description": "The textual prompt provided by the user or generated by AI, used for creating the image (e.g., 'illustration of a laptop showing dashboard UI')."
+          "description": "Textual prompt used for creation."
         },
         "usageContext": {
           "type": "string",
-          "description": "A description of where the image is placed or its role within the panel (e.g., 'LeftPanelTopIllustration', 'MiddlePanelBackground')."
+          "description": "Role of the image within the panel."
         },
         "generatedImageUrl": {
           "type": "string",
-          "description": "The URL to the generated image, once it has been created and stored.",
+          "description": "URL to the generated image.",
           "format": "uri"
         },
         "displayOrder": {
           "type": "number",
-          "description": "The sequential order or priority for displaying this image asset in its context within the panel."
+          "description": "Priority order."
         }
       },
       "required": [
@@ -363,11 +370,11 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores a user's profile information. Accessible only by the authenticated user.",
+          "description": "Stores user profile information, including role.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user, matching `request.auth.uid`."
+              "description": "The unique identifier of the user."
             }
           ]
         }
@@ -379,184 +386,19 @@
           "schema": {
             "$ref": "#/backend/entities/BrochureProject"
           },
-          "description": "Stores details for a user's individual brochure project. Accessible only by the authenticated user and implicitly owned via the parent path. Includes `userId` field for data integrity.",
+          "description": "User's brochure projects.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
+              "description": "The owner's ID."
             },
             {
               "name": "brochureProjectId",
-              "description": "The unique identifier for the brochure project."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}",
-        "definition": {
-          "entityName": "BrochurePanel",
-          "schema": {
-            "$ref": "#/backend/entities/BrochurePanel"
-          },
-          "description": "Stores content and style for a single panel of a brochure project. Accessible only by the project owner. Inherits `userId` from the parent path for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The unique identifier for the parent brochure project."
-            },
-            {
-              "name": "brochurePanelId",
-              "description": "The unique identifier for the brochure panel."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}/brochureBenefits/{brochureBenefitId}",
-        "definition": {
-          "entityName": "BrochureBenefit",
-          "schema": {
-            "$ref": "#/backend/entities/BrochureBenefit"
-          },
-          "description": "Stores a single benefit for a brochure panel. Accessible only by the project owner. Inherits `userId` from the parent path for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The unique identifier for the parent brochure project."
-            },
-            {
-              "name": "brochurePanelId",
-              "description": "The unique identifier for the parent brochure panel."
-            },
-            {
-              "name": "brochureBenefitId",
-              "description": "The unique identifier for the brochure benefit."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}/brochureFeatures/{brochureFeatureId}",
-        "definition": {
-          "entityName": "BrochureFeature",
-          "schema": {
-            "$ref": "#/backend/entities/BrochureFeature"
-          },
-          "description": "Stores a single feature for a brochure panel. Accessible only by the project owner. Inherits `userId` from the parent path for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The unique identifier for the parent brochure project."
-            },
-            {
-              "name": "brochurePanelId",
-              "description": "The unique identifier for the parent brochure panel."
-            },
-            {
-              "name": "brochureFeatureId",
-              "description": "The unique identifier for the brochure feature."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}/brochureSteps/{brochureStepId}",
-        "definition": {
-          "entityName": "BrochureStep",
-          "schema": {
-            "$ref": "#/backend/entities/BrochureStep"
-          },
-          "description": "Stores a single step in a process for a brochure panel. Accessible only by the project owner. Inherits `userId` from the parent path for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The unique identifier for the parent brochure project."
-            },
-            {
-              "name": "brochurePanelId",
-              "description": "The unique identifier for the parent brochure panel."
-            },
-            {
-              "name": "brochureStepId",
-              "description": "The unique identifier for the brochure step."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}/brochureBottomIcons/{brochureBottomIconId}",
-        "definition": {
-          "entityName": "BrochureBottomIcon",
-          "schema": {
-            "$ref": "#/backend/entities/BrochureBottomIcon"
-          },
-          "description": "Stores a single bottom icon for a brochure panel. Accessible only by the project owner. Inherits `userId` from the parent path for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The unique identifier for the parent brochure project."
-            },
-            {
-              "name": "brochurePanelId",
-              "description": "The unique identifier for the parent brochure panel."
-            },
-            {
-              "name": "brochureBottomIconId",
-              "description": "The unique identifier for the brochure bottom icon."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}/brochureImageAssets/{brochureImageAssetId}",
-        "definition": {
-          "entityName": "BrochureImageAsset",
-          "schema": {
-            "$ref": "#/backend/entities/BrochureImageAsset"
-          },
-          "description": "Stores details for an image asset or image generation prompt for a brochure panel. Accessible only by the project owner. Inherits `userId` from the parent path for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this project, matching `request.auth.uid`."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The unique identifier for the parent brochure project."
-            },
-            {
-              "name": "brochurePanelId",
-              "description": "The unique identifier for the parent brochure panel."
-            },
-            {
-              "name": "brochureImageAssetId",
-              "description": "The unique identifier for the brochure image asset."
+              "description": "The project ID."
             }
           ]
         }
       }
-    ],
-    "reasoning": "The recommended Firestore data structure is designed to strictly adhere to the core principles of Authorization Independence, Clarity of Intent, DBAC, QAPs, and Invariants. It leverages a deeply hierarchical, path-based ownership model, where all user-specific data is nested under a `/users/{userId}` root.\n\n**Authorization Independence via Denormalization:** This structure achieves Authorization Independence by incorporating the `userId` directly into the path for all user-owned entities and their subcollections. For instance, a brochure project is stored at `/users/{userId}/brochureProjects/{brochureProjectId}`, and its panels are at `/users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}`. This design ensures that every document in the hierarchy implicitly carries its authorization context through its path. When a Firestore security rule evaluates a request, it can directly compare `request.auth.uid` against the `{userId}` wildcard in the path, without needing to perform `get()` operations on parent documents to determine ownership. This eliminates complex cross-document dependencies, making rules atomic, robust, and significantly easier to debug. While entities like `BrochureProject` explicitly contain a `userId` field and sub-entities like `BrochurePanel` contain `brochureProjectId`, these fields primarily serve for data integrity and querying, not for authorization in the rules, as the path itself provides the necessary context.\n\n**QAPs (Rules are not Filters) Support:** The hierarchical structure directly facilitates secure `list` operations, fulfilling the QAPs principle. All documents under `/users/{userId}/...` inherently belong to that specific user. When a user requests to list documents (e.g., all brochure projects) from `/users/{request.auth.uid}/brochureProjects`, the security rules can grant access based solely on `request.auth.uid` matching the path's `userId`. This ensures that the query itself is constrained to the authenticated user's data, and Firestore does not return unauthorized documents that would then need to be filtered client-side. This approach is efficient and inherently secure, as the database itself enforces the ownership boundaries at the access layer."
+    ]
   }
 }
