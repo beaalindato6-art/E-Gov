@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -29,7 +28,7 @@ interface ProjectDashboardProps {
 }
 
 export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboardProps) {
-  const { user } = user ? useUser() : { user: null }; // Safe access
+  const { user } = useUser();
   const db = useFirestore();
 
   const projectsQuery = useMemoFirebase(() => {
@@ -66,7 +65,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
         </Button>
       </div>
 
-      {/* Task Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {adminActions.map((link, i) => (
           <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-xl border-border/40 bg-white" onClick={() => i === 0 ? onStartNew() : null}>
@@ -85,7 +83,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Main Project List Area */}
         <Card className="lg:col-span-8 border-border/40 shadow-sm bg-white overflow-hidden rounded-xl">
           <CardHeader className="pb-6 border-b border-border/50">
             <div className="flex items-center justify-between">
@@ -134,14 +131,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                     </div>
                   </div>
                 ))}
-                <div className="flex justify-center p-8">
-                  <Button 
-                    variant="ghost" 
-                    className="text-xs text-muted-foreground hover:text-primary hover:bg-transparent font-black uppercase tracking-[0.2em] flex items-center gap-3"
-                  >
-                    View All Projects <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </div>
               </div>
             ) : (
               <div className="text-center py-32">
@@ -156,7 +145,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           </CardContent>
         </Card>
 
-        {/* Sidebar Widgets */}
         <div className="lg:col-span-4 space-y-6">
           <Card className="border-secondary/10 bg-[#E6F4EA] shadow-none relative overflow-hidden group border-2 rounded-2xl p-2">
             <CardHeader className="pb-2">
