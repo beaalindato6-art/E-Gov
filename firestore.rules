@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CivicPromoter Security Rules
+     *
+     * Core Philosophy: This ruleset enforces a strict user-ownership model using a deeply hierarchical 
+     * data structure. Authorization is derived primarily from the document path, ensuring that users 
+     * can only access data nested under their specific user ID.
+     *
+     * Data Structure: All application data is logically and physically nested under the root 
+     * /users/{userId} path. This includes projects, panels, and all associated brochure content 
+     * (benefits, features, steps, etc.).
+     *
+     * Key Security Decisions:
+     * 1. Path-Based Authorization: The {userId} wildcard in the path is compared directly against 
+     *    request.auth.uid. This provides "Authorization Independence," meaning rules do not require 
+     *    slow get() calls to parent documents to verify ownership.
+     * 2. Relational Integrity: For root-level documents like UserProfile and BrochureProject, 
+     *    internal fields (id, userId) are validated against the path parameters during creation 
+     *    and enforced as immutable during updates.
+     * 3. Prototyping Flexibility: While ownership is strictly enforced, the schema (data types 
+     *    and general fields) is not restricted, allowing for rapid front-end iteration.
+     */
+
+    // --- Global Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user matches the provided userId from the path. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the document exists and the authenticated user is the owner. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Validates that a specific field in the document remains unchanged during an update. */
+    function isImmutable(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the UserProfile entity. Users manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) if auth.uid matches {userId} and data.id matches {userId}.
+     * @deny (get) if auth.uid does not match {userId}.
+     * @principle Enforces self-creation and strict ownership of user profiles.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && isImmutable('id');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for BrochureProjects owned by a user.
+       * @path /users/{userId}/brochureProjects/{brochureProjectId}
+       * @allow (list) if auth.uid matches {userId}.
+       * @deny (update) if trying to change the userId field.
+       * @principle Path-based ownership with relational integrity for the owning userId.
+       */
+      match /brochureProjects/{brochureProjectId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && isImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for BrochurePanels within a project.
+         * @path /users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}
+         * @allow (create) if auth.uid matches {userId}.
+         * @deny (create) if the panel is created under another user's project path.
+         * @principle Inherited ownership via the hierarchical path.
+         */
+        match /brochurePanels/{brochurePanelId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+
+          /**
+           * @description Rules for specific panel content entities (Benefits, Features, Steps, Icons, Assets).
+           * @path /users/{userId}/brochureProjects/{brochureProjectId}/brochurePanels/{brochurePanelId}/{contentCollection}/{contentId}
+           * @allow (get) if auth.uid matches the root {userId}.
+           * @deny (write) if the resource does not exist or user is not the owner.
+           * @principle Deeply nested ownership verification.
+           */
+          match /brochureBenefits/{id} {
+            allow get, list: if isOwner(userId);
+            allow create: if isOwner(userId);
+            allow update, delete: if isExistingOwner(userId);
+          }
+          match /brochureFeatures/{id} {
+            allow get, list: if isOwner(userId);
+            allow create: if isOwner(userId);
+            allow update, delete: if isExistingOwner(userId);
+          }
+          match /brochureSteps/{id} {
+            allow get, list: if isOwner(userId);
+            allow create: if isOwner(userId);
+            allow update, delete: if isExistingOwner(userId);
+          }
+          match /brochureBottomIcons/{id} {
+            allow get, list: if isOwner(userId);
+            allow create: if isOwner(userId);
+            allow update, delete: if isExistingOwner(userId);
+          }
+          match /brochureImageAssets/{id} {
+            allow get, list: if isOwner(userId);
+            allow create: if isOwner(userId);
+            allow update, delete: if isExistingOwner(userId);
+          }
+        }
+      }
+    }
+  }
+}
