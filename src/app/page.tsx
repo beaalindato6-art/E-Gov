@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -5,7 +6,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -15,7 +16,7 @@ import { Login } from '@/components/auth/Login';
 import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
@@ -187,11 +188,7 @@ export default function EGovernancePortalApp() {
 
           <main className="flex-1 overflow-auto p-10 lg:p-12">
             {view === 'dashboard' || view === 'overview' ? (
-              isAdmin ? (
-                <ProjectDashboard viewMode="analytics" />
-              ) : (
-                <CitizenDashboard />
-              )
+              isAdmin ? <ProjectDashboard viewMode="analytics" /> : <CitizenDashboard />
             ) : view === 'brochure' ? (
                isAdmin ? (
                 <div className="max-w-[1400px] mx-auto space-y-20 animate-in fade-in duration-700">
@@ -218,11 +215,117 @@ export default function EGovernancePortalApp() {
                       </div>
                     </div>
                 </div>
-               ) : (
-                 <CitizenDashboard />
-               )
+               ) : <CitizenDashboard />
             ) : view === 'request' || view === 'applications' ? (
                isAdmin ? <ProjectDashboard viewMode="requests" /> : <CitizenRequestView />
+            ) : view === 'events' ? (
+              <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
+                <div className="flex flex-col gap-2">
+                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Municipal Events</h1>
+                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Synchronized Civic Activities</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {[
+                    { title: "Town Hall Budget Hearing", date: "June 15, 2024", time: "6:00 PM", location: "Municipal Hall", category: "Governance" },
+                    { title: "Civic Parade & Festival", date: "July 04, 2024", time: "8:00 AM", location: "City Plaza", category: "Culture" },
+                    { title: "Vaccination Drive: Brgy. 3", date: "June 18, 2024", time: "9:00 AM", location: "Health Center", category: "Health" },
+                    { title: "Zumba in the Park", date: "June 20, 2024", time: "5:00 PM", location: "People's Park", category: "Wellness" },
+                    { title: "Digital Literacy Workshop", date: "June 22, 2024", time: "1:00 PM", location: "Public Library", category: "Education" },
+                    { title: "Clean-up Drive (Coastal)", date: "June 25, 2024", time: "6:00 AM", location: "Beach Front", category: "Environment" }
+                  ].map((event, i) => (
+                    <Card key={i} className="border-none shadow-xl rounded-[2rem] overflow-hidden group hover:-translate-y-2 transition-all">
+                      <div className="h-32 bg-[#1E5A8E] p-8 text-white relative">
+                        <Badge className="absolute top-4 right-4 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase">{event.category}</Badge>
+                        <Calendar className="w-8 h-8 opacity-20" />
+                      </div>
+                      <CardContent className="p-8 space-y-4">
+                        <h4 className="text-lg font-black text-[#1E5A8E] leading-tight">{event.title}</h4>
+                        <div className="space-y-2">
+                           <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                             <Calendar className="w-3 h-3" /> {event.date}
+                           </div>
+                           <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                             <Clock className="w-3 h-3" /> {event.time}
+                           </div>
+                           <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                             <MapPin className="w-3 h-3" /> {event.location}
+                           </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ) : view === 'service' ? (
+              <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
+                <div className="flex flex-col gap-2">
+                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Service Directory</h1>
+                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {[
+                    { name: "Emergency Response (911)", dept: "Public Safety", contact: "911 / 0917-123-4567", icon: Shield },
+                    { name: "Treasury & Finance", dept: "Tax & Payments", contact: "treasury@gubat.gov.ph", icon: FileText },
+                    { name: "Civil Registrar", dept: "Legal Documents", contact: "registrar@gubat.gov.ph", icon: User },
+                    { name: "Public Works & Engineering", dept: "Infrastructure", contact: "engineering@gubat.gov.ph", icon: Settings },
+                    { name: "Health & Social Services", dept: "Wellness", contact: "health@gubat.gov.ph", icon: Shield },
+                    { name: "Tourism & Cultural Office", dept: "Promotion", contact: "tourism@gubat.gov.ph", icon: Globe }
+                  ].map((service, i) => (
+                    <Card key={i} className="border-none shadow-xl rounded-[2rem] overflow-hidden p-10 bg-white group hover:bg-[#1E5A8E] transition-all">
+                      <div className="flex items-center gap-8">
+                        <div className="w-16 h-16 rounded-2xl bg-[#E8F3FA] flex items-center justify-center group-hover:bg-white/10">
+                          <service.icon className="w-8 h-8 text-[#1E5A8E] group-hover:text-white" />
+                        </div>
+                        <div className="space-y-1">
+                          <h4 className="text-xl font-black text-[#1E5A8E] group-hover:text-white tracking-tight">{service.name}</h4>
+                          <p className="text-[10px] font-black text-gray-400 group-hover:text-white/60 uppercase tracking-widest">{service.dept}</p>
+                          <div className="pt-2 flex flex-col gap-1">
+                            <span className="flex items-center gap-2 text-xs font-bold text-[#1E5A8E] group-hover:text-white opacity-80"><Phone className="w-3 h-3" /> {service.contact}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ) : view === 'settings' ? (
+              <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
+                <div className="flex flex-col gap-2">
+                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Personnel Node</h1>
+                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Security & Authentication Synchronized</p>
+                </div>
+                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
+                  <CardContent className="p-16 space-y-12">
+                    <div className="flex items-center gap-10">
+                      <Avatar className="w-32 h-32 border-4 border-[#1E5A8E]/10">
+                        <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/200/200`} />
+                        <AvatarFallback className="text-4xl font-black">{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
+                      </Avatar>
+                      <div className="space-y-2">
+                        <h3 className="text-3xl font-black text-[#1E5A8E]">{profile?.firstName} {profile?.lastName}</h3>
+                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{profile?.role} • Resident ID: {user?.uid.substring(0,10)}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Email Credentials</label>
+                        <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 font-bold text-sm">{profile?.email}</div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Security Status</label>
+                        <div className="p-4 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100 font-bold text-sm flex items-center gap-2">
+                          <Shield className="w-4 h-4" /> Verified Municipal Node
+                        </div>
+                      </div>
+                    </div>
+                    <div className="pt-8 border-t border-gray-100">
+                      <button onClick={handleLogout} className="px-8 py-4 bg-red-50 text-red-600 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-100 transition-all flex items-center gap-3">
+                        <LogOut className="w-4 h-4" /> Terminate Secure Session
+                      </button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             ) : (
               <div className="max-w-4xl mx-auto py-20 animate-in fade-in duration-700">
                 <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
@@ -231,15 +334,9 @@ export default function EGovernancePortalApp() {
                       <Lock className="h-12 w-12 text-[#1E5A8E] opacity-20" />
                     </div>
                     <div className="space-y-4">
-                      <h3 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">Module Integration Pending</h3>
-                      <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-[10px]">Authorized Personnel Access Node</p>
+                      <h3 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">Module Access Initializing</h3>
+                      <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-[10px]">Secure Operational Environment</p>
                     </div>
-                    <div className="w-full max-w-sm h-1 bg-gray-50 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#1E5A8E] w-[40%] animate-pulse" />
-                    </div>
-                    <p className="text-sm text-gray-500 font-medium max-w-md leading-relaxed">
-                      The <span className="font-bold text-[#1E5A8E]">{view.toUpperCase()}</span> workspace is currently undergoing municipal encryption. This high-fidelity module will be activated upon your next security clearance sync.
-                    </p>
                     <button 
                       onClick={() => setView('dashboard')}
                       className="px-8 py-4 bg-[#1E5A8E] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20 hover:-translate-y-1 transition-all"
