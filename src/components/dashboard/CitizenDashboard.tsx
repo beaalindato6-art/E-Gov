@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, FileCheck, Newspaper, BookOpen, ShieldCheck } from 'lucide-react';
+import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, FileCheck, Newspaper, BookOpen, ShieldCheck, Clock, RotateCcw, XCircle, MessageSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -16,9 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useFirestore, useUser } from '@/firebase';
+import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { cn } from '@/lib/utils';
 
 export function CitizenDashboard() {
   const { user } = useUser();
@@ -33,6 +34,13 @@ export function CitizenDashboard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestType, setRequestType] = useState<string>("");
   
+  // Real-time My Requests Fetching
+  const myRequestsQuery = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return collection(db, 'users', user.uid, 'requests');
+  }, [db, user?.uid]);
+  const { data: myRequests } = useCollection(myRequestsQuery);
+
   const communityNews = [
     { id: 1, title: 'New E-Governance Portal Live', date: 'Oct 25, 2023', category: 'Announcement', content: 'Our city is proud to announce the official launch of the new E-Governance Portal. Citizens can now access 50+ services online including permits, certificates, and community feedback tools. This initiative aims to reduce processing time by 60%.' },
     { id: 2, title: 'Health Center Service Hours', date: 'Oct 22, 2023', category: 'Public Service', content: 'Starting next week, the Central City Health Center will extend its operating hours from 8:00 AM to 8:00 PM on weekdays to accommodate more residents. Weekend hours remain 9:00 AM to 1:00 PM.' },
@@ -124,28 +132,93 @@ export function CitizenDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
-          <CardHeader className="p-10 pb-6 border-b border-border/10">
-            <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Community Newsfeed</CardTitle>
-            <CardDescription className="text-sm font-medium">Stay updated with the latest city announcements.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            {communityNews.map((news) => (
-              <div key={news.id} className="flex items-center justify-between p-8 hover:bg-muted/30 transition-all cursor-pointer group" onClick={() => { setSelectedNews(news); setIsNewsModalOpen(true); }}>
-                <div className="flex items-center gap-6">
-                  <div className="w-12 h-12 rounded-2xl bg-muted/50 flex items-center justify-center border border-border/10 group-hover:bg-white transition-all">
-                    <Newspaper className="w-5 h-5 text-primary opacity-40 group-hover:opacity-100" />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-black text-[#0F172A] tracking-tight group-hover:text-secondary transition-colors">{news.title}</h4>
-                    <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-1 opacity-60">{news.date} • {news.category}</p>
-                  </div>
+        <div className="lg:col-span-2 space-y-8">
+          {/* My Submissions Ledger */}
+          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-10 pb-6 border-b border-border/10">
+              <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">My Submissions</CardTitle>
+              <CardDescription className="text-sm font-medium">Track your active requests and official feedback.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              {!myRequests || myRequests.length === 0 ? (
+                <div className="p-20 text-center flex flex-col items-center gap-4">
+                  <FileText className="w-12 h-12 text-muted-foreground/20" />
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">No active requests in ledger</p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-muted-foreground/20 group-hover:text-primary transition-all group-hover:translate-x-1" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+              ) : (
+                <div className="divide-y divide-border/5">
+                  {myRequests.sort((a, b) => b.updatedAt?.seconds - a.updatedAt?.seconds).map((req) => (
+                    <div key={req.id} className="p-8 hover:bg-muted/30 transition-all group">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-6">
+                          <div className={cn(
+                            "w-12 h-12 rounded-2xl flex items-center justify-center border border-border/10",
+                            req.status === 'Pending' ? 'bg-amber-50 text-amber-600' : 
+                            req.status === 'Processing' ? 'bg-blue-50 text-blue-600' :
+                            req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 
+                            'bg-rose-50 text-rose-600'
+                          )}>
+                            {req.status === 'Pending' ? <Clock className="w-6 h-6" /> : 
+                             req.status === 'Processing' ? <RotateCcw className="w-6 h-6" /> :
+                             req.status === 'Approved' ? <CheckCircle2 className="w-6 h-6" /> : 
+                             <XCircle className="w-6 h-6" />}
+                          </div>
+                          <div>
+                            <h4 className="text-lg font-black text-[#0F172A] tracking-tight">{req.type}</h4>
+                            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-0.5 opacity-60">{req.subject}</p>
+                          </div>
+                        </div>
+                        <Badge className={cn(
+                          "border-none text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm",
+                          req.status === 'Pending' ? 'bg-[#FEF3C7] text-[#92400E]' : 
+                          req.status === 'Processing' ? 'bg-blue-100 text-blue-800' :
+                          req.status === 'Approved' ? 'bg-[#D1FAE5] text-[#065F46]' : 
+                          'bg-[#FEE2E2] text-[#991B1B]'
+                        )}>
+                          {req.status}
+                        </Badge>
+                      </div>
+                      {req.remarks && (
+                        <div className="mt-6 p-6 bg-primary/5 rounded-2xl border border-primary/10 animate-in slide-in-from-top-2 duration-500">
+                          <div className="flex items-center gap-3 mb-2">
+                            <MessageSquare className="w-4 h-4 text-primary opacity-40" />
+                            <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Personnel Remarks</span>
+                          </div>
+                          <p className="text-sm font-medium text-primary/80 leading-relaxed italic">
+                            "{req.remarks}"
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-10 pb-6 border-b border-border/10">
+              <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Community Newsfeed</CardTitle>
+              <CardDescription className="text-sm font-medium">Stay updated with the latest city announcements.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              {communityNews.map((news) => (
+                <div key={news.id} className="flex items-center justify-between p-8 hover:bg-muted/30 transition-all cursor-pointer group" onClick={() => { setSelectedNews(news); setIsNewsModalOpen(true); }}>
+                  <div className="flex items-center gap-6">
+                    <div className="w-12 h-12 rounded-2xl bg-muted/50 flex items-center justify-center border border-border/10 group-hover:bg-white transition-all">
+                      <Newspaper className="w-5 h-5 text-primary opacity-40 group-hover:opacity-100" />
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-black text-[#0F172A] tracking-tight group-hover:text-secondary transition-colors">{news.title}</h4>
+                      <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-1 opacity-60">{news.date} • {news.category}</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-muted-foreground/20 group-hover:text-primary transition-all group-hover:translate-x-1" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="space-y-8">
           <Card className="border-none bg-[#E6F4EA] shadow-none relative overflow-hidden group rounded-[2.5rem] p-4">

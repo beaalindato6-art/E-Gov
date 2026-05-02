@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -10,13 +9,17 @@ import {
   CheckCircle2, 
   AlertCircle, 
   XCircle,
-  Filter,
   Search,
-  ChevronRight
+  ChevronRight,
+  RotateCcw,
+  MessageSquare,
+  ThumbsUp,
+  ThumbsDown,
+  Loader2
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, collectionGroup } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { collection, collectionGroup, doc, serverTimestamp } from 'firebase/firestore';
 import { 
   BarChart, 
   Bar, 
@@ -27,6 +30,10 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 interface ProjectDashboardProps {
   onStartNew: () => void;
@@ -43,12 +50,19 @@ const MOCK_ANALYTICS_DATA = [
   { name: 'Sun', requests: 28, approved: 18 },
 ];
 
-type RequestStatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected';
+type RequestStatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected' | 'Processing';
 
 export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboardProps) {
   const { user } = useUser();
   const db = useFirestore();
+  const { toast } = useToast();
   const [statusFilter, setStatusFilter] = useState<RequestStatusFilter>('All');
+  
+  // Remarks State
+  const [isRemarksOpen, setIsRemarksOpen] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const [remarks, setRemarks] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Real-time Users Fetching
   const usersQuery = useMemoFirebase(() => {
@@ -77,15 +91,54 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
     pendingRequests: allRequests?.filter(r => r.status === 'Pending').length || 0,
     approvedRequests: allRequests?.filter(r => r.status === 'Approved').length || 0,
     rejectedRequests: allRequests?.filter(r => r.status === 'Rejected').length || 0,
+    processingRequests: allRequests?.filter(r => r.status === 'Processing').length || 0,
   };
 
   const municipalKPIs = [
     { label: 'Total Users', value: stats.totalUsers.toLocaleString(), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: 'Total Requests', value: stats.totalRequests.toLocaleString(), icon: FileText, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    { label: 'Pending Requests', value: stats.pendingRequests.toLocaleString(), icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Approved Requests', value: stats.approvedRequests.toLocaleString(), icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Rejected Requests', value: stats.rejectedRequests.toLocaleString(), icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50' },
+    { label: 'Pending', value: stats.pendingRequests.toLocaleString(), icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: 'Approved', value: stats.approvedRequests.toLocaleString(), icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Rejected', value: stats.rejectedRequests.toLocaleString(), icon: XCircle, color: 'text-rose-600', bg: 'bg-rose-50' },
   ];
+
+  const handleUpdateStatus = (req: any, newStatus: string) => {
+    if (!db) return;
+    const requestRef = doc(db, 'users', req.userId, 'requests', req.id);
+    updateDocumentNonBlocking(requestRef, {
+      status: newStatus,
+      updatedAt: serverTimestamp()
+    });
+    toast({
+      title: "Status Updated",
+      description: `Request marked as ${newStatus}.`,
+    });
+  };
+
+  const handleOpenRemarks = (req: any) => {
+    setSelectedRequest(req);
+    setRemarks(req.remarks || '');
+    setIsRemarksOpen(true);
+  };
+
+  const handleSaveRemarks = () => {
+    if (!db || !selectedRequest) return;
+    setIsUpdating(true);
+    const requestRef = doc(db, 'users', selectedRequest.userId, 'requests', selectedRequest.id);
+    updateDocumentNonBlocking(requestRef, {
+      remarks: remarks,
+      updatedAt: serverTimestamp()
+    });
+    
+    setTimeout(() => {
+      setIsUpdating(false);
+      setIsRemarksOpen(false);
+      toast({
+        title: "Remarks Saved",
+        description: "Official personnel feedback updated.",
+      });
+    }, 500);
+  };
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-10 animate-in fade-in duration-700">
@@ -160,7 +213,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
               {/* SECTION NAVBAR (FILTER) */}
               <nav className="flex items-center gap-1 p-1.5 bg-muted/30 rounded-2xl w-fit">
-                {(['All', 'Pending', 'Approved', 'Rejected'] as RequestStatusFilter[]).map((status) => (
+                {(['All', 'Pending', 'Processing', 'Approved', 'Rejected'] as RequestStatusFilter[]).map((status) => (
                   <button
                     key={status}
                     onClick={() => setStatusFilter(status)}
@@ -175,6 +228,7 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                     <span className="ml-2 opacity-40">
                       {status === 'All' ? stats.totalRequests : 
                        status === 'Pending' ? stats.pendingRequests : 
+                       status === 'Processing' ? stats.processingRequests :
                        status === 'Approved' ? stats.approvedRequests : 
                        stats.rejectedRequests}
                     </span>
@@ -196,30 +250,71 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
                         <div className={cn(
                           "w-14 h-14 rounded-2xl flex items-center justify-center border border-border/10 transition-transform group-hover:scale-105",
                           req.status === 'Pending' ? 'bg-amber-50 text-amber-600' : 
+                          req.status === 'Processing' ? 'bg-blue-50 text-blue-600' :
                           req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 
                           'bg-rose-50 text-rose-600'
                         )}>
                           {req.status === 'Pending' ? <Clock className="w-7 h-7" /> : 
+                           req.status === 'Processing' ? <RotateCcw className="w-7 h-7" /> :
                            req.status === 'Approved' ? <CheckCircle2 className="w-7 h-7" /> : 
                            <XCircle className="w-7 h-7" />}
                         </div>
                         <div>
-                          <h4 className="text-xl font-black text-[#0F172A] tracking-tight mb-1">{req.type}</h4>
-                          <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em] opacity-60">{req.subject}</p>
+                          <div className="flex items-center gap-3">
+                            <h4 className="text-xl font-black text-[#0F172A] tracking-tight">{req.type}</h4>
+                            <Badge className={cn(
+                              "border-none text-[8px] font-black px-3 py-0.5 rounded-full uppercase tracking-widest",
+                              req.status === 'Pending' ? 'bg-[#FEF3C7] text-[#92400E]' : 
+                              req.status === 'Processing' ? 'bg-blue-100 text-blue-800' :
+                              req.status === 'Approved' ? 'bg-[#D1FAE5] text-[#065F46]' : 
+                              'bg-[#FEE2E2] text-[#991B1B]'
+                            )}>
+                              {req.status}
+                            </Badge>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em] opacity-60 mt-1">{req.subject}</p>
+                          {req.remarks && (
+                            <p className="text-[10px] text-[#0F172A]/40 font-bold mt-2 italic flex items-center gap-1">
+                              <MessageSquare className="w-3 h-3" /> "{req.remarks}"
+                            </p>
+                          )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-6">
-                        <Badge className={cn(
-                          "border-none text-[10px] font-black px-6 py-2 rounded-full uppercase tracking-widest shadow-sm",
-                          req.status === 'Pending' ? 'bg-[#FEF3C7] text-[#92400E]' : 
-                          req.status === 'Approved' ? 'bg-[#D1FAE5] text-[#065F46]' : 
-                          'bg-[#FEE2E2] text-[#991B1B]'
-                        )}>
-                          {req.status}
-                        </Badge>
-                        <button className="p-2 rounded-lg hover:bg-white transition-colors">
-                          <ChevronRight className="w-5 h-5 text-muted-foreground/20 group-hover:text-primary" />
-                        </button>
+                      
+                      <div className="flex items-center gap-3">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="w-12 h-12 rounded-xl bg-white shadow-sm hover:bg-emerald-50 text-emerald-600 border border-emerald-100"
+                          onClick={() => handleUpdateStatus(req, 'Approved')}
+                        >
+                          <ThumbsUp className="w-5 h-5" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="w-12 h-12 rounded-xl bg-white shadow-sm hover:bg-rose-50 text-rose-600 border border-rose-100"
+                          onClick={() => handleUpdateStatus(req, 'Rejected')}
+                        >
+                          <ThumbsDown className="w-5 h-5" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="w-12 h-12 rounded-xl bg-white shadow-sm hover:bg-blue-50 text-blue-600 border border-blue-100"
+                          onClick={() => handleUpdateStatus(req, 'Processing')}
+                        >
+                          <RotateCcw className="w-5 h-5" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="w-12 h-12 rounded-xl bg-white shadow-sm hover:bg-muted text-primary border border-border/40"
+                          onClick={() => handleOpenRemarks(req)}
+                        >
+                          <MessageSquare className="w-5 h-5" />
+                        </Button>
+                        <ChevronRight className="w-5 h-5 text-muted-foreground/20 ml-4" />
                       </div>
                     </div>
                   ))
@@ -229,6 +324,32 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
           </Card>
         </div>
       </div>
+
+      {/* Remarks Dialog */}
+      <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
+        <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] p-10">
+          <DialogHeader>
+            <DialogTitle className="text-3xl font-black text-[#0F172A] tracking-tighter uppercase">Personnel Remarks</DialogTitle>
+            <DialogDescription className="font-medium">Provide official feedback for this municipal request.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 pt-6">
+            <div className="space-y-3">
+              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-muted/50 py-1 px-4">{selectedRequest?.type}</Badge>
+              <Textarea 
+                value={remarks}
+                onChange={(e) => setRemarks(e.target.value)}
+                placeholder="Enter remarks here..."
+                className="min-h-[150px] rounded-2xl border-border/40 p-6 font-medium text-lg leading-relaxed"
+              />
+            </div>
+            <DialogFooter>
+              <Button onClick={handleSaveRemarks} className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-primary/30" disabled={isUpdating}>
+                {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Commit Remarks to Ledger"}
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
