@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X } from 'lucide-react';
+import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X, FileCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -34,6 +34,7 @@ export function CitizenDashboard() {
 
   const quickLinks = [
     { name: 'Apply for Permits', icon: FileText, color: 'text-blue-600', description: 'Access services instantly' },
+    { name: 'Request Certificates', icon: FileCheck, color: 'text-indigo-600', description: 'Convenient online documents' },
     { name: 'Latest Announcements', icon: Bell, color: 'text-amber-600', description: 'Stay informed on news' },
     { name: 'Feedback Hub', icon: MessageCircle, color: 'text-green-600', description: 'Share your thoughts' },
     { name: 'Locate Offices', icon: MapPin, color: 'text-purple-600', description: 'Find nearby centers' },
@@ -49,6 +50,16 @@ export function CitizenDashboard() {
     "Zoning Clearance"
   ];
 
+  const certificateTypes = [
+    "Barangay Clearance",
+    "Community Tax Certificate (Cedula)",
+    "Certificate of Indigency",
+    "Certificate of Residency",
+    "Birth Certificate (CTC)",
+    "Marriage Certificate (CTC)",
+    "Death Certificate (CTC)"
+  ];
+
   const feedbackTypes = [
     "General Inquiry",
     "Service Complaint",
@@ -58,7 +69,7 @@ export function CitizenDashboard() {
   ];
 
   const handleQuickAction = (name: string) => {
-    if (name === 'Apply for Permits' || name === 'Feedback Hub') {
+    if (name === 'Apply for Permits' || name === 'Feedback Hub' || name === 'Request Certificates') {
       setActiveService(name);
       setRequestType(""); // Reset selection
       setIsServiceModalOpen(true);
@@ -68,6 +79,12 @@ export function CitizenDashboard() {
         description: `Accessing the latest community ${name.toLowerCase()}...`,
       });
     }
+  };
+
+  const getDropdownOptions = () => {
+    if (activeService === 'Apply for Permits') return permitTypes;
+    if (activeService === 'Request Certificates') return certificateTypes;
+    return feedbackTypes;
   };
 
   const handleSubmitService = (e: React.FormEvent) => {
@@ -112,7 +129,7 @@ export function CitizenDashboard() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {quickLinks.map((link, i) => (
           <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-md border-border/40" onClick={() => handleQuickAction(link.name)}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -120,8 +137,8 @@ export function CitizenDashboard() {
               <link.icon className={`w-5 h-5 ${link.color} opacity-80`} />
             </CardHeader>
             <CardContent>
-              <div className="text-base font-bold group-hover:text-primary transition-colors">{link.name}</div>
-              <p className="text-xs text-muted-foreground mt-1">
+              <div className="text-sm font-bold group-hover:text-primary transition-colors leading-tight">{link.name}</div>
+              <p className="text-[10px] text-muted-foreground mt-1 leading-tight">
                 {link.description}
               </p>
             </CardContent>
@@ -225,7 +242,7 @@ export function CitizenDashboard() {
                   <SelectValue placeholder="Select type of request" />
                 </SelectTrigger>
                 <SelectContent>
-                  {(activeService === 'Apply for Permits' ? permitTypes : feedbackTypes).map((type) => (
+                  {getDropdownOptions().map((type) => (
                     <SelectItem key={type} value={type}>
                       {type}
                     </SelectItem>
