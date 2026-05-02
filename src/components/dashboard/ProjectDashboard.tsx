@@ -60,33 +60,28 @@ export function ProjectDashboard({ viewMode = 'analytics' }: ProjectDashboardPro
   const { toast } = useToast();
   const [statusFilter, setStatusFilter] = useState<RequestStatusFilter>('All');
   
-  // Remarks State
   const [isRemarksOpen, setIsRemarksOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [remarks, setRemarks] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
 
-  // Real-time Users Fetching
   const usersQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collection(db, 'users');
   }, [db]);
   const { data: allUsers } = useCollection(usersQuery);
 
-  // Real-time Requests Fetching (Collection Group)
   const requestsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return collectionGroup(db, 'requests');
   }, [db]);
   const { data: allRequests } = useCollection(requestsQuery);
 
-  // Filtered Requests
   const filteredRequests = allRequests?.filter(req => {
     if (statusFilter === 'All') return true;
     return req.status === statusFilter;
   }) || [];
 
-  // Calculate Metrics
   const stats = {
     totalUsers: allUsers?.length || 0,
     totalRequests: allRequests?.length || 0,
@@ -305,49 +300,51 @@ export function ProjectDashboard({ viewMode = 'analytics' }: ProjectDashboardPro
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-12 animate-in fade-in duration-700">
-      {/* KPI Section - High Fidelity */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+      {/* KPI Section - Premium High Fidelity */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
         {municipalKPIs.map((kpi, i) => (
-          <Card key={i} className="border-none shadow-[0_10px_40px_-15px_rgba(0,0,0,0.08)] bg-white rounded-[2.5rem] p-8 flex flex-col justify-between min-h-[220px]">
-            <div className="flex items-center justify-between">
-              <div className={`p-4 rounded-3xl ${kpi.bg}`}>
-                <kpi.icon className={`w-6 h-6 ${kpi.color}`} />
+          <Card key={i} className="border-none shadow-[0_15px_45px_-15px_rgba(0,0,0,0.06)] bg-white rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[260px] transition-all hover:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.08)] group">
+            <div className="flex items-center gap-4">
+              <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110 shadow-sm", kpi.bg)}>
+                <kpi.icon className={cn("w-6 h-6", kpi.color)} />
               </div>
-              <span className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.2em]">Live</span>
+              <div className="flex flex-col">
+                <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-[0.3em] leading-none">LIVE</span>
+              </div>
             </div>
-            <div className="mt-8">
-              <p className="text-[11px] font-black text-muted-foreground/50 uppercase tracking-[0.2em] mb-2">{kpi.label}</p>
-              <h3 className="text-5xl font-black text-[#0F172A] tracking-tighter leading-none">{kpi.value}</h3>
+            <div className="mt-auto">
+              <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.25em] mb-3">{kpi.label}</p>
+              <h3 className="text-6xl font-black text-[#0F172A] tracking-tighter leading-none">{kpi.value}</h3>
             </div>
           </Card>
         ))}
       </div>
 
-      {/* Analytics Section - High Fidelity */}
-      <Card className="border-none shadow-[0_20px_60px_-20px_rgba(0,0,0,0.1)] bg-white overflow-hidden rounded-[3rem]">
-        <CardHeader className="p-12 pb-0">
-          <CardTitle className="text-4xl font-black text-[#0F172A] tracking-tighter">Municipal Analytics</CardTitle>
-          <CardDescription className="text-[11px] font-black text-muted-foreground/30 uppercase tracking-[0.3em] mt-3">Weekly Processing Volume</CardDescription>
+      {/* Analytics Section - Premium High Fidelity */}
+      <Card className="border-none shadow-[0_25px_70px_-20px_rgba(0,0,0,0.1)] bg-white overflow-hidden rounded-[3.5rem]">
+        <CardHeader className="p-16 pb-0">
+          <CardTitle className="text-5xl font-black text-[#0F172A] tracking-tighter leading-none">Municipal Analytics</CardTitle>
+          <CardDescription className="text-[11px] font-black text-muted-foreground/30 uppercase tracking-[0.4em] mt-5">WEEKLY PROCESSING VOLUME</CardDescription>
         </CardHeader>
-        <CardContent className="p-12 pt-16">
-          <div className="h-[450px] w-full">
+        <CardContent className="p-16 pt-20">
+          <div className="h-[480px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={MOCK_ANALYTICS_DATA} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" opacity={0.4} />
                 <XAxis 
                   dataKey="name" 
                   axisLine={false} 
                   tickLine={false} 
-                  tick={{ fontSize: 12, fontWeight: 900, fill: '#94A3B8' }} 
-                  dy={20}
+                  tick={{ fontSize: 13, fontWeight: 900, fill: '#94A3B8' }} 
+                  dy={25}
                 />
                 <YAxis hide />
                 <Tooltip 
                   cursor={{ fill: '#F8FAFC' }} 
-                  contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 20px 40px -10px rgba(0,0,0,0.1)', padding: '20px', fontWeight: 'bold' }}
+                  contentStyle={{ borderRadius: '28px', border: 'none', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15)', padding: '24px', fontWeight: 'bold' }}
                 />
-                <Bar dataKey="requests" fill="#0F172A" radius={[8, 8, 0, 0]} barSize={50} />
-                <Bar dataKey="approved" fill="#22C55E" radius={[8, 8, 0, 0]} barSize={50} />
+                <Bar dataKey="requests" fill="#0F172A" radius={[10, 10, 0, 0]} barSize={60} />
+                <Bar dataKey="approved" fill="#22C55E" radius={[10, 10, 0, 0]} barSize={60} />
               </BarChart>
             </ResponsiveContainer>
           </div>
