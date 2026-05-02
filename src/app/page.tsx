@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Activity } from 'lucide-react';
+import { Globe, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Activity, Sparkles } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -172,15 +172,6 @@ export default function EGovernancePortalApp() {
                 <span>Logout</span>
               </button>
             </div>
-
-            {isAdmin && view === 'dashboard' && (
-              <div className="pt-6 border-t border-border/40">
-                <AIControlPanel 
-                  currentData={brochureData} 
-                  onContentGenerated={handleUpdate} 
-                />
-              </div>
-            )}
           </SidebarContent>
           <div className="mt-auto p-8 border-t border-border/40 space-y-6">
             <button 
@@ -249,8 +240,34 @@ export default function EGovernancePortalApp() {
                         <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.2em]">Synchronizing Design Ledger</p>
                       </div>
                     ) : (
-                      <div className="relative group">
-                        <BrochurePreview data={brochureData} />
+                      <div className="grid grid-cols-1 xl:grid-cols-12 gap-12">
+                        {/* Integrated Controls */}
+                        <div className="xl:col-span-4">
+                          <Card className="border-none shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] rounded-[2rem] overflow-hidden bg-white sticky top-32">
+                            <CardHeader className="p-10 pb-6 border-b border-border/10 bg-[#0F172A] text-white">
+                              <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
+                                  <Sparkles className="w-6 h-6 text-white" />
+                                </div>
+                                <CardTitle className="text-2xl font-black tracking-tight uppercase">Civic Assistant</CardTitle>
+                              </div>
+                              <CardDescription className="text-white/50 font-bold mt-2">Powered by Municipal AI Orchestrator</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-10">
+                              <AIControlPanel 
+                                currentData={brochureData} 
+                                onContentGenerated={handleUpdate} 
+                              />
+                            </CardContent>
+                          </Card>
+                        </div>
+
+                        {/* Preview Area */}
+                        <div className="xl:col-span-8">
+                          <div className="relative group">
+                            <BrochurePreview data={brochureData} />
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -330,7 +347,7 @@ export default function EGovernancePortalApp() {
                   <h3 className="font-black text-[#0F172A] uppercase text-base tracking-widest">Personnel Protocols</h3>
                 </div>
                 <p className="text-base text-foreground/70 leading-relaxed font-medium pl-16">
-                  Authorized users can leverage the AI Control Panel in the dashboard sidebar to architect professional civic brochures.
+                  Authorized users can leverage the AI Control Panel in the dashboard workspace to architect professional civic brochures.
                 </p>
               </section>
             </div>

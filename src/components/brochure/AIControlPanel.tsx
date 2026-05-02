@@ -76,7 +76,6 @@ export function AIControlPanel({ onContentGenerated, currentData }: AIControlPan
     try {
       const result = await generateImage({ prompt });
       
-      // Heuristic: determine which panel to update based on prompt context or just alternate
       if (index === 0) {
         onContentGenerated({ rightPanel: { ...currentData.rightPanel, generatedImage: result.imageUrl } });
       } else {
@@ -99,104 +98,92 @@ export function AIControlPanel({ onContentGenerated, currentData }: AIControlPan
   };
 
   return (
-    <Card className="h-full border-none shadow-none bg-transparent">
-      <CardHeader className="px-0 pt-0">
-        <CardTitle className="text-primary flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-secondary" />
-          Civic Assistant
-        </CardTitle>
-        <CardDescription>
-          Customize and generate your professional e-governance brochure.
-        </CardDescription>
-      </CardHeader>
-      
+    <div className="space-y-8">
       <Tabs defaultValue="content" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-6">
-          <TabsTrigger value="content" className="flex items-center gap-2">
+        <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted/50 p-1.5 rounded-xl h-14">
+          <TabsTrigger value="content" className="flex items-center gap-3 font-black uppercase tracking-widest text-[10px] rounded-lg">
             <Layout className="w-4 h-4" /> Content
           </TabsTrigger>
-          <TabsTrigger value="visuals" className="flex items-center gap-2">
+          <TabsTrigger value="visuals" className="flex items-center gap-3 font-black uppercase tracking-widest text-[10px] rounded-lg">
             <ImageIcon className="w-4 h-4" /> Visuals
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="content" className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-primary">Portal Mission Statement</label>
+        <TabsContent value="content" className="space-y-8 animate-in fade-in duration-500">
+          <div className="space-y-3">
+            <label className="text-[10px] font-black uppercase tracking-widest text-[#0F172A] opacity-40">Portal Mission Statement</label>
             <Textarea 
               placeholder="E.g., Empowering rural communities through mobile-first government access..."
               value={mission}
               onChange={(e) => setMission(e.target.value)}
-              className="min-h-[120px]"
+              className="min-h-[160px] rounded-2xl border-border/40 p-6 font-medium text-sm focus:ring-secondary/20 transition-all"
             />
-            <p className="text-[10px] text-muted-foreground italic">
-              AI uses this to rewrite all brochure panels for your specific goal.
-            </p>
           </div>
           
           <Button 
-            className="w-full bg-primary hover:bg-primary/90 text-white flex items-center gap-2 py-6"
+            className="w-full bg-secondary hover:bg-secondary/90 text-white font-black py-8 rounded-2xl uppercase tracking-[0.2em] text-xs shadow-xl shadow-secondary/20 border-none group"
             onClick={handleGenerateContent}
             disabled={loadingContent || !mission.trim()}
           >
-            {loadingContent ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            Generate Brochure Copy
+            {loadingContent ? <Loader2 className="w-5 h-5 animate-spin mr-3" /> : <Sparkles className="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" />}
+            Rewrite Brochure Copy
           </Button>
 
-          <div className="pt-6 border-t">
-            <h4 className="text-sm font-semibold text-primary mb-3">Quick Actions</h4>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" size="sm" className="text-xs h-auto py-2 px-3 text-left justify-start" onClick={() => toast({title: "Ready for Print", description: "Standard A4 Tri-fold PDF layout prepared."})}>
-                <Printer className="w-3 h-3 mr-2" /> PDF Export
+          <div className="pt-8 border-t border-border/10 space-y-4">
+            <h4 className="text-[10px] font-black uppercase tracking-widest text-[#0F172A] opacity-40">Operational Actions</h4>
+            <div className="grid grid-cols-2 gap-4">
+              <Button variant="outline" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-border/40 hover:bg-muted/50" onClick={() => toast({title: "Ready for Print", description: "Standard A4 Tri-fold PDF layout prepared."})}>
+                <Printer className="w-4 h-4 mr-3" /> Export PDF
               </Button>
-              <Button variant="outline" size="sm" className="text-xs h-auto py-2 px-3 text-left justify-start" onClick={() => window.print()}>
+              <Button variant="outline" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-border/40 hover:bg-muted/50" onClick={() => window.print()}>
                 Print View
               </Button>
             </div>
           </div>
         </TabsContent>
 
-        <TabsContent value="visuals" className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-primary">Visual Asset Guidance</label>
-            <p className="text-xs text-muted-foreground">
-              Generate suggestions, then click the "Wand" icon to create the actual image using AI.
+        <TabsContent value="visuals" className="space-y-8 animate-in fade-in duration-500">
+          <div className="p-6 bg-secondary/5 border border-secondary/10 rounded-2xl">
+            <p className="text-xs font-medium text-secondary leading-relaxed">
+              Generate visual asset suggestions based on your current content, then use the orchestrator to create high-fidelity images.
             </p>
           </div>
 
           <Button 
-            variant="secondary"
-            className="w-full flex items-center gap-2 py-6"
+            className="w-full bg-[#0F172A] hover:bg-[#1E293B] text-white font-black py-8 rounded-2xl uppercase tracking-[0.2em] text-xs shadow-xl shadow-primary/20 border-none group"
             onClick={handleSuggestVisuals}
             disabled={loadingVisuals}
           >
-            {loadingVisuals ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-            Suggest Visual Assets
+            {loadingVisuals ? <Loader2 className="w-5 h-5 animate-spin mr-3" /> : <ImageIcon className="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" />}
+            Fetch Visual Concepts
           </Button>
 
           {visualPrompts.length > 0 && (
-            <div className="space-y-3 mt-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-secondary">Recommended Assets</h4>
-              {visualPrompts.map((prompt, i) => (
-                <div key={i} className="p-3 bg-muted/40 rounded-lg border border-border/50 text-xs leading-relaxed group hover:bg-muted transition-colors flex flex-col gap-2">
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="flex-1"><span className="font-bold text-primary mr-1">#{i+1}</span> {prompt}</span>
+            <div className="space-y-4 pt-4">
+              <h4 className="text-[10px] font-black uppercase tracking-widest text-[#0F172A] opacity-40">Recommended Assets</h4>
+              <div className="space-y-3">
+                {visualPrompts.map((prompt, i) => (
+                  <div key={i} className="p-6 bg-white rounded-2xl border border-border/40 hover:border-secondary/40 transition-all flex flex-col gap-4 group">
+                    <div className="flex justify-between items-start gap-4">
+                      <span className="text-sm font-bold text-[#0F172A] leading-relaxed">
+                        <span className="text-secondary mr-2">#{i+1}</span> {prompt}
+                      </span>
+                    </div>
                     <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      className="h-7 w-7 bg-primary/10 text-primary hover:bg-primary hover:text-white shrink-0"
+                      className="w-full h-12 bg-secondary/10 hover:bg-secondary text-secondary hover:text-white border-none rounded-xl font-black text-[10px] uppercase tracking-widest transition-all"
                       onClick={() => handleGenerateRealImage(prompt, i)}
                       disabled={generatingImages[i]}
                     >
-                      {generatingImages[i] ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
+                      {generatingImages[i] ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Wand2 className="w-4 h-4 mr-2" />}
+                      {generatingImages[i] ? 'Generating...' : 'Generate Image'}
                     </Button>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </TabsContent>
       </Tabs>
-    </Card>
+    </div>
   );
 }
