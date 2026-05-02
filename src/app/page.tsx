@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -40,6 +40,7 @@ export default function EGovernancePortalApp() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
+  const [editPhotoURL, setEditPhotoURL] = useState('');
 
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -53,6 +54,7 @@ export default function EGovernancePortalApp() {
     if (profile) {
       setEditFirstName(profile.firstName || '');
       setEditLastName(profile.lastName || '');
+      setEditPhotoURL(profile.photoURL || '');
     }
   }, [profile]);
 
@@ -118,12 +120,13 @@ export default function EGovernancePortalApp() {
     updateDocumentNonBlocking(userProfileRef, {
       firstName: editFirstName,
       lastName: editLastName,
+      photoURL: editPhotoURL,
       updatedAt: serverTimestamp()
     });
     setIsEditingProfile(false);
     toast({
-      title: "Profile Synchronized",
-      description: "Your municipal credentials have been updated successfully.",
+      title: "Credentials Synchronized",
+      description: "Your municipal node has been updated successfully.",
     });
   };
 
@@ -210,7 +213,7 @@ export default function EGovernancePortalApp() {
                 <p className="text-[10px] opacity-60 mt-1 uppercase font-bold tracking-widest">District 3, Gubat Municipality</p>
               </div>
               <Avatar className="w-10 h-10 border-2 border-white/20">
-                <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
+                <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`} />
                 <AvatarFallback>{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
               </Avatar>
             </div>
@@ -319,21 +322,22 @@ export default function EGovernancePortalApp() {
                 </div>
               </div>
             ) : view === 'settings' ? (
-              <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
-                <div className="flex flex-col gap-2">
+              <div className="max-w-4xl mx-auto space-y-4 animate-in fade-in duration-700 pb-20">
+                <div className="flex flex-col gap-1">
                   <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Personnel Node</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Security & Authentication Synchronized</p>
+                  <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px] opacity-40">Security & Authentication Synchronized</p>
                 </div>
-                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
+                
+                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white mt-10">
                   <CardContent className="p-16 space-y-12">
                     <div className="flex items-center gap-10">
-                      <Avatar className="w-32 h-32 border-4 border-[#1E5A8E]/10">
-                        <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/200/200`} />
+                      <Avatar className="w-32 h-32 border-4 border-[#1E5A8E]/5 shadow-inner">
+                        <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} className="object-cover" />
                         <AvatarFallback className="text-4xl font-black">{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
                       </Avatar>
                       <div className="space-y-2 flex-1">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-3xl font-black text-[#1E5A8E]">{profile?.firstName} {profile?.lastName}</h3>
+                        <div className="flex items-center gap-4">
+                          <h3 className="text-4xl font-black text-[#1E5A8E]">{profile?.firstName} {profile?.lastName}</h3>
                           <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
                             <DialogTrigger asChild>
                               <Button variant="ghost" size="icon" className="text-[#1E5A8E] hover:bg-[#E8F3FA] rounded-full">
@@ -343,7 +347,7 @@ export default function EGovernancePortalApp() {
                             <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
                               <DialogHeader>
                                 <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Sync Credentials</DialogTitle>
-                                <DialogDescription className="font-medium">Update your municipal identity across all synchronized nodes.</DialogDescription>
+                                <DialogDescription className="font-medium">Update your municipal identity across all nodes.</DialogDescription>
                               </DialogHeader>
                               <div className="space-y-6 pt-6">
                                 <div className="grid grid-cols-2 gap-4">
@@ -352,7 +356,6 @@ export default function EGovernancePortalApp() {
                                     <Input 
                                       value={editFirstName} 
                                       onChange={(e) => setEditFirstName(e.target.value)} 
-                                      placeholder="First Name"
                                       className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
                                     />
                                   </div>
@@ -361,10 +364,18 @@ export default function EGovernancePortalApp() {
                                     <Input 
                                       value={editLastName} 
                                       onChange={(e) => setEditLastName(e.target.value)} 
-                                      placeholder="Last Name"
                                       className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
                                     />
                                   </div>
+                                </div>
+                                <div className="space-y-2">
+                                  <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Profile Image URL</Label>
+                                  <Input 
+                                    value={editPhotoURL} 
+                                    onChange={(e) => setEditPhotoURL(e.target.value)} 
+                                    placeholder="https://..."
+                                    className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                                  />
                                 </div>
                               </div>
                               <DialogFooter className="mt-8">
@@ -375,23 +386,30 @@ export default function EGovernancePortalApp() {
                             </DialogContent>
                           </Dialog>
                         </div>
-                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{profile?.role} • Resident ID: {user?.uid.substring(0,10)}</p>
+                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-gray-300" /> RESIDENT ID: {user?.uid.substring(0,10).toUpperCase()}
+                        </p>
                       </div>
                     </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Email Credentials</label>
-                        <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 font-bold text-sm">{profile?.email}</div>
+                        <div className="p-6 bg-gray-50/50 rounded-2xl border border-gray-100 font-bold text-sm text-[#0F172A]">{profile?.email}</div>
                       </div>
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Security Status</label>
-                        <div className="p-4 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100 font-bold text-sm flex items-center gap-2">
-                          <Shield className="w-4 h-4" /> Verified Municipal Node
+                        <div className="p-6 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100 font-bold text-sm flex items-center gap-3">
+                          <ShieldCheck className="w-5 h-5 opacity-60" /> Verified Municipal Node
                         </div>
                       </div>
                     </div>
-                    <div className="pt-8 border-t border-gray-100">
-                      <button onClick={handleLogout} className="px-8 py-4 bg-red-50 text-red-600 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-100 transition-all flex items-center gap-3">
+
+                    <div className="pt-8 border-t border-gray-50">
+                      <button 
+                        onClick={handleLogout} 
+                        className="px-8 py-5 bg-rose-50/50 text-rose-500 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-rose-100/50 transition-all flex items-center gap-3"
+                      >
                         <LogOut className="w-4 h-4" /> Terminate Secure Session
                       </button>
                     </div>
