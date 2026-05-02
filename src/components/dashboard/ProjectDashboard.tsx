@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Clock, BarChart3, Users, ArrowUpRight, Search, Settings } from 'lucide-react';
+import { Plus, FileText, Clock, BarChart3, Users, ArrowUpRight, Search, Settings, Eye } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 
@@ -79,7 +79,7 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
                     <th className="px-4 py-3 font-bold">Project Name</th>
                     <th className="px-4 py-3 font-bold">Status</th>
                     <th className="px-4 py-3 font-bold">Last Edited</th>
-                    <th className="px-4 py-3 font-bold">Author</th>
+                    <th className="px-4 py-3 font-bold text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -92,7 +92,16 @@ export function ProjectDashboard({ onStartNew }: ProjectDashboardProps) {
                         </Badge>
                       </td>
                       <td className="px-4 py-4 text-xs text-muted-foreground">{project.date}</td>
-                      <td className="px-4 py-4 text-xs font-medium">{project.author}</td>
+                      <td className="px-4 py-4 text-right">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 text-muted-foreground hover:text-primary transition-colors"
+                          onClick={onStartNew}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
