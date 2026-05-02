@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X, FileCheck } from 'lucide-react';
+import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X, FileCheck, Newspaper } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -22,14 +22,16 @@ import {
 export function CitizenDashboard() {
   const { toast } = useToast();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
   const [activeService, setActiveService] = useState<string | null>(null);
+  const [selectedNews, setSelectedNews] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestType, setRequestType] = useState<string>("");
   
   const communityNews = [
-    { id: 1, title: 'New E-Governance Portal Live', date: 'Oct 25, 2023', category: 'Announcement' },
-    { id: 2, title: 'Health Center Service Hours', date: 'Oct 22, 2023', category: 'Public Service' },
-    { id: 3, title: 'Upcoming Town Hall Meeting', date: 'Oct 18, 2023', category: 'Community' },
+    { id: 1, title: 'New E-Governance Portal Live', date: 'Oct 25, 2023', category: 'Announcement', content: 'Our city is proud to announce the official launch of the new E-Governance Portal. Citizens can now access 50+ services online including permits, certificates, and community feedback tools. This initiative aims to reduce processing time by 60%.' },
+    { id: 2, title: 'Health Center Service Hours', date: 'Oct 22, 2023', category: 'Public Service', content: 'Starting next week, the Central City Health Center will extend its operating hours from 8:00 AM to 8:00 PM on weekdays to accommodate more residents. Weekend hours remain 9:00 AM to 1:00 PM.' },
+    { id: 3, title: 'Upcoming Town Hall Meeting', date: 'Oct 18, 2023', category: 'Community', content: 'Join Mayor Johnson and the City Council for a town hall meeting regarding the new urban park project. Your input is vital for the development of our green spaces. Wednesday, 6:00 PM at City Hall Auditorium.' },
   ];
 
   const quickLinks = [
@@ -71,14 +73,22 @@ export function CitizenDashboard() {
   const handleQuickAction = (name: string) => {
     if (name === 'Apply for Permits' || name === 'Feedback Hub' || name === 'Request Certificates') {
       setActiveService(name);
-      setRequestType(""); // Reset selection
+      setRequestType("");
       setIsServiceModalOpen(true);
-    } else {
+    } else if (name === 'Latest Announcements' || name === 'View All Announcements') {
+      setSelectedNews(communityNews[0]); // Default to first or specific list
+      setIsNewsModalOpen(true);
+    } else if (name === 'Locate Offices') {
       toast({
-        title: name,
-        description: `Accessing the latest community ${name.toLowerCase()}...`,
+        title: "City Directory",
+        description: "Mapping city offices... Viewing Central City Hall, District 1, and Health Hub locations.",
       });
     }
+  };
+
+  const handleNewsClick = (news: any) => {
+    setSelectedNews(news);
+    setIsNewsModalOpen(true);
   };
 
   const getDropdownOptions = () => {
@@ -99,15 +109,14 @@ export function CitizenDashboard() {
     }
 
     setIsSubmitting(true);
-    
     setTimeout(() => {
       setIsSubmitting(false);
       setIsServiceModalOpen(false);
       toast({
         title: "Submission Received",
-        description: `Your ${requestType} request has been logged and assigned a tracking ID.`,
+        description: `Your ${requestType} request has been logged. Tracking ID: #${Math.floor(Math.random() * 100000)}`,
       });
-    }, 1500);
+    }, 1200);
   };
 
   return (
@@ -119,7 +128,7 @@ export function CitizenDashboard() {
         </div>
         <Button 
           onClick={() => {
-            toast({ title: "Redirecting", description: "Opening official government portal..." });
+            toast({ title: "Portal Access", description: "Navigating to official government resource directory..." });
             window.open('https://www.google.com/search?q=official+government+portal', '_blank');
           }}
           className="bg-secondary hover:bg-secondary/90 flex items-center gap-2 shadow-lg shadow-secondary/20 border-none px-6 py-6 text-sm font-bold"
@@ -154,10 +163,10 @@ export function CitizenDashboard() {
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
             {communityNews.map((news) => (
-              <div key={news.id} className="flex items-center justify-between p-5 bg-muted/20 rounded-xl hover:bg-muted/40 transition-colors cursor-pointer border border-transparent hover:border-border/30 group" onClick={() => handleQuickAction(news.title)}>
+              <div key={news.id} className="flex items-center justify-between p-5 bg-muted/20 rounded-xl hover:bg-muted/40 transition-colors cursor-pointer border border-transparent hover:border-border/30 group" onClick={() => handleNewsClick(news)}>
                 <div className="flex items-center gap-5">
                   <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm border border-border/10 group-hover:scale-110 transition-transform">
-                    <Info className="w-5 h-5 text-primary opacity-60" />
+                    <Newspaper className="w-5 h-5 text-primary opacity-60" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-primary group-hover:text-secondary transition-colors">{news.title}</h4>
@@ -173,7 +182,7 @@ export function CitizenDashboard() {
               <Button 
                 variant="ghost" 
                 className="text-xs text-muted-foreground hover:text-primary hover:bg-transparent font-bold flex items-center gap-2" 
-                onClick={() => toast({ title: "Full Feed", description: "Accessing the latest community full feed..." })}
+                onClick={() => handleQuickAction('View All Announcements')}
               >
                 View All Announcements <ArrowRight className="w-3.5 h-3.5" />
               </Button>
@@ -205,7 +214,7 @@ export function CitizenDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30" 
-                onClick={() => toast({ title: "Handbook", description: "Downloading Citizen Handbook (PDF)..." })}
+                onClick={() => toast({ title: "Citizen Handbook", description: "Opening interactive handbook. Accessing city guidelines..." })}
               >
                 <span className="flex items-center"><FileText className="w-4 h-4 mr-3 text-primary opacity-60" /> Citizen Handbook</span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -213,7 +222,7 @@ export function CitizenDashboard() {
               <Button 
                 variant="outline" 
                 className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30" 
-                onClick={() => toast({ title: "Privacy Policy", description: "Opening privacy statement..." })}
+                onClick={() => toast({ title: "Privacy Policy", description: "Accessing privacy protocol and data protection statement..." })}
               >
                 <span className="flex items-center"><Info className="w-4 h-4 mr-3 text-primary opacity-60" /> Privacy Policy</span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -223,6 +232,7 @@ export function CitizenDashboard() {
         </div>
       </div>
 
+      {/* Service Request Modal */}
       <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
@@ -261,6 +271,33 @@ export function CitizenDashboard() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* News Detail Modal */}
+      <Dialog open={isNewsModalOpen} onOpenChange={setIsNewsModalOpen}>
+        <DialogContent className="sm:max-w-[550px]">
+          {selectedNews && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-widest">{selectedNews.category}</Badge>
+                  <span className="text-[10px] text-muted-foreground font-medium">{selectedNews.date}</span>
+                </div>
+                <DialogTitle className="text-2xl font-black text-primary leading-tight">
+                  {selectedNews.title}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="py-6 border-y my-2">
+                <p className="text-sm text-foreground/80 leading-relaxed font-medium">
+                  {selectedNews.content}
+                </p>
+              </div>
+              <DialogFooter>
+                <Button onClick={() => setIsNewsModalOpen(false)} className="bg-primary text-white font-bold">Close View</Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
