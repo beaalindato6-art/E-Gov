@@ -12,7 +12,10 @@ export interface BrochureState {
   };
   middlePanel: {
     header: string;
-    keyFeatures: string[];
+    keyFeatures: Array<{
+      name: string;
+      description: string;
+    }>;
     howItWorksSteps: Array<{
       step: string;
       description: string;
@@ -24,47 +27,64 @@ export interface BrochureState {
     subtitle: string;
     backgroundIllustrationDescription: string;
     foregroundIllustrationDescription: string;
-    bottomIconsLabels: string[];
+    bottomIcons: Array<{
+      label: string;
+      description: string;
+    }>;
     generatedImage?: string;
   };
-  contactInfo: string;
+  contactInfo: {
+    website: string;
+    email: string;
+    phone: string;
+    address: string;
+  };
 }
 
 export const initialBrochureState: BrochureState = {
-  portalMission: "The E-Governance Portal is a digital platform designed to modernize and improve how local government services are delivered to citizens. It aims to make government transactions faster, more transparent, and more accessible by shifting traditional paper-based processes into an online system. Residents can conveniently access essential services such as document requests, permits, payments, and public information without physical visits, reducing queues and processing delays. The system promotes transparency and accountability through clear tracking and enhances communication via real-time updates.",
+  portalMission: "The E-Governance Portal is a digital platform designed to transform the way citizens interact with local government services. It promotes transparency, improves efficiency, and ensures convenient access to essential services—anytime, anywhere.",
   leftPanel: {
     title: "Building a Smart, Transparent, and People-Centered Local Government",
-    shortDescription: "Our digital platform is designed to bridge the gap between citizens and their local government, providing a seamless and efficient way to interact and access vital services.",
+    shortDescription: "The E-Governance Portal is a digital platform designed to transform the way citizens interact with local government services. It promotes transparency, improves efficiency, and ensures convenient access to essential services—anytime, anywhere.",
     benefitsForEveryone: [
-      { category: "For Citizens", description: "Easy access to all government services from any device." },
-      { category: "For Officials", description: "Efficient processing of documents and citizen requests." },
-      { category: "For Community", description: "Increased transparency and direct public participation." }
+      { category: "FOR CITIZENS", description: "Easy access to government services and information without the need to visit the office." },
+      { category: "FOR GOVERNMENT OFFICIALS", description: "Efficient processing, accurate records, and improved service delivery." },
+      { category: "FOR THE COMMUNITY", description: "Promotes transparency, accountability, and active participation in governance." }
     ],
     bottomIllustrationDescription: "Illustration of diverse people using devices in front of a government building with a flag."
   },
   middlePanel: {
-    header: "Key Features",
+    header: "KEY FEATURES",
     keyFeatures: [
-      "Online Applications",
-      "Public Announcements",
-      "Document Requests",
-      "Feedback & Inquiries",
-      "Secure & Transparent"
+      { name: "ONLINE APPLICATIONS", description: "Apply for permits and other services online with ease." },
+      { name: "PUBLIC ANNOUNCEMENTS", description: "Stay updated with the latest news, events, and advisories." },
+      { name: "DOCUMENT REQUESTS", description: "Request documents and certificates conveniently online." },
+      { name: "FEEDBACK & INQUIRIES", description: "Send feedback or inquiries and get responses faster." },
+      { name: "SECURE & TRANSPARENT", description: "Your data is safe. Transactions are tracked and transparent." }
     ],
     howItWorksSteps: [
-      { step: "Register", description: "Create an account on the portal." },
-      { step: "Choose a Service", description: "Select from a wide range of available digital services." },
-      { step: "Submit & Track", description: "Upload documents and monitor your application status." },
-      { step: "Receive", description: "Get your documents or approvals digitally or via mail." }
+      { step: "REGISTER", description: "Create an account on the portal." },
+      { step: "CHOOSE A SERVICE", description: "Select the service you need." },
+      { step: "SUBMIT & TRACK", description: "Submit your request and track its status in real-time." },
+      { step: "RECEIVE", description: "Receive updates and your document online." }
     ],
-    contactInfoSection: "Visit us at www.cityportal.gov or call (555) 123-4567"
+    contactInfoSection: "Visit us at www.lgu-portal.gov.ph or call 09278069416"
   },
   rightPanel: {
-    largeTitle: "E-Governance Portal",
-    subtitle: "Enhancing Transparency and Accessibility in Local Government Transactions",
+    largeTitle: "E-GOVERNANCE PORTAL",
+    subtitle: "ENHANCING TRANSPARENCY AND ACCESSIBILITY IN LOCAL GOVERNMENT TRANSACTIONS",
     backgroundIllustrationDescription: "Background image of a government building with palm trees and a national flag.",
     foregroundIllustrationDescription: "Foreground: laptop showing portal interface (permits, documents, announcements, feedback icons).",
-    bottomIconsLabels: ["Transparency", "Accessibility", "Accountability"]
+    bottomIcons: [
+      { label: "TRANSPARENCY", description: "Open and clear information for all." },
+      { label: "ACCESSIBILITY", description: "Services anytime, anywhere." },
+      { label: "ACCOUNTABILITY", description: "Building trust through responsible governance." }
+    ]
   },
-  contactInfo: "Support: support@cityportal.gov\nMain: (555) 123-4567\nOffice: 123 Civic Plaza"
+  contactInfo: {
+    website: "www.lgu-portal.gov.ph",
+    email: "support@lgu-portal.gov.ph",
+    phone: "09278069416",
+    address: "Your Local Government Office"
+  }
 };

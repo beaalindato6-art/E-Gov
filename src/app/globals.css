@@ -4,53 +4,48 @@
 
 @layer base {
   :root {
-    --background: 221 32% 95%;
-    --foreground: 223 63% 10%;
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 223 63% 10%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 223 63% 10%;
-    --primary: 223 63% 32%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 222 65% 15%; /* Deep Navy */
     --primary-foreground: 210 40% 98%;
-    --secondary: 123 46% 34%;
+    --secondary: 142 71% 29%; /* Vibrant Green */
     --secondary-foreground: 210 40% 98%;
-    --muted: 221 20% 90%;
-    --muted-foreground: 223 20% 40%;
-    --accent: 123 46% 45%;
-    --accent-foreground: 210 40% 98%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 142 71% 45%;
+    --accent-foreground: 222 47% 11%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 223 20% 85%;
-    --input: 223 20% 85%;
-    --ring: 223 63% 32%;
-    --radius: 0.75rem;
-    --chart-1: 223 63% 32%;
-    --chart-2: 123 46% 34%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222 65% 15%;
+    --radius: 0.5rem;
   }
 
   .dark {
-    --background: 223 63% 5%;
+    --background: 222 47% 11%;
     --foreground: 210 40% 98%;
-    --card: 223 63% 8%;
+    --card: 222 47% 11%;
     --card-foreground: 210 40% 98%;
-    --popover: 223 63% 8%;
+    --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 223 63% 45%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 123 46% 40%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 142 71% 29%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 223 30% 15%;
-    --muted-foreground: 223 20% 65%;
-    --accent: 123 46% 50%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 223 30% 15%;
-    --input: 223 30% 15%;
-    --ring: 223 63% 45%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
   }
 }
 
@@ -61,9 +56,6 @@
   body {
     @apply bg-background text-foreground font-body;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-bold;
-  }
 }
 
 .brochure-container {
@@ -71,10 +63,5 @@
 }
 
 .brochure-panel {
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-  transition: transform 0.3s ease;
-}
-
-.brochure-panel:hover {
-  transform: translateY(-5px);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.05);
 }
