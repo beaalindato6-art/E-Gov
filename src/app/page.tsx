@@ -5,20 +5,17 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, ChevronRight, FileText, Settings, HelpCircle, LayoutDashboard, LogOut, Loader2, ShieldCheck, User, Activity, Sparkles, PenTool, Eye, Calendar, Shield, Map as MapIcon, ClipboardList } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
+import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
 import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
@@ -114,7 +111,6 @@ export default function EGovernancePortalApp() {
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen bg-[#F4F7F9] w-full font-body">
-        {/* Sidebar matching high-fidelity screenshot */}
         <Sidebar variant="sidebar" className="border-r border-gray-100 bg-white">
           <SidebarHeader className="p-8 pb-10">
             <div className="flex items-center gap-3">
@@ -122,8 +118,8 @@ export default function EGovernancePortalApp() {
                   <Globe className="w-6 h-6 text-white" />
                </div>
                <div className="flex flex-col">
-                  <h1 className="text-lg font-black text-[#1E5A8E] leading-tight">E-Gov Portal</h1>
-                  <p className="text-[9px] uppercase font-bold text-gray-400 tracking-widest mt-0.5">Personnel</p>
+                  <h1 className="text-lg font-black text-[#1E5A8E] leading-tight text-nowrap">E-Gov Portal</h1>
+                  <p className="text-[9px] uppercase font-bold text-gray-400 tracking-widest mt-0.5">{isAdmin ? 'Personnel' : 'Resident'}</p>
                </div>
             </div>
           </SidebarHeader>
@@ -143,6 +139,20 @@ export default function EGovernancePortalApp() {
                 <span>{item.label}</span>
               </button>
             ))}
+            {isAdmin && (
+              <button 
+                onClick={() => setView('brochure')}
+                className={cn(
+                  "flex items-center gap-4 w-full px-4 py-3 text-sm font-bold rounded-xl transition-all",
+                  view === 'brochure' 
+                    ? "bg-[#E8F3FA] text-[#1E5A8E]" 
+                    : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+                )}
+              >
+                <Sparkles className="w-5 h-5" />
+                <span>Brochure</span>
+              </button>
+            )}
           </SidebarContent>
           <div className="mt-auto p-8 border-t border-gray-50 flex flex-col gap-4">
              <div className="flex items-center gap-2">
@@ -156,7 +166,6 @@ export default function EGovernancePortalApp() {
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 bg-[#F4F7F9]">
-          {/* Header matching high-fidelity screenshot */}
           <header className="h-[72px] bg-[#1E5A8E] text-white flex items-center justify-between px-10 shrink-0 sticky top-0 z-40 rounded-bl-[40px] shadow-lg">
             <div className="flex items-center gap-6">
               <SidebarTrigger className="text-white opacity-60 hover:opacity-100" />
@@ -166,12 +175,12 @@ export default function EGovernancePortalApp() {
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <p className="text-sm font-bold leading-none">Welcome, {profile?.firstName || 'Maria Garcia'}.</p>
+                <p className="text-sm font-bold leading-none">Welcome, {profile?.firstName || 'Resident'}.</p>
                 <p className="text-[10px] opacity-60 mt-1 uppercase font-bold tracking-widest">District 3, Gubat Municipality</p>
               </div>
               <Avatar className="w-10 h-10 border-2 border-white/20">
-                <AvatarImage src="https://picsum.photos/seed/person/100/100" />
-                <AvatarFallback>MG</AvatarFallback>
+                <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
+                <AvatarFallback>{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
               </Avatar>
             </div>
           </header>
@@ -184,7 +193,7 @@ export default function EGovernancePortalApp() {
                 <CitizenDashboard />
               )
             ) : view === 'brochure' ? (
-               isAdmin && (
+               isAdmin ? (
                 <div className="max-w-[1400px] mx-auto space-y-20 animate-in fade-in duration-700">
                   <div className="flex flex-col items-center text-center">
                     <h3 className="text-5xl font-black text-[#1E5A8E] tracking-tighter">Brochure Designer</h3>
@@ -209,9 +218,11 @@ export default function EGovernancePortalApp() {
                       </div>
                     </div>
                 </div>
+               ) : (
+                 <CitizenDashboard />
                )
             ) : view === 'request' ? (
-               isAdmin && <ProjectDashboard viewMode="requests" />
+               isAdmin ? <ProjectDashboard viewMode="requests" /> : <CitizenRequestView />
             ) : (
               <div className="flex flex-col items-center justify-center h-96 gap-6">
                 <Globe className="h-12 w-12 text-[#1E5A8E] opacity-10" />
