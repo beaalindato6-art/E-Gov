@@ -16,7 +16,8 @@ import {
   AlertCircle,
   XCircle,
   Filter,
-  BarChart3
+  BarChart3,
+  Search
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -63,17 +64,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
     return collectionGroup(db, 'requests');
   }, [db]);
   const { data: allRequests } = useCollection(requestsQuery);
-
-  // Recent Projects Fetching
-  const projectsQuery = useMemoFirebase(() => {
-    if (!db || !user?.uid) return null;
-    return query(
-      collection(db, 'users', user.uid, 'brochureProjects'),
-      orderBy('updatedAt', 'desc'),
-      limit(5)
-    );
-  }, [db, user?.uid]);
-  const { data: projects, isLoading: projectsLoading } = useCollection(projectsQuery);
 
   // Calculate Metrics
   const stats = {
@@ -199,18 +189,6 @@ export function ProjectDashboard({ onStartNew, onSelectProject }: ProjectDashboa
 
         {/* Right Sidebar Widgets */}
         <div className="lg:col-span-4 space-y-8">
-          <Card className="border-none bg-[#0F172A] shadow-none relative overflow-hidden group rounded-[2.5rem] p-10 text-white min-h-[280px] flex flex-col justify-between">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-secondary/10 rounded-bl-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
-            <div className="relative z-10 space-y-6">
-              <Badge className="bg-secondary text-white border-none text-[9px] font-black px-4 py-1.5 uppercase tracking-widest">System Insights</Badge>
-              <h4 className="text-3xl font-black leading-tight tracking-tighter">Citizen engagement up <span className="text-secondary">+28.4%</span> this period.</h4>
-              <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.2em] leading-relaxed">System performance is within optimal municipal parameters.</p>
-            </div>
-            <Button variant="link" className="text-secondary p-0 font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:gap-3 transition-all relative z-10">
-              Full Narrative <ArrowUpRight className="w-3 h-3" />
-            </Button>
-          </Card>
-
           <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
             <CardHeader className="px-10 py-8 border-b border-border/10 flex items-center justify-between">
               <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">Operational Status</CardTitle>
