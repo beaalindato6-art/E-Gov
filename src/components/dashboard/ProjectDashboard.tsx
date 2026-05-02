@@ -381,18 +381,18 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             <CardHeader className="p-0 mb-8">
               <CardTitle className="text-xl font-black text-[#1E5A8E] tracking-tight">Quick Access Services</CardTitle>
             </CardHeader>
-            <CardContent className="p-0 space-y-4">
+            <CardContent className="p-0 space-y-6">
               {[
                 { label: 'Pay Property Tax', icon: Zap },
                 { label: 'Report a Streetlight Issue', icon: Info },
                 { label: 'Register for Vaccination', icon: Shield },
                 { label: 'Download Permits', icon: FileText }
               ].map((service, i) => (
-                <Button key={i} variant="ghost" className="w-full justify-start gap-6 h-20 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-2xl border-none transition-all hover:translate-x-1 group px-6">
-                  <div className="w-12 h-12 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-xl shadow-[#1E5A8E]/30 shrink-0">
-                    <service.icon className="w-5 h-5" />
+                <Button key={i} variant="ghost" className="w-full justify-start gap-8 h-24 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-[2rem] border-none transition-all hover:translate-x-1 group px-8">
+                  <div className="w-14 h-14 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-xl shadow-[#1E5A8E]/20 shrink-0">
+                    <service.icon className="w-6 h-6" />
                   </div>
-                  <span className="text-sm tracking-tight font-bold">{service.label}</span>
+                  <span className="text-base tracking-tight font-black">{service.label}</span>
                 </Button>
               ))}
             </CardContent>
