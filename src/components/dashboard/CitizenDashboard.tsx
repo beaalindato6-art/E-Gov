@@ -1,14 +1,12 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, X, FileCheck, Newspaper, BookOpen, ShieldCheck } from 'lucide-react';
+import { Globe, FileText, Info, Bell, MapPin, MessageCircle, ArrowRight, ExternalLink, CheckCircle2, Loader2, FileCheck, Newspaper, BookOpen, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -18,8 +16,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useFirestore, useUser } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export function CitizenDashboard() {
+  const { user } = useUser();
+  const db = useFirestore();
   const { toast } = useToast();
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
   const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
@@ -44,116 +47,75 @@ export function CitizenDashboard() {
     { name: 'Locate Offices', icon: MapPin, color: 'text-purple-600', description: 'Find nearby centers' },
   ];
 
-  const permitTypes = [
-    "Business Permit Renewal",
-    "New Business Permit",
-    "Building Permit",
-    "Occupancy Permit",
-    "Sanitary Permit",
-    "Fire Safety Certificate",
-    "Zoning Clearance"
-  ];
-
-  const certificateTypes = [
-    "Barangay Clearance",
-    "Community Tax Certificate (Cedula)",
-    "Certificate of Indigency",
-    "Certificate of Residency",
-    "Birth Certificate (CTC)",
-    "Marriage Certificate (CTC)",
-    "Death Certificate (CTC)"
-  ];
-
-  const feedbackTypes = [
-    "General Inquiry",
-    "Service Complaint",
-    "Staff Commendation",
-    "Website Technical Issue",
-    "Community Suggestion"
-  ];
+  const getDropdownOptions = () => {
+    if (activeService === 'Apply for Permits') return ["Business Permit", "Building Permit", "Occupancy Permit", "Sanitary Permit"];
+    if (activeService === 'Request Certificates') return ["Barangay Clearance", "Cedula", "Birth Certificate", "Residency Certificate"];
+    return ["General Inquiry", "Complaint", "Suggestion", "Technical Support"];
+  };
 
   const handleQuickAction = (name: string) => {
     if (name === 'Apply for Permits' || name === 'Feedback Hub' || name === 'Request Certificates') {
       setActiveService(name);
       setRequestType("");
       setIsServiceModalOpen(true);
-    } else if (name === 'Latest Announcements' || name === 'View All Announcements') {
+    } else if (name === 'Latest Announcements') {
       setSelectedNews(communityNews[0]);
       setIsNewsModalOpen(true);
     } else if (name === 'Locate Offices') {
-      toast({
-        title: "City Directory",
-        description: "Mapping city offices... Viewing Central City Hall, District 1, and Health Hub locations.",
-      });
+      toast({ title: "City Directory", description: "Mapping city offices... Accessing municipal coordinates." });
     }
-  };
-
-  const handleDocOpen = (type: 'handbook' | 'privacy') => {
-    setActiveDocType(type);
-    setIsDocModalOpen(true);
-  };
-
-  const handleNewsClick = (news: any) => {
-    setSelectedNews(news);
-    setIsNewsModalOpen(true);
-  };
-
-  const getDropdownOptions = () => {
-    if (activeService === 'Apply for Permits') return permitTypes;
-    if (activeService === 'Request Certificates') return certificateTypes;
-    return feedbackTypes;
   };
 
   const handleSubmitService = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requestType) {
-      toast({
-        variant: "destructive",
-        title: "Selection Required",
-        description: "Please select a request type from the dropdown.",
-      });
-      return;
-    }
+    if (!requestType || !user || !db) return;
 
     setIsSubmitting(true);
+    
+    const requestData = {
+      type: activeService,
+      subject: requestType,
+      userId: user.uid,
+      status: 'Pending',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    const colRef = collection(db, 'users', user.uid, 'requests');
+    addDocumentNonBlocking(colRef, requestData);
+
     setTimeout(() => {
       setIsSubmitting(false);
       setIsServiceModalOpen(false);
       toast({
-        title: "Submission Received",
-        description: `Your ${requestType} request has been logged. Tracking ID: #${Math.floor(Math.random() * 100000)}`,
+        title: "Request Submitted",
+        description: `Your ${requestType} has been logged in the municipal ledger.`,
       });
-    }, 1200);
+    }, 1000);
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+    <div className="max-w-7xl mx-auto space-y-12 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-4xl font-extrabold text-primary tracking-tight">Citizen Portal</h1>
-          <p className="text-muted-foreground text-sm mt-1">Welcome to your community hub for government services.</p>
+          <h1 className="text-4xl font-black text-[#0F172A] tracking-tighter">Citizen Hub</h1>
+          <p className="text-muted-foreground font-medium text-lg">Welcome to your community service portal.</p>
         </div>
-        <Button 
-          onClick={() => {
-            window.open('https://www.google.com/search?q=official+government+portal', '_blank');
-          }}
-          className="bg-secondary hover:bg-secondary/90 flex items-center gap-2 shadow-lg shadow-secondary/20 border-none px-6 py-6 text-sm font-bold"
-        >
-          <Globe className="w-4 h-4" />
-          Visit Official Portal
+        <Button className="bg-secondary hover:bg-secondary/90 text-white font-black px-8 py-7 rounded-2xl shadow-xl shadow-secondary/20 border-none uppercase tracking-widest text-xs">
+          <Globe className="w-4 h-4 mr-3" /> Visit Official Portal
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         {quickLinks.map((link, i) => (
-          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-md border-border/40" onClick={() => handleQuickAction(link.name)}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest opacity-50">Action</span>
-              <link.icon className={`w-5 h-5 ${link.color} opacity-80`} />
+          <Card key={i} className="group hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:shadow-2xl border-border/40 bg-white rounded-3xl p-2" onClick={() => handleQuickAction(link.name)}>
+            <CardHeader className="flex flex-row items-center justify-between pb-4">
+              <span className="text-[10px] font-black text-muted-foreground/30 uppercase tracking-[0.2em]">Service</span>
+              <link.icon className={`w-5 h-5 ${link.color} opacity-60 group-hover:opacity-100 transition-all`} />
             </CardHeader>
             <CardContent>
-              <div className="text-sm font-bold group-hover:text-primary transition-colors leading-tight">{link.name}</div>
-              <p className="text-[10px] text-muted-foreground mt-1 leading-tight">
+              <div className="text-sm font-black text-[#0F172A] group-hover:text-primary transition-colors leading-tight">{link.name}</div>
+              <p className="text-[10px] text-muted-foreground mt-2 font-medium leading-tight">
                 {link.description}
               </p>
             </CardContent>
@@ -162,214 +124,139 @@ export function CitizenDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-border/40 shadow-sm">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xl font-bold text-primary">Community Feed</CardTitle>
-            <CardDescription className="text-sm">Stay updated with the latest news and announcements.</CardDescription>
+        <Card className="lg:col-span-2 border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
+          <CardHeader className="p-10 pb-6 border-b border-border/10">
+            <CardTitle className="text-2xl font-black text-[#0F172A] tracking-tight">Community Newsfeed</CardTitle>
+            <CardDescription className="text-sm font-medium">Stay updated with the latest city announcements.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pt-4">
+          <CardContent className="p-0">
             {communityNews.map((news) => (
-              <div key={news.id} className="flex items-center justify-between p-5 bg-muted/20 rounded-xl hover:bg-muted/40 transition-colors cursor-pointer border border-transparent hover:border-border/30 group" onClick={() => handleNewsClick(news)}>
-                <div className="flex items-center gap-5">
-                  <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm border border-border/10 group-hover:scale-110 transition-transform">
-                    <Newspaper className="w-5 h-5 text-primary opacity-60" />
+              <div key={news.id} className="flex items-center justify-between p-8 hover:bg-muted/30 transition-all cursor-pointer group" onClick={() => { setSelectedNews(news); setIsNewsModalOpen(true); }}>
+                <div className="flex items-center gap-6">
+                  <div className="w-12 h-12 rounded-2xl bg-muted/50 flex items-center justify-center border border-border/10 group-hover:bg-white transition-all">
+                    <Newspaper className="w-5 h-5 text-primary opacity-40 group-hover:opacity-100" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-primary group-hover:text-secondary transition-colors">{news.title}</h4>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{news.date}</p>
+                    <h4 className="text-lg font-black text-[#0F172A] tracking-tight group-hover:text-secondary transition-colors">{news.title}</h4>
+                    <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-1 opacity-60">{news.date} • {news.category}</p>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[9px] uppercase font-black tracking-widest px-3 py-0.5 border-primary/10 bg-primary/5">
-                  {news.category}
-                </Badge>
+                <ArrowRight className="w-5 h-5 text-muted-foreground/20 group-hover:text-primary transition-all group-hover:translate-x-1" />
               </div>
             ))}
-            <div className="flex justify-center pt-6">
-              <Button 
-                variant="ghost" 
-                className="text-xs text-muted-foreground hover:text-primary hover:bg-transparent font-bold flex items-center gap-2" 
-                onClick={() => handleQuickAction('View All Announcements')}
-              >
-                View All Announcements <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            </div>
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
-          <Card className="border-secondary/20 bg-secondary/5 shadow-none relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/10 rounded-bl-full -mr-6 -mt-6 group-hover:scale-110 transition-transform" />
-            <CardHeader>
-              <CardTitle className="text-sm font-black text-secondary flex items-center gap-2 tracking-tight">
-                <Globe className="w-4 h-4" />
-                Did you know?
+        <div className="space-y-8">
+          <Card className="border-none bg-[#E6F4EA] shadow-none relative overflow-hidden group rounded-[2.5rem] p-4">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-[10px] font-black text-secondary flex items-center gap-2 tracking-[0.2em] uppercase">
+                <ShieldCheck className="w-4 h-4" />
+                Security Notice
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-[13px] text-secondary/80 leading-relaxed font-medium">
-                You can now request <strong className="text-secondary font-black">Official Documents</strong> online through this portal. No more waiting in long queues at the city hall!
+            <CardContent className="pt-2 pb-6">
+              <p className="text-xl text-secondary leading-relaxed font-bold">
+                Your data is protected by <strong className="font-black underline underline-offset-4 decoration-2">Gov-Vault</strong> encryption standards.
               </p>
             </CardContent>
           </Card>
 
-          <Card className="border-border/40 shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-black uppercase tracking-widest opacity-70">Helpful Resources</CardTitle>
+          <Card className="border-none shadow-sm bg-white rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="px-10 py-8 border-b border-border/20">
+              <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">Civic Resources</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 pt-2">
-              <Button 
-                variant="outline" 
-                className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30" 
-                onClick={() => handleDocOpen('handbook')}
-              >
-                <span className="flex items-center"><FileText className="w-4 h-4 mr-3 text-primary opacity-60" /> Citizen Handbook</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <CardContent className="p-8 space-y-4">
+              <Button variant="outline" className="w-full justify-between h-14 rounded-2xl font-black text-xs uppercase tracking-widest px-8 border-border/40 hover:bg-muted/50" onClick={() => { setActiveDocType('handbook'); setIsDocModalOpen(true); }}>
+                Handbook <BookOpen className="w-4 h-4 text-primary opacity-40" />
               </Button>
-              <Button 
-                variant="outline" 
-                className="w-full justify-between text-xs font-bold h-12 group bg-white border-border/40 hover:bg-muted/30" 
-                onClick={() => handleDocOpen('privacy')}
-              >
-                <span className="flex items-center"><Info className="w-4 h-4 mr-3 text-primary opacity-60" /> Privacy Policy</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Button variant="outline" className="w-full justify-between h-14 rounded-2xl font-black text-xs uppercase tracking-widest px-8 border-border/40 hover:bg-muted/50" onClick={() => { setActiveDocType('privacy'); setIsDocModalOpen(true); }}>
+                Privacy <ShieldCheck className="w-4 h-4 text-primary opacity-40" />
               </Button>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      {/* Service Request Modal */}
+      {/* Modals */}
       <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl font-bold text-primary">
-              <CheckCircle2 className="w-6 h-6 text-secondary" />
-              {activeService}
-            </DialogTitle>
-            <DialogDescription className="text-sm">
-              Please fill out the details for your {activeService?.toLowerCase()} below.
-            </DialogDescription>
+            <DialogTitle className="text-3xl font-black text-[#0F172A] tracking-tighter uppercase">{activeService}</DialogTitle>
+            <DialogDescription className="font-medium">Submit your details for official processing.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmitService} className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="requestType" className="text-sm font-bold">Subject / Type of Request</Label>
-              <Select onValueChange={setRequestType} value={requestType} required>
-                <SelectTrigger id="requestType" className="h-11">
-                  <SelectValue placeholder="Select type of request" />
+          <form onSubmit={handleSubmitService} className="space-y-6 pt-6">
+            <div className="space-y-3">
+              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Request Type</Label>
+              <Select onValueChange={setRequestType} required>
+                <SelectTrigger className="h-14 rounded-2xl border-border/40 font-bold">
+                  <SelectValue placeholder="Select specific service" />
                 </SelectTrigger>
-                <SelectContent>
-                  {getDropdownOptions().map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
+                <SelectContent className="rounded-2xl">
+                  {getDropdownOptions().map((opt) => (
+                    <SelectItem key={opt} value={opt} className="rounded-xl font-bold">{opt}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="details" className="text-sm font-bold">Additional Details</Label>
-              <Textarea id="details" placeholder="Provide any relevant information or context..." className="min-h-[120px]" required />
+            <div className="space-y-3">
+              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Message / Context</Label>
+              <Textarea className="min-h-[120px] rounded-2xl border-border/40 p-6 font-medium" placeholder="Provide any relevant information for the municipal office..." required />
             </div>
-            <DialogFooter className="pt-4 gap-2">
-              <Button type="button" variant="ghost" onClick={() => setIsServiceModalOpen(false)} className="font-bold">Cancel</Button>
-              <Button type="submit" className="bg-primary text-white font-bold h-11 px-8" disabled={isSubmitting}>
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Request"}
+            <DialogFooter>
+              <Button type="submit" className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-2xl shadow-primary/30" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Authorize Submission"}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* News Detail Modal */}
       <Dialog open={isNewsModalOpen} onOpenChange={setIsNewsModalOpen}>
-        <DialogContent className="sm:max-w-[550px]">
+        <DialogContent className="sm:max-w-[600px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
           {selectedNews && (
             <>
-              <DialogHeader>
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-widest">{selectedNews.category}</Badge>
-                  <span className="text-[10px] text-muted-foreground font-medium">{selectedNews.date}</span>
-                </div>
-                <DialogTitle className="text-2xl font-black text-primary leading-tight">
-                  {selectedNews.title}
-                </DialogTitle>
-              </DialogHeader>
-              <div className="py-6 border-y my-2">
-                <p className="text-sm text-foreground/80 leading-relaxed font-medium">
-                  {selectedNews.content}
-                </p>
+              <div className="p-12 bg-[#0F172A] text-white">
+                <Badge className="bg-secondary text-white border-none uppercase font-black px-4 py-1 mb-6">{selectedNews.category}</Badge>
+                <DialogTitle className="text-4xl font-black tracking-tighter leading-tight">{selectedNews.title}</DialogTitle>
+                <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mt-4">Official Publication • {selectedNews.date}</p>
               </div>
-              <DialogFooter>
-                <Button onClick={() => setIsNewsModalOpen(false)} className="bg-primary text-white font-bold">Close View</Button>
-              </DialogFooter>
+              <div className="p-12 bg-white">
+                <p className="text-lg font-medium leading-relaxed text-[#0F172A]/80">{selectedNews.content}</p>
+                <div className="mt-12 pt-8 border-t flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white"><ShieldCheck className="w-5 h-5" /></div>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-[#0F172A]">Verified Gov Source</span>
+                  </div>
+                  <Button onClick={() => setIsNewsModalOpen(false)} variant="ghost" className="font-black uppercase tracking-widest text-[10px]">Close Announcement</Button>
+                </div>
+              </div>
             </>
           )}
         </DialogContent>
       </Dialog>
 
-      {/* Document Viewer Modal (Handbook / Privacy) */}
       <Dialog open={isDocModalOpen} onOpenChange={setIsDocModalOpen}>
-        <DialogContent className="sm:max-w-[650px] max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-2xl font-black text-primary uppercase tracking-tight">
-              {activeDocType === 'handbook' ? (
-                <><BookOpen className="w-6 h-6 text-secondary" /> Resident Handbook</>
-              ) : (
-                <><ShieldCheck className="w-6 h-6 text-secondary" /> Privacy Protocol</>
-              )}
+        <DialogContent className="sm:max-w-[700px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
+          <div className="p-12 bg-[#0F172A] text-white">
+            <DialogTitle className="text-4xl font-black tracking-tighter uppercase leading-none">
+              {activeDocType === 'handbook' ? "Resident Handbook" : "Privacy Protocol"}
             </DialogTitle>
-            <DialogDescription className="font-bold text-primary opacity-60">
-              Official Digital Publication • City Government Archives
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-8 space-y-6">
-            {activeDocType === 'handbook' ? (
-              <>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-primary border-b pb-2">CHAPTER 1: PORTAL NAVIGATION</h4>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    Welcome to the digital frontier of our city. This portal is designed for accessibility. Residents can navigate through 'Permits', 'Certificates', and 'Announcements' with a single click. Our AI-driven search assists in finding specific civic services instantly.
-                  </p>
-                </div>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-primary border-b pb-2">CHAPTER 2: SERVICE TIMELINES</h4>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    Most standard requests are processed within 3-5 business days. Real-time tracking allows you to see the exact department handling your request. If a request exceeds the timeline, you may use the 'Feedback Hub' for immediate escalation.
-                  </p>
-                </div>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-primary border-b pb-2">CHAPTER 3: COMMUNITY ENGAGEMENT</h4>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    The 'Announcements' section is the pulse of our city. Stay updated on town halls, health initiatives, and community development projects. Your participation drives our transparency mission.
-                  </p>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-primary border-b pb-2">1. DATA ENCRYPTION STANDARDS</h4>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    CivicPromoter utilizes AES-256 bit encryption for all data at rest and TLS 1.3 for data in transit. Your personal identification numbers and sensitive documents are stored in a secure, isolated vault environment.
-                  </p>
-                </div>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-primary border-b pb-2">2. INFORMATION USAGE</h4>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    The city government uses collected data exclusively for service processing and community statistics. We do not share resident information with third-party commercial entities. All data access is strictly logged and audited.
-                  </p>
-                </div>
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-primary border-b pb-2">3. YOUR RIGHTS</h4>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    Residents have the right to review their digital records, request corrections, and understand how their data influences civic decision-making. Access requests can be made via the 'Account Settings' portal.
-                  </p>
-                </div>
-              </>
-            )}
+            <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mt-4">Digital Archive v2.1.0</p>
           </div>
-          <DialogFooter className="bg-muted/30 p-4 -mx-6 -mb-6 border-t">
-            <Button onClick={() => setIsDocModalOpen(false)} className="bg-primary text-white font-black px-12">Close Document</Button>
-          </DialogFooter>
+          <div className="p-12 bg-white space-y-8 max-h-[500px] overflow-y-auto">
+             <div className="space-y-4">
+               <h4 className="text-sm font-black text-primary border-b-2 border-primary/10 pb-2 tracking-widest uppercase">System Overview</h4>
+               <p className="text-base font-medium leading-relaxed text-muted-foreground">This official document outlines the protocols for municipal interaction. Residents are expected to adhere to civic standards when using the digital portal.</p>
+             </div>
+             <div className="space-y-4">
+               <h4 className="text-sm font-black text-primary border-b-2 border-primary/10 pb-2 tracking-widest uppercase">Data Privacy</h4>
+               <p className="text-base font-medium leading-relaxed text-muted-foreground">All interactions are encrypted and stored in the secure municipal ledger. Your data will never be shared with non-authorized entities.</p>
+             </div>
+          </div>
+          <div className="p-12 pt-0 bg-white">
+            <Button onClick={() => setIsDocModalOpen(false)} className="w-full bg-primary text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs">Acknowledge Document</Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
