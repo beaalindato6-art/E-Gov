@@ -90,7 +90,7 @@ export function Login() {
               {isSignUp ? (
                 <><Users className="w-5 h-5 text-secondary" /> Citizen Registration</>
               ) : (
-                <><Shield className="w-5 h-5 text-primary" /> Admin Sign In</>
+                <><Shield className="w-5 h-5 text-primary" /> Sign In</>
               )}
             </CardTitle>
             <CardDescription>
@@ -173,7 +173,7 @@ export function Login() {
                 ) : (
                   <div className="flex items-center gap-3">
                     <Shield className="w-4 h-4" />
-                    <span>Admin Sign In</span>
+                    <span>Sign In</span>
                   </div>
                 )}
               </Button>

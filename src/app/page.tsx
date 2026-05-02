@@ -119,10 +119,10 @@ export default function CivicPromoterApp() {
             </button>
             <div className="flex items-center gap-3 px-4 py-2 bg-muted/50 rounded-lg overflow-hidden">
               <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white text-xs font-bold shrink-0">
-                {user.email?.[0].toUpperCase() || 'A'}
+                {user.email?.[0].toUpperCase() || 'U'}
               </div>
               <div className="overflow-hidden">
-                <p className="text-xs font-bold truncate">{user.email || 'Admin User'}</p>
+                <p className="text-xs font-bold truncate">{user.email || 'Personnel'}</p>
                 <p className="text-[10px] text-muted-foreground truncate uppercase tracking-tighter">Authorized Personnel</p>
               </div>
             </div>
