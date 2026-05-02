@@ -28,7 +28,13 @@ export function BrochurePreview({ data }: BrochurePreviewProps) {
           </p>
           
           <div className="relative w-full h-40 mb-8 rounded-lg overflow-hidden border border-border">
-            {uiImage && <Image src={uiImage} alt="UI Mockup" fill className="object-cover" data-ai-hint="dashboard interface" />}
+            <Image 
+              src={data.leftPanel.generatedImage || uiImage || '/placeholder.svg'} 
+              alt="UI Mockup" 
+              fill 
+              className="object-cover transition-opacity duration-500" 
+              data-ai-hint="dashboard interface" 
+            />
           </div>
 
           <div className="mb-8">
@@ -97,7 +103,13 @@ export function BrochurePreview({ data }: BrochurePreviewProps) {
         {/* Right Panel: The Cover */}
         <div className="brochure-panel flex-1 min-h-[700px] relative bg-primary text-white overflow-hidden flex flex-col">
           <div className="absolute inset-0 opacity-20">
-            {govImage && <Image src={govImage} alt="Cover BG" fill className="object-cover" data-ai-hint="government building" />}
+            <Image 
+              src={data.rightPanel.generatedImage || govImage || '/placeholder.svg'} 
+              alt="Cover BG" 
+              fill 
+              className="object-cover transition-opacity duration-500" 
+              data-ai-hint="government building" 
+            />
           </div>
           
           <div className="relative z-10 p-10 pt-20 flex flex-col items-center text-center">
@@ -115,7 +127,13 @@ export function BrochurePreview({ data }: BrochurePreviewProps) {
           <div className="mt-auto relative z-10 px-8 pb-12 w-full">
             <div className="bg-white rounded-xl shadow-xl p-4 mb-8 transform -rotate-2">
               <div className="relative w-full h-40 bg-muted rounded overflow-hidden">
-                {uiImage && <Image src={uiImage} alt="Portal Preview" fill className="object-cover" data-ai-hint="portal interface" />}
+                <Image 
+                  src={data.rightPanel.generatedImage || uiImage || '/placeholder.svg'} 
+                  alt="Portal Preview" 
+                  fill 
+                  className="object-cover" 
+                  data-ai-hint="portal interface" 
+                />
               </div>
               <div className="mt-3 flex justify-between px-2">
                 <div className="flex gap-2">

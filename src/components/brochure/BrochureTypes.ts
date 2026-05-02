@@ -8,6 +8,7 @@ export interface BrochureState {
       description: string;
     }>;
     bottomIllustrationDescription: string;
+    generatedImage?: string;
   };
   middlePanel: {
     header: string;
@@ -24,6 +25,7 @@ export interface BrochureState {
     backgroundIllustrationDescription: string;
     foregroundIllustrationDescription: string;
     bottomIconsLabels: string[];
+    generatedImage?: string;
   };
   contactInfo: string;
 }

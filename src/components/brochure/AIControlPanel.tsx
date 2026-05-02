@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { generateBrochureContent } from '@/ai/flows/generate-brochure-content';
 import { suggestVisualAssetPrompts } from '@/ai/flows/suggest-visual-asset-prompts';
+import { generateImage } from '@/ai/flows/generate-image';
 import { BrochureState } from './BrochureTypes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Sparkles, Image as ImageIcon, Layout, Printer, Loader2 } from 'lucide-react';
+import { Sparkles, Image as ImageIcon, Layout, Printer, Loader2, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface AIControlPanelProps {
@@ -18,6 +19,7 @@ interface AIControlPanelProps {
 export function AIControlPanel({ onContentGenerated, currentData }: AIControlPanelProps) {
   const [loadingContent, setLoadingContent] = useState(false);
   const [loadingVisuals, setLoadingVisuals] = useState(false);
+  const [generatingImages, setGeneratingImages] = useState<Record<number, boolean>>({});
   const [mission, setMission] = useState(currentData.portalMission);
   const [visualPrompts, setVisualPrompts] = useState<string[]>([]);
   const { toast } = useToast();
@@ -66,6 +68,33 @@ export function AIControlPanel({ onContentGenerated, currentData }: AIControlPan
       });
     } finally {
       setLoadingVisuals(false);
+    }
+  };
+
+  const handleGenerateRealImage = async (prompt: string, index: number) => {
+    setGeneratingImages(prev => ({ ...prev, [index]: true }));
+    try {
+      const result = await generateImage({ prompt });
+      
+      // Heuristic: determine which panel to update based on prompt context or just alternate
+      if (index === 0) {
+        onContentGenerated({ rightPanel: { ...currentData.rightPanel, generatedImage: result.imageUrl } });
+      } else {
+        onContentGenerated({ leftPanel: { ...currentData.leftPanel, generatedImage: result.imageUrl } });
+      }
+
+      toast({
+        title: "Image Generated",
+        description: "The visual asset has been added to your brochure.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Image Generation Failed",
+        description: "The AI model was unable to generate this image.",
+      });
+    } finally {
+      setGeneratingImages(prev => ({ ...prev, [index]: false }));
     }
   };
 
@@ -131,7 +160,7 @@ export function AIControlPanel({ onContentGenerated, currentData }: AIControlPan
           <div className="space-y-2">
             <label className="text-sm font-semibold text-primary">Visual Asset Guidance</label>
             <p className="text-xs text-muted-foreground">
-              Based on your current brochure content, the AI can suggest specific prompts for graphic designers or image generators.
+              Generate suggestions, then click the "Wand" icon to create the actual image using AI.
             </p>
           </div>
 
@@ -149,8 +178,19 @@ export function AIControlPanel({ onContentGenerated, currentData }: AIControlPan
             <div className="space-y-3 mt-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-secondary">Recommended Assets</h4>
               {visualPrompts.map((prompt, i) => (
-                <div key={i} className="p-3 bg-muted/40 rounded-lg border border-border/50 text-xs leading-relaxed group hover:bg-muted transition-colors cursor-default">
-                  <span className="font-bold text-primary mr-1">#{i+1}</span> {prompt}
+                <div key={i} className="p-3 bg-muted/40 rounded-lg border border-border/50 text-xs leading-relaxed group hover:bg-muted transition-colors flex flex-col gap-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <span className="flex-1"><span className="font-bold text-primary mr-1">#{i+1}</span> {prompt}</span>
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="h-7 w-7 bg-primary/10 text-primary hover:bg-primary hover:text-white shrink-0"
+                      onClick={() => handleGenerateRealImage(prompt, i)}
+                      disabled={generatingImages[i]}
+                    >
+                      {generatingImages[i] ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wand2 className="w-3 h-3" />}
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
