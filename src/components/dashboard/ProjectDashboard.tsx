@@ -10,7 +10,8 @@ import {
   MapPin, Newspaper, Settings, LayoutDashboard, 
   Eye, Calendar, Shield, LogOut, ChevronRight, 
   Smile, ClipboardList, Zap, Map as MapIcon, Layers, Info,
-  MoreVertical, Check, X, RotateCcw, MessageSquare, Loader2
+  MoreVertical, Check, X, RotateCcw, MessageSquare, Loader2,
+  ShieldCheck, FileBadge
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,9 +62,6 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
 
   const handleUpdateStatus = (request: any, newStatus: string) => {
     if (!db) return;
-    // Note: Collection Group items in our useCollection hook don't have the parent path by default 
-    // but we can reconstruct it or ensure it's in the data. For now we assume we have the doc ref path.
-    // In a real scenario we'd store the full path or use the user ID from the doc data.
     const path = `/users/${request.userId}/requests/${request.id}`;
     const docRef = doc(db, path);
     
@@ -198,7 +196,6 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
           </CardContent>
         </Card>
 
-        {/* Remarks Dialog */}
         <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
           <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
             <DialogHeader>
@@ -228,30 +225,30 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-700">
+    <div className="space-y-10 animate-in fade-in duration-700 pb-20">
       <div className="flex items-center gap-2 mb-2">
-        <h2 className="text-3xl font-bold text-[#1E5A8E]">Overview</h2>
+        <h2 className="text-4xl font-black text-[#1E5A8E] tracking-tighter">Overview</h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
         
         {/* Row 1: Left - Budget Status */}
         <div className="md:col-span-4">
-          <Card className="dashboard-card h-full">
-            <CardHeader className="pb-0">
-              <CardTitle className="text-lg font-bold text-gray-800">Current Budget Status</CardTitle>
+          <Card className="dashboard-card h-full rounded-[2.5rem]">
+            <CardHeader className="p-8 pb-0">
+              <CardTitle className="text-lg font-black text-gray-800 tracking-tight">Current Budget Status</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col items-center">
-              <div className="h-[220px] w-full relative">
+            <CardContent className="flex flex-col items-center p-8 pt-0">
+              <div className="h-[240px] w-full relative">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={BUDGET_DATA}
                       cx="50%"
                       cy="50%"
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
+                      innerRadius={65}
+                      outerRadius={85}
+                      paddingAngle={6}
                       dataKey="value"
                     >
                       {BUDGET_DATA.map((entry, index) => (
@@ -261,15 +258,15 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-3xl font-black text-[#1E5A8E]">65%</span>
-                  <span className="text-[10px] uppercase font-bold text-gray-400">allocated</span>
+                  <span className="text-4xl font-black text-[#1E5A8E]">65%</span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mt-1">allocated</span>
                 </div>
               </div>
-              <div className="flex flex-col gap-2 w-full mt-4">
+              <div className="flex flex-col gap-3 w-full mt-4">
                 {BUDGET_DATA.map((item, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="text-xs font-bold text-gray-600">{item.name}</span>
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="text-xs font-bold text-gray-500 uppercase tracking-tight">{item.name}</span>
                   </div>
                 ))}
               </div>
@@ -278,57 +275,58 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         </div>
 
         {/* Row 1: Middle/Right - Satisfaction & Active Apps */}
-        <div className="md:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="bg-[#4FB0AE] text-white border-none rounded-2xl p-8 flex items-center justify-between shadow-sm">
-            <div className="space-y-2">
-              <h3 className="text-lg font-bold">Citizen Request Satisfaction</h3>
-              <div className="flex items-center gap-4">
-                <Smile className="w-12 h-12 opacity-80" />
-                <span className="text-5xl font-black">92%</span>
+        <div className="md:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Card className="bg-[#1E5A8E] text-white border-none rounded-[2.5rem] p-10 flex items-center justify-between shadow-xl">
+            <div className="space-y-3">
+              <h3 className="text-xl font-black tracking-tight">Citizen Request Satisfaction</h3>
+              <div className="flex items-center gap-6">
+                <Smile className="w-16 h-16 opacity-80" />
+                <span className="text-6xl font-black">92%</span>
               </div>
             </div>
           </Card>
           
-          <Card className="bg-[#86C99D] text-white border-none rounded-2xl p-8 flex items-center justify-between shadow-sm">
-            <div className="space-y-2">
-              <h3 className="text-lg font-bold">Active Applications</h3>
-              <div className="flex items-center gap-4">
-                <ClipboardList className="w-12 h-12 opacity-80" />
-                <span className="text-5xl font-black">14</span>
+          <Card className="bg-[#22C55E] text-white border-none rounded-[2.5rem] p-10 flex items-center justify-between shadow-xl">
+            <div className="space-y-3">
+              <h3 className="text-xl font-black tracking-tight">Active Applications</h3>
+              <div className="flex items-center gap-6">
+                <ClipboardList className="w-16 h-16 opacity-80" />
+                <span className="text-6xl font-black">14</span>
               </div>
             </div>
           </Card>
 
           {/* Map Section */}
           <div className="md:col-span-2 relative">
-            <Card className="dashboard-card overflow-hidden h-[400px] border border-[#BDE4E4]/30">
-              <div className="absolute inset-0 bg-[#D8F0FA] opacity-50" />
-              <div className="absolute inset-0 p-8 flex items-center justify-center">
-                <div className="relative w-full h-full border-2 border-dashed border-[#1E5A8E]/20 rounded-3xl flex items-center justify-center">
-                  <div className="absolute top-10 left-10 w-40 h-32 bg-[#A8D9F2] rounded-[40%] flex items-center justify-center border-2 border-white/50">
-                    <span className="text-xs font-bold text-[#1E5A8E]/60 uppercase">Dist. 1</span>
+            <Card className="dashboard-card overflow-hidden h-[450px] rounded-[3rem] bg-white border border-[#BDE4E4]/30 shadow-sm">
+              <div className="absolute inset-0 bg-[#D8F0FA]/20" />
+              <div className="absolute inset-0 p-10 flex items-center justify-center">
+                <div className="relative w-full h-full border-2 border-dashed border-[#1E5A8E]/10 rounded-[3rem] flex items-center justify-center">
+                  <div className="absolute top-10 left-10 w-48 h-40 bg-[#A8D9F2]/60 rounded-[40%] flex items-center justify-center border-2 border-white shadow-inner">
+                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">District 1</span>
                   </div>
-                  <div className="absolute top-4 right-20 w-32 h-40 bg-[#C2E8BA] rounded-[50%] flex items-center justify-center border-2 border-white/50">
-                    <span className="text-xs font-bold text-[#1E5A8E]/60 uppercase">Dist. 2</span>
-                    <Badge className="absolute -top-2 bg-white text-green-600 border-green-100 flex gap-1 items-center px-2 py-0">
-                      <CheckCircle2 className="w-3 h-3" /> Services
+                  <div className="absolute top-8 right-24 w-40 h-48 bg-[#C2E8BA]/60 rounded-[50%] flex items-center justify-center border-2 border-white shadow-inner">
+                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">District 2</span>
+                    <Badge className="absolute -top-3 bg-white text-[#22C55E] border-none shadow-md flex gap-2 items-center px-4 py-1 rounded-full">
+                      <CheckCircle2 className="w-4 h-4" /> <span className="text-[10px] font-black uppercase">Services Active</span>
                     </Badge>
                   </div>
-                  <div className="absolute bottom-10 right-10 w-48 h-36 bg-[#B5C9EB] rounded-[30%] flex items-center justify-center border-2 border-white/50">
-                    <span className="text-xs font-bold text-[#1E5A8E]/60 uppercase">Dist. 3</span>
-                    <div className="absolute -bottom-2 -left-2 bg-white rounded-lg px-2 py-1 shadow-sm flex items-center gap-2 border">
-                      <Badge variant="outline" className="text-[10px] p-0 border-none"><MapPin className="w-3 h-3 text-[#1E5A8E]" /> Gubat</Badge>
+                  <div className="absolute bottom-12 right-12 w-56 h-40 bg-[#B5C9EB]/60 rounded-[30%] flex items-center justify-center border-2 border-white shadow-inner">
+                    <span className="text-xs font-black text-[#1E5A8E]/40 uppercase tracking-widest">District 3</span>
+                    <div className="absolute -bottom-3 -left-3 bg-white rounded-2xl px-4 py-2 shadow-xl flex items-center gap-3 border-none">
+                      <MapPin className="w-4 h-4 text-[#1E5A8E]" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Gubat Hub</span>
                     </div>
                   </div>
-                  <div className="z-10 bg-white shadow-xl rounded-full px-4 py-2 flex items-center gap-2 border">
-                    <div className="w-6 h-6 rounded-full bg-[#4FB0AE] flex items-center justify-center text-white"><LayoutDashboard className="w-3 h-3" /></div>
-                    <span className="text-[10px] font-bold uppercase tracking-tight">Open projects</span>
+                  <div className="z-10 bg-white shadow-2xl rounded-full px-8 py-4 flex items-center gap-4 border-none scale-110">
+                    <div className="w-8 h-8 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white"><LayoutDashboard className="w-4 h-4" /></div>
+                    <span className="text-xs font-black uppercase tracking-[0.2em] text-[#1E5A8E]">Live Projects</span>
                   </div>
                 </div>
               </div>
-              <div className="absolute top-4 right-4 flex flex-col gap-2">
-                <Button variant="secondary" size="icon" className="w-8 h-8 rounded-md shadow-sm"><Layers className="w-4 h-4" /></Button>
-                <Button variant="secondary" size="icon" className="w-8 h-8 rounded-md shadow-sm"><Users className="w-4 h-4" /></Button>
+              <div className="absolute top-6 right-6 flex flex-col gap-3">
+                <Button variant="outline" size="icon" className="w-10 h-10 rounded-xl shadow-sm bg-white border-gray-100"><Layers className="w-5 h-5 text-gray-400" /></Button>
+                <Button variant="outline" size="icon" className="w-10 h-10 rounded-xl shadow-sm bg-white border-gray-100"><Users className="w-5 h-5 text-gray-400" /></Button>
               </div>
             </Card>
           </div>
@@ -336,24 +334,24 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
 
         {/* Row 2: Left - Application Tracking */}
         <div className="md:col-span-8">
-          <Card className="dashboard-card">
-            <CardHeader>
-              <CardTitle className="text-lg font-bold text-gray-800">Track Your Application</CardTitle>
+          <Card className="dashboard-card rounded-[2.5rem] p-10 shadow-sm border-none bg-white h-full">
+            <CardHeader className="p-0 mb-10">
+              <CardTitle className="text-xl font-black text-gray-800 tracking-tight">Track Your Application</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-[#BDE4E4] flex items-center justify-center"><FileText className="w-5 h-5 text-[#4FB0AE]" /></div>
+            <CardContent className="p-0">
+              <div className="flex flex-col gap-10">
+                <div className="flex items-center gap-8 group">
+                  <div className="w-16 h-16 rounded-2xl bg-[#E8F3FA] flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-500">
+                    <FileBadge className="w-8 h-8 text-[#4FB0AE]" />
+                  </div>
                   <div className="flex-1">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="font-bold text-gray-700">Business Permit (Maria G.)</span>
-                      <span className="text-xs text-gray-400">Processing...</span>
+                    <div className="flex justify-between items-center mb-4">
+                      <span className="text-lg font-black text-[#1E5A8E] tracking-tight">Business Permit (Maria G.)</span>
+                      <span className="text-sm font-bold text-gray-300 tracking-tight italic">Processing...</span>
                     </div>
-                    <div className="relative pt-2">
-                      <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#4FB0AE] w-[65%]" />
-                      </div>
-                      <div className="absolute top-[-10px] left-[65%] -translate-x-1/2 w-4 h-4 rounded-full bg-white border-4 border-[#4FB0AE]" />
+                    <div className="relative h-2 w-full bg-gray-100 rounded-full">
+                      <div className="absolute h-full bg-[#4FB0AE] rounded-full transition-all duration-1000 ease-out" style={{ width: '85%' }} />
+                      <div className="absolute top-1/2 left-[85%] -translate-x-1/2 -translate-y-1/2 w-5 h-5 bg-white border-[4px] border-[#4FB0AE] rounded-full shadow-lg" />
                     </div>
                   </div>
                 </div>
@@ -363,46 +361,46 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         </div>
 
         {/* Row 2: Right - Recent Updates & Quick Services */}
-        <div className="md:col-span-4 space-y-6">
-          <Card className="dashboard-card">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-bold text-gray-800">Recent Transparency Updates</CardTitle>
+        <div className="md:col-span-4 space-y-8">
+          <Card className="dashboard-card rounded-[2.5rem] p-10 shadow-sm border-none bg-white">
+            <CardHeader className="p-0 mb-8">
+              <CardTitle className="text-xl font-black text-gray-800 tracking-tight">Recent Transparency Updates</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="p-0 space-y-8">
               {[
                 { title: 'Road Repair Project Status (Dist. 2)', sub: 'Updated 1 hr ago', icon: MapPin, color: 'bg-blue-50 text-blue-600' },
-                { title: 'City Council Meeting Minutes', sub: 'Published today', icon: FileText, color: 'bg-indigo-50 text-indigo-600' },
-                { title: 'Budget Allocation Report Q1', sub: 'Available', icon: Shield, color: 'bg-green-50 text-green-600' }
+                { title: 'City Council Meeting Minutes', sub: 'Published today', icon: FileText, color: 'bg-purple-50 text-purple-600' },
+                { title: 'Budget Allocation Report Q1', sub: 'Available', icon: ShieldCheck, color: 'bg-emerald-50 text-emerald-600' }
               ].map((update, i) => (
-                <div key={i} className="flex gap-4 group cursor-pointer">
-                  <div className={cn("shrink-0 w-10 h-10 rounded-lg flex items-center justify-center", update.color)}>
-                    <update.icon className="w-5 h-5" />
+                <div key={i} className="flex gap-6 group cursor-pointer items-start">
+                  <div className={cn("shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover:rotate-6", update.color)}>
+                    <update.icon className="w-6 h-6" />
                   </div>
-                  <div className="flex-1 border-b border-gray-50 pb-2 group-last:border-none">
-                    <h4 className="text-xs font-bold text-gray-800 leading-tight">{update.title}</h4>
-                    <p className="text-[10px] text-gray-400 font-medium mt-1">{update.sub}</p>
+                  <div className="flex-1 space-y-1">
+                    <h4 className="text-sm font-black text-gray-800 leading-snug group-hover:text-[#1E5A8E] transition-colors">{update.title}</h4>
+                    <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest">{update.sub}</p>
                   </div>
                 </div>
               ))}
             </CardContent>
           </Card>
 
-          <Card className="dashboard-card">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-lg font-bold text-gray-800">Quick Access Services</CardTitle>
+          <Card className="dashboard-card rounded-[2.5rem] p-10 shadow-sm border-none bg-white">
+            <CardHeader className="p-0 mb-8">
+              <CardTitle className="text-xl font-black text-gray-800 tracking-tight">Quick Access Services</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-0 space-y-4">
               {[
                 { label: 'Pay Property Tax', icon: Zap },
                 { label: 'Report a Streetlight Issue', icon: Info },
                 { label: 'Register for Vaccination', icon: Shield },
                 { label: 'Download Permits', icon: FileText }
               ].map((service, i) => (
-                <Button key={i} variant="secondary" className="w-full justify-start gap-4 h-11 bg-[#E8F3FA] hover:bg-[#D1E9F6] text-[#1E5A8E] font-bold rounded-xl border-none">
-                  <div className="w-7 h-7 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white">
-                    <service.icon className="w-3.5 h-3.5" />
+                <Button key={i} variant="ghost" className="w-full justify-start gap-6 h-16 bg-[#F4F7F9] hover:bg-[#E8F3FA] text-[#1E5A8E] font-black rounded-2xl border-none transition-all hover:translate-x-1">
+                  <div className="w-10 h-10 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-lg shadow-[#1E5A8E]/20">
+                    <service.icon className="w-5 h-5" />
                   </div>
-                  <span className="text-xs">{service.label}</span>
+                  <span className="text-sm tracking-tight">{service.label}</span>
                 </Button>
               ))}
             </CardContent>
