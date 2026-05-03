@@ -114,7 +114,7 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
             <div className="mx-auto w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg mb-4">
                <BookOpen className="w-8 h-8 text-[#1E5A8E]" />
             </div>
-            <h2 className="text-xs font-black text-[#4FB0AE] uppercase tracking-[0.4em]">Transparency & Outreach</h2>
+            <h2 className="text-[10px] font-black text-[#4FB0AE] uppercase tracking-[0.4em]">Transparency & Outreach</h2>
             <h3 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Municipal Information Brochure</h3>
             <p className="text-sm text-gray-500 font-medium max-w-2xl mx-auto">
               Our AI-powered outreach system ensures every citizen is informed. Below is a preview of the official municipal brochure generated through our secure personnel node.
@@ -129,11 +129,24 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
         </div>
       </section>
 
+      {/* Transparency section based on image hint */}
+      <section id="transparency" className="py-24 bg-white px-6 lg:px-20 overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col items-center text-center gap-8">
+            <h2 className="text-5xl font-black text-[#1E5A8E] tracking-[0.4em] uppercase opacity-90">
+              TRANSPARENCY
+            </h2>
+            <div className="w-24 h-1 bg-[#4FB0AE] rounded-full" />
+            <p className="text-gray-400 font-bold uppercase tracking-widest text-xs">A Core Principle of Digital Governance</p>
+          </div>
+        </div>
+      </section>
+
       {/* Services Section */}
-      <section id="services" className="py-32 bg-white px-6 lg:px-20">
+      <section id="services" className="py-32 bg-white px-6 lg:px-20 border-t border-gray-50">
         <div className="max-w-7xl mx-auto space-y-20">
           <div className="text-center space-y-4">
-            <h2 className="text-xs font-black text-[#4FB0AE] uppercase tracking-[0.4em]">Our Capabilities</h2>
+            <h2 className="text-[10px] font-black text-[#4FB0AE] uppercase tracking-[0.4em]">Our Capabilities</h2>
             <h3 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Civic Services</h3>
           </div>
           

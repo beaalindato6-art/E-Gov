@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, BookOpen } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -25,7 +25,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-type ViewType = 'dashboard' | 'request' | 'applications' | 'events' | 'service' | 'settings' | 'brochure';
+type ViewType = 'home' | 'request' | 'applications' | 'events' | 'service' | 'settings' | 'brochure';
 
 export default function EGovernancePortalApp() {
   const { user, isUserLoading } = useUser();
@@ -33,7 +33,7 @@ export default function EGovernancePortalApp() {
   const db = useFirestore();
   const { toast } = useToast();
   
-  const [view, setView] = useState<ViewType>('dashboard');
+  const [view, setView] = useState<ViewType>('home');
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
   const [showAuth, setShowAuth] = useState(false);
@@ -137,7 +137,7 @@ export default function EGovernancePortalApp() {
   const handleLogout = () => signOut(auth);
 
   const navItems = [
-    { id: 'dashboard', label: 'Home', icon: Home },
+    { id: 'home', label: 'Home', icon: Home },
     { id: 'request', label: 'Request', icon: FileText },
     { id: 'applications', label: 'Applications', icon: ClipboardList },
     { id: 'events', label: 'Events', icon: Calendar },
@@ -222,13 +222,13 @@ export default function EGovernancePortalApp() {
           </header>
 
           <main className="flex-1 overflow-auto p-10 lg:p-12">
-            {view === 'dashboard' ? (
+            {view === 'home' ? (
               isAdmin ? <ProjectDashboard viewMode="analytics" /> : <CitizenDashboard />
             ) : view === 'brochure' ? (
                isAdmin ? (
                 <div className="max-w-[1400px] mx-auto space-y-20 animate-in fade-in duration-700">
                   <div className="flex flex-col items-center text-center">
-                    <h3 className="text-5xl font-black text-[#1E5A8E] tracking-tighter">Brochure Designer</h3>
+                    <h3 className="text-5xl font-black text-[#1E5A8E] tracking-tighter uppercase">Brochure Designer</h3>
                     <p className="text-muted-foreground/60 font-black uppercase tracking-[0.3em] text-[10px] mt-4">High-Fidelity Civic Assets</p>
                   </div>
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-16">
@@ -432,7 +432,7 @@ export default function EGovernancePortalApp() {
                       <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-[10px]">Secure Operational Environment</p>
                     </div>
                     <button 
-                      onClick={() => setView('dashboard')}
+                      onClick={() => setView('home')}
                       className="px-8 py-4 bg-[#1E5A8E] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20 hover:-translate-y-1 transition-all"
                     >
                       Return to Command Center
