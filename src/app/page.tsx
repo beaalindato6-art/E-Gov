@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -5,17 +6,17 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, BookOpen } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2 } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
-import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
 import { LandingPage } from '@/components/home/LandingPage';
-import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit } from 'firebase/firestore';
+import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { updateDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -23,9 +24,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 type ViewType = 'home' | 'request' | 'applications' | 'events' | 'service' | 'settings' | 'brochure';
+
+const EVENT_CATEGORIES = ["GOVERNANCE", "CULTURE", "HEALTH", "WELLNESS", "EDUCATION", "ENVIRONMENT"];
 
 export default function EGovernancePortalApp() {
   const { user, isUserLoading } = useUser();
@@ -38,10 +42,21 @@ export default function EGovernancePortalApp() {
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
   const [showAuth, setShowAuth] = useState(false);
   
+  // Profile state
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
   const [editPhotoURL, setEditPhotoURL] = useState('');
+
+  // Event creation state
+  const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
+  const [newEvent, setNewEvent] = useState({
+    title: '',
+    date: '',
+    time: '',
+    location: '',
+    category: 'GOVERNANCE'
+  });
 
   const userProfileRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -50,6 +65,12 @@ export default function EGovernancePortalApp() {
   const { data: profile, isLoading: isProfileLoading } = useDoc(userProfileRef);
 
   const isAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@gov.com';
+
+  const eventsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, 'events');
+  }, [db]);
+  const { data: firestoreEvents, isLoading: isEventsLoading } = useCollection(eventsQuery);
 
   useEffect(() => {
     if (profile) {
@@ -132,6 +153,29 @@ export default function EGovernancePortalApp() {
       title: "Credentials Synchronized",
       description: "Your municipal node has been updated successfully.",
     });
+  };
+
+  const handleCreateEvent = async () => {
+    if (!db) return;
+    if (!newEvent.title || !newEvent.date || !newEvent.time || !newEvent.location) {
+      toast({ variant: "destructive", title: "Missing Information", description: "Please fill in all event details." });
+      return;
+    }
+
+    addDocumentNonBlocking(collection(db, 'events'), {
+      ...newEvent,
+      createdAt: serverTimestamp()
+    });
+
+    setNewEvent({ title: '', date: '', time: '', location: '', category: 'GOVERNANCE' });
+    setIsCreateEventOpen(false);
+    toast({ title: "Event Authorized", description: "The municipal calendar has been synchronized." });
+  };
+
+  const handleDeleteEvent = (id: string) => {
+    if (!db) return;
+    deleteDocumentNonBlocking(doc(db, 'events', id));
+    toast({ title: "Event Revoked", description: "Activity has been removed from the municipal node." });
   };
 
   const handleLogout = () => signOut(auth);
@@ -257,25 +301,83 @@ export default function EGovernancePortalApp() {
                isAdmin ? <ProjectDashboard viewMode="applications" /> : <CitizenRequestView mode="applications" />
             ) : view === 'events' ? (
               <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
-                <div className="flex flex-col gap-2">
-                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-xs opacity-60 text-left">Synchronized Civic Activities</p>
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-2">
+                    <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
+                    <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-xs opacity-60 text-left">Synchronized Civic Activities</p>
+                  </div>
+                  {isAdmin && (
+                    <Dialog open={isCreateEventOpen} onOpenChange={setIsCreateEventOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="h-16 px-8 bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20">
+                          <Plus className="w-4 h-4 mr-2" /> Add New Activity
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[500px] rounded-[3rem] p-10">
+                        <DialogHeader>
+                          <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Activity</DialogTitle>
+                          <DialogDescription className="font-medium">Enter details for the new municipal event node.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-6 pt-6">
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Activity Title</Label>
+                            <Input value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} placeholder="e.g., Town Hall Budget Hearing" className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10" />
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Date</Label>
+                              <Input type="date" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} className="h-14 rounded-2xl border-gray-100" />
+                            </div>
+                            <div className="space-y-2">
+                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Time</Label>
+                              <Input type="time" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} className="h-14 rounded-2xl border-gray-100" />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Location Node</Label>
+                            <Input value={newEvent.location} onChange={e => setNewEvent({...newEvent, location: e.target.value})} placeholder="e.g., Municipal Hall" className="h-14 rounded-2xl border-gray-100" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Category</Label>
+                            <Select value={newEvent.category} onValueChange={val => setNewEvent({...newEvent, category: val})}>
+                              <SelectTrigger className="h-14 rounded-2xl border-gray-100">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {EVENT_CATEGORIES.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        <DialogFooter className="mt-8">
+                          <Button onClick={handleCreateEvent} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs">Authorize & Sync</Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  )}
                 </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-8">
-                  {[
-                    { title: "Town Hall Budget Hearing", date: "JUNE 15, 2024", time: "6:00 PM", location: "MUNICIPAL HALL", category: "GOVERNANCE" },
-                    { title: "Civic Parade & Festival", date: "JULY 04, 2024", time: "8:00 AM", location: "CITY PLAZA", category: "CULTURE" },
-                    { title: "Vaccination Drive", date: "JUNE 18, 2024", time: "9:00 AM", location: "HEALTH CENTER", category: "HEALTH" },
-                    { title: "Zumba in the Park", date: "JUNE 20, 2024", time: "5:00 PM", location: "PEOPLE'S PARK", category: "WELLNESS" },
-                    { title: "Digital Literacy Workshop", date: "JUNE 22, 2024", time: "1:00 PM", location: "PUBLIC LIBRARY", category: "EDUCATION" },
-                    { title: "Clean-up Drive (Coastal)", date: "JUNE 25, 2024", time: "6:00 AM", location: "BEACH FRONT", category: "ENVIRONMENT" }
-                  ].map((event, i) => (
-                    <Card key={i} className="border-none shadow-2xl rounded-[3rem] overflow-hidden group hover:-translate-y-2 transition-all bg-white">
+                  {isEventsLoading ? (
+                    <div className="col-span-full flex justify-center py-20">
+                      <Loader2 className="w-10 h-10 animate-spin text-[#1E5A8E] opacity-20" />
+                    </div>
+                  ) : (firestoreEvents?.length ? firestoreEvents : [
+                    { id: '1', title: "Town Hall Budget Hearing", date: "2024-06-15", time: "18:00", location: "MUNICIPAL HALL", category: "GOVERNANCE" },
+                    { id: '2', title: "Civic Parade & Festival", date: "2024-07-04", time: "08:00", location: "CITY PLAZA", category: "CULTURE" },
+                    { id: '3', title: "Vaccination Drive", date: "2024-06-18", time: "09:00", location: "HEALTH CENTER", category: "HEALTH" }
+                  ]).map((event, i) => (
+                    <Card key={event.id} className="border-none shadow-2xl rounded-[3rem] overflow-hidden group hover:-translate-y-2 transition-all bg-white relative">
                       <div className="h-40 bg-[#1E5A8E] p-8 text-white relative">
                         <Badge className="absolute top-6 right-6 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase py-1.5 px-3 backdrop-blur-md">
                           {event.category}
                         </Badge>
                         <Calendar className="w-10 h-10 opacity-30" />
+                        {isAdmin && (
+                          <button onClick={() => handleDeleteEvent(event.id)} className="absolute top-6 left-6 w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+                            <Trash2 className="w-4 h-4 text-white" />
+                          </button>
+                        )}
                       </div>
                       <CardContent className="p-10 space-y-6">
                         <h4 className="text-xl font-black text-[#1E5A8E] leading-tight tracking-tight min-h-[3rem]">{event.title}</h4>

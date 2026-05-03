@@ -48,6 +48,22 @@
         "updatedAt"
       ]
     },
+    "MunicipalEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MunicipalEvent",
+      "type": "object",
+      "description": "Represents a civic event or activity organized by the municipality.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "location": { "type": "string" },
+        "category": { "type": "string", "enum": ["GOVERNANCE", "CULTURE", "HEALTH", "WELLNESS", "EDUCATION", "ENVIRONMENT"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "time", "location", "category"]
+    },
     "BrochureProject": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BrochureProject",
@@ -93,266 +109,6 @@
         "createdAt",
         "updatedAt"
       ]
-    },
-    "BrochurePanel": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BrochurePanel",
-      "type": "object",
-      "description": "Represents one of the three physical panels in a BrochureProject.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BrochurePanel entity."
-        },
-        "brochureProjectId": {
-          "type": "string",
-          "description": "Reference to the BrochureProject."
-        },
-        "panelType": {
-          "type": "string",
-          "description": "Type or position of the panel."
-        },
-        "displayOrder": {
-          "type": "number",
-          "description": "Sequential order."
-        },
-        "mainTitle": {
-          "type": "string",
-          "description": "Primary title text."
-        },
-        "header": {
-          "type": "string",
-          "description": "Secondary header."
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "Additional context subtitle."
-        },
-        "paragraphText": {
-          "type": "string",
-          "description": "Paragraph text block."
-        },
-        "contactInformation": {
-          "type": "string",
-          "description": "Contact details."
-        },
-        "qrCodeData": {
-          "type": "string",
-          "description": "QR code raw data."
-        },
-        "backgroundColorHex": {
-          "type": "string",
-          "description": "Hex color code."
-        },
-        "primaryColorHex": {
-          "type": "string",
-          "description": "Primary hex color."
-        },
-        "secondaryColorHex": {
-          "type": "string",
-          "description": "Secondary hex color."
-        },
-        "fontFamily": {
-          "type": "string",
-          "description": "Font family name."
-        }
-      },
-      "required": [
-        "id",
-        "brochureProjectId",
-        "panelType",
-        "displayOrder",
-        "mainTitle",
-        "backgroundColorHex",
-        "primaryColorHex",
-        "secondaryColorHex",
-        "fontFamily"
-      ]
-    },
-    "BrochureBenefit": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BrochureBenefit",
-      "type": "object",
-      "description": "Represents a single benefit listed in a brochure panel.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier."
-        },
-        "brochurePanelId": {
-          "type": "string",
-          "description": "Reference to the BrochurePanel."
-        },
-        "category": {
-          "type": "string",
-          "description": "Classification of the benefit."
-        },
-        "description": {
-          "type": "string",
-          "description": "Textual description."
-        },
-        "displayOrder": {
-          "type": "number",
-          "description": "Sequential order."
-        }
-      },
-      "required": [
-        "id",
-        "brochurePanelId",
-        "category",
-        "description",
-        "displayOrder"
-      ]
-    },
-    "BrochureFeature": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BrochureFeature",
-      "type": "object",
-      "description": "Represents a key feature of the E-Governance portal.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier."
-        },
-        "brochurePanelId": {
-          "type": "string",
-          "description": "Reference to the BrochurePanel."
-        },
-        "name": {
-          "type": "string",
-          "description": "Concise title of the feature."
-        },
-        "iconPrompt": {
-          "type": "string",
-          "description": "AI prompt for an icon."
-        },
-        "displayOrder": {
-          "type": "number",
-          "description": "Sequential order."
-        }
-      },
-      "required": [
-        "id",
-        "brochurePanelId",
-        "name",
-        "iconPrompt",
-        "displayOrder"
-      ]
-    },
-    "BrochureStep": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BrochureStep",
-      "type": "object",
-      "description": "Represents a single step in a multi-step process.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier."
-        },
-        "brochurePanelId": {
-          "type": "string",
-          "description": "Reference to the BrochurePanel."
-        },
-        "stepNumber": {
-          "type": "number",
-          "description": "Numeric position identifier."
-        },
-        "description": {
-          "type": "string",
-          "description": "Textual description of the action."
-        },
-        "iconPrompt": {
-          "type": "string",
-          "description": "AI prompt for an icon."
-        },
-        "displayOrder": {
-          "type": "number",
-          "description": "Explicit display order."
-        }
-      },
-      "required": [
-        "id",
-        "brochurePanelId",
-        "stepNumber",
-        "description",
-        "iconPrompt",
-        "displayOrder"
-      ]
-    },
-    "BrochureBottomIcon": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BrochureBottomIcon",
-      "type": "object",
-      "description": "Represents an icon accompanied by a label at the bottom of a panel.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier."
-        },
-        "brochurePanelId": {
-          "type": "string",
-          "description": "Reference to the BrochurePanel."
-        },
-        "label": {
-          "type": "string",
-          "description": "Text label associated with the icon."
-        },
-        "iconPrompt": {
-          "type": "string",
-          "description": "AI prompt for the visual icon image."
-        },
-        "displayOrder": {
-          "type": "number",
-          "description": "Sequential order."
-        }
-      },
-      "required": [
-        "id",
-        "brochurePanelId",
-        "label",
-        "iconPrompt",
-        "displayOrder"
-      ]
-    },
-    "BrochureImageAsset": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BrochureImageAsset",
-      "type": "object",
-      "description": "Represents an image asset or an image generation prompt.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier."
-        },
-        "brochurePanelId": {
-          "type": "string",
-          "description": "Reference to the BrochurePanel."
-        },
-        "promptText": {
-          "type": "string",
-          "description": "Textual prompt used for creation."
-        },
-        "usageContext": {
-          "type": "string",
-          "description": "Role of the image within the panel."
-        },
-        "generatedImageUrl": {
-          "type": "string",
-          "description": "URL to the generated image.",
-          "format": "uri"
-        },
-        "displayOrder": {
-          "type": "number",
-          "description": "Priority order."
-        }
-      },
-      "required": [
-        "id",
-        "brochurePanelId",
-        "promptText",
-        "usageContext",
-        "displayOrder"
-      ]
     }
   },
   "auth": {
@@ -380,22 +136,15 @@
         }
       },
       {
-        "path": "/users/{userId}/brochureProjects/{brochureProjectId}",
+        "path": "/events/{eventId}",
         "definition": {
-          "entityName": "BrochureProject",
+          "entityName": "MunicipalEvent",
           "schema": {
-            "$ref": "#/backend/entities/BrochureProject"
+            "$ref": "#/backend/entities/MunicipalEvent"
           },
-          "description": "User's brochure projects.",
+          "description": "Public municipal events.",
           "params": [
-            {
-              "name": "userId",
-              "description": "The owner's ID."
-            },
-            {
-              "name": "brochureProjectId",
-              "description": "The project ID."
-            }
+            { "name": "eventId", "description": "Unique event ID" }
           ]
         }
       }
