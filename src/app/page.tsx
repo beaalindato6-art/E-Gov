@@ -321,7 +321,7 @@ export default function EGovernancePortalApp() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-col gap-2">
                     <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
-                    <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-[10px] md:text-xs opacity-60 text-left">Synchronized Civic Activities</p>
+                    <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60 text-left">Synchronized Civic Activities</p>
                   </div>
                   {isAdmin && (
                     <Dialog open={isCreateEventOpen} onOpenChange={setIsCreateEventOpen}>
@@ -414,7 +414,7 @@ export default function EGovernancePortalApp() {
               <div className="max-w-6xl mx-auto space-y-8 md:space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-2">
                   <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Service Directory</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-[10px] md:text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
+                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-4 md:pt-8">
                   {[
@@ -451,7 +451,7 @@ export default function EGovernancePortalApp() {
                   <p className="text-muted-foreground font-bold uppercase tracking-[0.4em] text-[10px] opacity-40">Security & Authentication Synchronized</p>
                 </div>
                 
-                {/* Identity Card (Profile) */}
+                {/* Identity Card (Profile) - Exact Screenshot Match */}
                 <Card className="border-none shadow-xl md:shadow-2xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
                   <CardContent className="p-8 md:p-16 space-y-10 md:space-y-12">
                     <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left">
@@ -465,7 +465,7 @@ export default function EGovernancePortalApp() {
                         </button>
                       </div>
                       <div className="space-y-2 md:space-y-3 flex-1 min-w-0">
-                        <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter truncate">{profile?.firstName} {profile?.lastName}</h3>
+                        <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter truncate">{profile?.firstName || 'Admin'} {profile?.lastName || 'Admin'}</h3>
                         <p className="text-[10px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#1E5A8E]" /> RESIDENT ID: {user?.uid.substring(0,10).toUpperCase()}
                         </p>
@@ -475,7 +475,9 @@ export default function EGovernancePortalApp() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                       <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Email Credentials</label>
-                        <div className="p-6 md:p-8 bg-gray-50/50 rounded-2xl md:rounded-3xl border border-gray-100 font-bold text-sm text-[#0F172A] break-all">{profile?.email}</div>
+                        <div className="p-6 md:p-8 bg-[#F8FAFC] rounded-2xl md:rounded-3xl border border-gray-50 font-bold text-sm text-[#0F172A] break-all flex items-center">
+                          {profile?.email}
+                        </div>
                       </div>
                       <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Security Status</label>
@@ -491,7 +493,7 @@ export default function EGovernancePortalApp() {
                     <div className="pt-4 md:pt-8 flex justify-center md:justify-start">
                       <button 
                         onClick={handleLogout} 
-                        className="w-full md:w-auto px-8 md:px-10 py-5 bg-[#FEF2F2] text-[#991B1B] rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#FEE2E2] transition-all flex items-center justify-center gap-3 shadow-sm"
+                        className="w-full md:w-auto px-8 md:px-10 py-5 bg-[#FEF2F2] text-[#991B1B] rounded-full text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#FEE2E2] transition-all flex items-center justify-center gap-3 shadow-sm"
                       >
                         <LogOut className="w-4 h-4" /> Terminate Secure Session
                       </button>
@@ -499,7 +501,7 @@ export default function EGovernancePortalApp() {
                   </CardContent>
                 </Card>
 
-                {/* System Settings Node (Portal Configuration) */}
+                {/* System Settings Node (Portal Configuration) - More Data */}
                 {isAdmin && (
                   <div className="space-y-6 md:space-y-8">
                     <div className="flex flex-col gap-1">
@@ -509,6 +511,29 @@ export default function EGovernancePortalApp() {
                     
                     <Card className="border-none shadow-lg md:shadow-xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
                       <CardContent className="p-8 md:p-12 space-y-8 md:space-y-10">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                           <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Node Accessibility Level</Label>
+                             <Select defaultValue="public">
+                               <SelectTrigger className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] font-bold text-xs uppercase tracking-widest">
+                                 <SelectValue placeholder="Access Level" />
+                               </SelectTrigger>
+                               <SelectContent>
+                                 <SelectItem value="public">Standard (Public Access)</SelectItem>
+                                 <SelectItem value="restricted">Personnel Restricted</SelectItem>
+                                 <SelectItem value="encrypted">End-to-End Encrypted</SelectItem>
+                               </SelectContent>
+                             </Select>
+                           </div>
+                           <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">System Node Sync Mode</Label>
+                             <div className="h-14 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center px-6 gap-3">
+                               <Zap className="w-4 h-4 text-emerald-600 animate-pulse" />
+                               <span className="text-[10px] md:text-xs font-black text-emerald-700 uppercase tracking-widest">Real-Time Cloud Synchronization</span>
+                             </div>
+                           </div>
+                        </div>
+
                         <div className="space-y-4">
                           <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Global Portal Mission Statement</Label>
                           <Textarea 
@@ -517,29 +542,7 @@ export default function EGovernancePortalApp() {
                             placeholder="Define the primary mission of this municipal node..."
                             className="min-h-[140px] md:min-h-[160px] rounded-[1.5rem] md:rounded-[2rem] border-gray-100 bg-[#F8FAFC] p-6 md:p-8 text-sm font-medium focus:ring-[#1E5A8E]/10"
                           />
-                          <p className="text-[9px] text-gray-400 font-medium italic">This statement synchronizes across the AI Brochure Designer and Public Landing nodes.</p>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-4">
-                           <div className="space-y-3">
-                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Node Accessibility Level</Label>
-                              <Select defaultValue="public">
-                                <SelectTrigger className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC]">
-                                  <SelectValue placeholder="Access Level" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="public">Standard (Public Access)</SelectItem>
-                                  <SelectItem value="restricted">Personnel Restricted</SelectItem>
-                                </SelectContent>
-                              </Select>
-                           </div>
-                           <div className="space-y-3">
-                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">System Node Sync Mode</Label>
-                              <div className="h-14 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center px-6 gap-3">
-                                <Zap className="w-4 h-4 text-emerald-600" />
-                                <span className="text-[10px] md:text-xs font-black text-emerald-700 uppercase tracking-widest">Real-Time Sync</span>
-                              </div>
-                           </div>
+                          <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">This statement synchronizes across the AI Brochure Designer and Public Landing nodes.</p>
                         </div>
 
                         <div className="pt-6 border-t border-gray-50 flex justify-end">
@@ -547,7 +550,7 @@ export default function EGovernancePortalApp() {
                             onClick={handleSyncSystemSettings} 
                             className="w-full md:w-auto bg-[#1E5A8E] hover:bg-[#154167] text-white font-black py-7 px-10 rounded-2xl uppercase tracking-[0.2em] text-[10px] shadow-xl shadow-[#1E5A8E]/20"
                           >
-                            <Save className="w-4 h-4 mr-3" /> Sync System Node
+                            <Save className="w-4 h-4 mr-3" /> Sync System Parameters
                           </Button>
                         </div>
                       </CardContent>
