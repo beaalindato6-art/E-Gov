@@ -146,9 +146,6 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             <h1 className="text-2xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">
               {viewMode === 'applications' ? 'Permit Ledger' : 'Citizen Tracker'}
             </h1>
-            <p className="text-muted-foreground font-bold uppercase tracking-[0.3em] text-[8px] md:text-[10px] opacity-40">
-              Authorized Operational Sync
-            </p>
           </div>
           <Badge variant="outline" className="px-4 py-1.5 border-[#1E5A8E]/10 bg-white text-[#1E5A8E] font-black text-[9px] md:text-[10px] uppercase tracking-widest rounded-full shadow-sm">
             {filteredRequests?.length || 0} ENTRIES
@@ -198,7 +195,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                         </div>
                         <div className="space-y-1">
                           <p className="text-[10px] md:text-[12px] text-gray-400 font-black uppercase tracking-widest truncate">
-                            Resident: <span className="text-gray-800 font-extrabold">{req.requesterName || req.userEmail || 'Resident Node'}</span>
+                            Resident: <span className="text-gray-800 font-extrabold">{req.requesterName || req.userEmail || 'Resident'}</span>
                           </p>
                           <p className="text-[9px] md:text-[11px] text-gray-400 font-bold uppercase tracking-tight truncate">
                             Subject: <span className="text-gray-600 font-black">{req.subject}</span>
@@ -252,15 +249,15 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
           <DialogContent className="sm:max-w-[450px] rounded-[2rem] md:rounded-[3rem] p-6 md:p-10">
             <DialogHeader>
               <DialogTitle className="text-xl md:text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Remarks</DialogTitle>
-              <DialogDescription className="font-medium text-gray-500 text-sm">Update the resident on their current status node.</DialogDescription>
+              <DialogDescription className="font-medium text-gray-500 text-sm">Update the resident on their current status.</DialogDescription>
             </DialogHeader>
             <div className="space-y-6 pt-4 md:pt-6">
               <div className="space-y-3">
-                <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Personnel Message</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Official Feedback</Label>
                 <Input 
                   value={remarks} 
                   onChange={(e) => setRemarks(e.target.value)} 
-                  placeholder="Enter official feedback..."
+                  placeholder="Enter message..."
                   className="h-12 md:h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] focus:ring-[#1E5A8E]/10"
                 />
               </div>
@@ -284,7 +281,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         
-        {/* Row 1: Left - Budget Status (Tall Card) */}
+        {/* Row 1: Left - Budget Status */}
         <div className="lg:col-span-4 h-full">
           <Card className="dashboard-card h-full rounded-[2.5rem] bg-white border-none shadow-sm flex flex-col">
             <CardHeader className="p-10 pb-0">
@@ -328,10 +325,9 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
           </Card>
         </div>
 
-        {/* Row 1: Right Side (2 top cards + 1 large bottom card) */}
+        {/* Row 1: Right Side */}
         <div className="lg:col-span-8 flex flex-col gap-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Resident Satisfaction Card */}
             <Card className="bg-[#1E5A8E] text-white border-none rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between shadow-xl min-h-[220px]">
               <h3 className="text-lg font-black tracking-tight opacity-90">Resident Satisfaction</h3>
               <div className="flex items-center gap-6">
@@ -342,7 +338,6 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
               </div>
             </Card>
             
-            {/* Active Applications Card */}
             <Card className="bg-[#22C55E] text-white border-none rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between shadow-xl min-h-[220px]">
               <h3 className="text-lg font-black tracking-tight opacity-90">Active Applications</h3>
               <div className="flex items-center gap-6">
@@ -354,7 +349,6 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
             </Card>
           </div>
 
-          {/* Map/Projects Large Card */}
           <div className="flex-1 min-h-[400px]">
             <Card className="dashboard-card h-full overflow-hidden rounded-[3rem] bg-white border border-gray-50 shadow-sm relative">
               <div className="absolute inset-0 bg-[#F4F7F9]" />
@@ -371,14 +365,13 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         </div>
       </div>
 
-      {/* Row 2: Secondary Data Visualization */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
         <div className="lg:col-span-8">
           <Card className="border-none shadow-xl rounded-[2.5rem] bg-white p-10 space-y-8">
              <div className="flex items-center justify-between">
                 <div className="flex flex-col gap-1">
                   <h3 className="text-xl font-black text-[#1E5A8E] tracking-tight">Civic Demand Trends</h3>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">6-Month Operational Volume</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">6-Month Volume</p>
                 </div>
                 <div className="flex items-center gap-6">
                    <div className="flex items-center gap-2">
@@ -437,8 +430,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                  <Globe className="w-6 h-6 text-[#1E5A8E] group-hover:text-white" />
               </div>
               <div>
-                 <h4 className="text-sm font-black text-[#1E5A8E] group-hover:text-white uppercase tracking-widest transition-colors">Global Node</h4>
-                 <p className="text-[9px] font-bold text-gray-400 group-hover:text-white/60 uppercase tracking-widest transition-colors">Unified Municipal Sync</p>
+                 <h4 className="text-sm font-black text-[#1E5A8E] group-hover:text-white uppercase tracking-widest transition-colors">Unified Hub</h4>
               </div>
            </Card>
         </div>
