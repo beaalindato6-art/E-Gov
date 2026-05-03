@@ -131,50 +131,52 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
     return (
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">
               {viewMode === 'applications' ? 'Authorized Permit Ledger' : 'Citizen Request Tracker'}
             </h1>
-            <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">
+            <p className="text-muted-foreground font-bold uppercase tracking-[0.3em] text-[10px] opacity-40">
               {viewMode === 'applications' ? 'Manage Formal document applications' : 'Review community feedback and reports'}
             </p>
           </div>
-          <Badge variant="outline" className="px-4 py-1.5 border-[#1E5A8E]/20 text-[#1E5A8E] font-bold">
+          <Badge variant="outline" className="px-6 py-2 border-[#1E5A8E]/10 bg-white text-[#1E5A8E] font-black text-[10px] uppercase tracking-widest rounded-full shadow-sm">
             {filteredRequests?.length || 0} ACTIVE ENTRIES
           </Badge>
         </div>
 
-        <Card className="border-none shadow-xl rounded-[2.5rem] overflow-hidden bg-white">
+        <Card className="border-none shadow-[0_40px_80px_-15px_rgba(0,0,0,0.05)] rounded-[3rem] overflow-hidden bg-white">
           <CardContent className="p-0">
             {isRequestsLoading ? (
-              <div className="flex flex-col items-center justify-center p-20 gap-4">
-                <Loader2 className="h-10 w-10 animate-spin text-[#1E5A8E] opacity-20" />
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Accessing Node Ledger...</p>
+              <div className="flex flex-col items-center justify-center p-32 gap-6">
+                <Loader2 className="h-12 w-12 animate-spin text-[#1E5A8E] opacity-20" />
+                <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">Accessing Node Ledger...</p>
               </div>
             ) : !filteredRequests || filteredRequests.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-20 gap-4">
-                <FileText className="h-12 w-12 text-gray-200" />
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">No entries pending review</p>
+              <div className="flex flex-col items-center justify-center p-32 gap-8">
+                <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center">
+                  <FileText className="h-10 w-10 text-gray-200" />
+                </div>
+                <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">No entries pending review</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-50">
                 {filteredRequests.map((req) => (
-                  <div key={req.id} className="p-8 hover:bg-gray-50/50 transition-all group flex items-center justify-between">
-                    <div className="flex items-center gap-6">
+                  <div key={req.id} className="p-10 hover:bg-gray-50/50 transition-all group flex items-center justify-between">
+                    <div className="flex items-center gap-8">
                       <div className={cn(
-                        "w-12 h-12 rounded-2xl flex items-center justify-center border",
+                        "w-16 h-16 rounded-[1.25rem] flex items-center justify-center border shadow-inner transition-transform duration-500 group-hover:scale-105",
                         req.status === 'Pending' ? 'bg-amber-50 text-amber-600 border-amber-100' : 
                         req.status === 'Processing' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                         req.status === 'Approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
                         'bg-rose-50 text-rose-600 border-rose-100'
                       )}>
-                        {viewMode === 'applications' ? <ClipboardList className="w-6 h-6" /> : <Info className="w-6 h-6" />}
+                        {viewMode === 'applications' ? <ClipboardList className="w-8 h-8" /> : <Info className="w-8 h-8" />}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-3">
-                          <h4 className="text-lg font-black text-gray-800 tracking-tight">{req.type}</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-4">
+                          <h4 className="text-2xl font-black text-[#1E5A8E] tracking-tight">{req.type}</h4>
                           <Badge className={cn(
-                            "border-none text-[8px] font-black uppercase tracking-widest",
+                            "border-none text-[8px] font-black uppercase tracking-widest px-3 py-1 rounded-md",
                             req.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 
                             req.status === 'Processing' ? 'bg-blue-100 text-blue-700' :
                             req.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 
@@ -183,22 +185,22 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                             {req.status}
                           </Badge>
                         </div>
-                        <div className="space-y-0.5 mt-1">
-                          <p className="text-xs text-gray-400 font-bold uppercase tracking-tight">
-                            Resident: <span className="text-gray-700">{req.requesterName || 'Citizen Node'}</span>
+                        <div className="space-y-1">
+                          <p className="text-[11px] text-gray-400 font-black uppercase tracking-widest">
+                            Resident: <span className="text-gray-700">{req.requesterName || 'Resident Node'}</span>
                           </p>
-                          <p className="text-[10px] text-gray-400 font-medium">
-                            Subject: <span className="font-bold text-gray-600">{req.subject}</span> • ID: <span className="font-mono text-[9px]">{req.id.substring(0, 8)}</span>
+                          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">
+                            Subject: <span className="text-gray-500">{req.subject}</span> • ID: <span className="font-mono text-[9px] text-[#1E5A8E]/40">{req.id.substring(0, 8)}</span>
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
                       <Button 
                         size="sm" 
                         variant="ghost" 
-                        className="text-emerald-600 hover:bg-emerald-50 font-bold text-[10px] uppercase tracking-widest px-4"
+                        className="h-10 text-emerald-600 hover:bg-emerald-50 font-black text-[9px] uppercase tracking-widest px-5 rounded-xl"
                         onClick={() => handleUpdateStatus(req, 'Approved')}
                       >
                         <Check className="w-3 h-3 mr-2" /> Approve
@@ -206,7 +208,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                       <Button 
                         size="sm" 
                         variant="ghost" 
-                        className="text-blue-600 hover:bg-blue-50 font-bold text-[10px] uppercase tracking-widest px-4"
+                        className="h-10 text-blue-600 hover:bg-blue-50 font-black text-[9px] uppercase tracking-widest px-5 rounded-xl"
                         onClick={() => handleUpdateStatus(req, 'Processing')}
                       >
                         <RotateCcw className="w-3 h-3 mr-2" /> Process
@@ -214,7 +216,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                       <Button 
                         size="sm" 
                         variant="ghost" 
-                        className="text-rose-600 hover:bg-rose-50 font-bold text-[10px] uppercase tracking-widest px-4"
+                        className="h-10 text-rose-600 hover:bg-rose-50 font-black text-[9px] uppercase tracking-widest px-5 rounded-xl"
                         onClick={() => handleUpdateStatus(req, 'Rejected')}
                       >
                         <X className="w-3 h-3 mr-2" /> Reject
@@ -222,7 +224,7 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                       <Button 
                         size="sm" 
                         variant="ghost" 
-                        className="text-gray-400 hover:bg-gray-100 font-bold text-[10px] uppercase tracking-widest px-4"
+                        className="h-10 text-gray-400 hover:bg-gray-100 font-black text-[9px] uppercase tracking-widest px-5 rounded-xl"
                         onClick={() => handleOpenRemarks(req)}
                       >
                         <MessageSquare className="w-3 h-3 mr-2" /> Remarks
@@ -236,19 +238,19 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
         </Card>
 
         <Dialog open={isRemarksOpen} onOpenChange={setIsRemarksOpen}>
-          <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
+          <DialogContent className="sm:max-w-[450px] rounded-[3rem] p-10">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black text-gray-800 tracking-tighter uppercase">Authorized Remarks</DialogTitle>
-              <DialogDescription className="font-medium">Update the resident on their {viewMode === 'applications' ? 'application' : 'request'} status.</DialogDescription>
+              <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Remarks</DialogTitle>
+              <DialogDescription className="font-medium text-gray-500">Update the resident on their current status node.</DialogDescription>
             </DialogHeader>
             <div className="space-y-6 pt-6">
               <div className="space-y-3">
-                <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Message</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Personnel Message</Label>
                 <Input 
                   value={remarks} 
                   onChange={(e) => setRemarks(e.target.value)} 
-                  placeholder="Official feedback..."
-                  className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                  placeholder="Enter official feedback..."
+                  className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] focus:ring-[#1E5A8E]/10"
                 />
               </div>
             </div>
