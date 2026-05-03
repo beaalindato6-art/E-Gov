@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
-  PieChart, Pie, Cell, ResponsiveContainer 
+  PieChart, Pie, Cell, ResponsiveContainer, 
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend as RechartsLegend
 } from 'recharts';
 import { 
   FileText, Users, Clock, CheckCircle2, 
@@ -11,7 +12,8 @@ import {
   Calendar, Shield, ChevronRight, 
   Smile, ClipboardList, Zap, Layers, Info,
   Check, X, RotateCcw, MessageSquare, Loader2,
-  ShieldCheck, FileBadge
+  ShieldCheck, FileBadge, BarChart3, Activity,
+  Globe, HardDrive
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +37,15 @@ const BUDGET_DATA = [
   { name: 'BUDGET STATUS', value: 65, color: '#1E5A8E' },
   { name: 'ALLOCATED', value: 20, color: '#4FB0AE' },
   { name: 'PROGRESS', value: 15, color: '#BDE4E4' },
+];
+
+const DEMAND_TRENDS = [
+  { month: 'Jan', requests: 400, apps: 240 },
+  { month: 'Feb', requests: 300, apps: 139 },
+  { month: 'Mar', requests: 200, apps: 980 },
+  { month: 'Apr', requests: 278, apps: 390 },
+  { month: 'May', requests: 189, apps: 480 },
+  { month: 'Jun', requests: 239, apps: 380 },
 ];
 
 const APPLICATION_TYPES = [
@@ -357,6 +368,79 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
               </div>
             </Card>
           </div>
+        </div>
+      </div>
+
+      {/* Row 2: Secondary Data Visualization */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+        <div className="lg:col-span-8">
+          <Card className="border-none shadow-xl rounded-[2.5rem] bg-white p-10 space-y-8">
+             <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-xl font-black text-[#1E5A8E] tracking-tight">Civic Demand Trends</h3>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">6-Month Operational Volume</p>
+                </div>
+                <div className="flex items-center gap-6">
+                   <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-[#1E5A8E]" />
+                      <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Requests</span>
+                   </div>
+                   <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-[#4FB0AE]" />
+                      <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">Permits</span>
+                   </div>
+                </div>
+             </div>
+             <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                   <LineChart data={DEMAND_TRENDS}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#94A3B8', fontSize: 10, fontWeight: 700}} dy={10} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#94A3B8', fontSize: 10, fontWeight: 700}} />
+                      <RechartsTooltip 
+                        contentStyle={{borderRadius: '16px', border: 'none', boxShadow: '0 20px 40px rgba(0,0,0,0.1)'}}
+                        itemStyle={{fontWeight: 800, fontSize: '10px', textTransform: 'uppercase'}}
+                      />
+                      <Line type="monotone" dataKey="requests" stroke="#1E5A8E" strokeWidth={4} dot={{r: 4, strokeWidth: 2, fill: '#fff'}} activeDot={{r: 6}} />
+                      <Line type="monotone" dataKey="apps" stroke="#4FB0AE" strokeWidth={4} dot={{r: 4, strokeWidth: 2, fill: '#fff'}} activeDot={{r: 6}} />
+                   </LineChart>
+                </ResponsiveContainer>
+             </div>
+          </Card>
+        </div>
+        <div className="lg:col-span-4 space-y-8">
+           <Card className="border-none shadow-xl rounded-[2.5rem] bg-white p-8 space-y-6">
+              <h3 className="text-sm font-black text-[#1E5A8E] uppercase tracking-widest">Departmental Hubs</h3>
+              <div className="space-y-4">
+                 {[
+                   { name: 'Civil Registry', status: 'Optimal', icon: ShieldCheck, color: 'emerald' },
+                   { name: 'Finance/Treasury', status: 'Optimal', icon: ShieldCheck, color: 'emerald' },
+                   { name: 'Public Safety', status: 'Syncing', icon: RotateCcw, color: 'blue' },
+                 ].map((dept, i) => (
+                    <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50/50 border border-gray-100/50">
+                       <div className="flex items-center gap-3">
+                          <dept.icon className={cn("w-4 h-4", dept.color === 'emerald' ? 'text-emerald-500' : 'text-blue-500')} />
+                          <span className="text-[10px] font-black text-gray-800 uppercase tracking-tight">{dept.name}</span>
+                       </div>
+                       <Badge className={cn(
+                         "text-[8px] font-black uppercase tracking-widest border-none",
+                         dept.color === 'emerald' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
+                       )}>
+                         {dept.status}
+                       </Badge>
+                    </div>
+                 ))}
+              </div>
+           </Card>
+           <Card className="border-none shadow-xl rounded-[2.5rem] bg-[#F8FAFC] p-8 flex items-center gap-6 group hover:bg-[#1E5A8E] transition-all cursor-pointer">
+              <div className="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center group-hover:bg-white/10">
+                 <Globe className="w-6 h-6 text-[#1E5A8E] group-hover:text-white" />
+              </div>
+              <div>
+                 <h4 className="text-sm font-black text-[#1E5A8E] group-hover:text-white uppercase tracking-widest transition-colors">Global Node</h4>
+                 <p className="text-[9px] font-bold text-gray-400 group-hover:text-white/60 uppercase tracking-widest transition-colors">Unified Municipal Sync</p>
+              </div>
+           </Card>
         </div>
       </div>
     </div>
