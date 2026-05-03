@@ -229,7 +229,7 @@ export default function EGovernancePortalApp() {
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-16">
                       <div className="xl:col-span-4">
                         <Card className="border-none shadow-xl rounded-3xl overflow-hidden bg-white sticky top-32">
-                          <CardHeader className="p-10 pb-6 border-b border-gray-50 bg-[#1E5A8E] text-white">
+                          <CardHeader className="p-10 pb-6 border-b border-gray-100 bg-[#1E5A8E] text-white">
                             <div className="flex items-center gap-4">
                               <Sparkles className="w-5 h-5 text-secondary" />
                               <CardTitle className="text-lg font-black tracking-tight uppercase">AI Orchestrator</CardTitle>

@@ -60,7 +60,6 @@ export function CitizenDashboard() {
 
   return (
     <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700 pb-20">
-      {/* Search Header */}
       <div className="relative w-full">
         <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input 
@@ -71,7 +70,6 @@ export function CitizenDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        {/* Left Column: Services & Payments */}
         <div className="lg:col-span-4 space-y-8">
           <section>
             <h2 className="text-xl font-black text-[#0F172A] mb-6 tracking-tight px-2">Your Services at a Glance</h2>
@@ -160,7 +158,6 @@ export function CitizenDashboard() {
           </Card>
         </div>
 
-        {/* Middle Column: Map & Budget */}
         <div className="lg:col-span-4 space-y-8">
           <section>
             <h2 className="text-xl font-black text-[#0F172A] mb-6 tracking-tight px-2">Civic Transparency</h2>
@@ -193,7 +190,7 @@ export function CitizenDashboard() {
 
           <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="bg-[#1E5A8E] text-white py-4 px-6 flex flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-sm font-black uppercase tracking-widest">2024 Budget Allocation</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-widest">Municipal Budget Allocation</CardTitle>
               <MoreVertical className="h-4 w-4 opacity-60" />
             </CardHeader>
             <CardContent className="flex flex-col items-center justify-center p-8">
@@ -228,7 +225,6 @@ export function CitizenDashboard() {
           </Card>
         </div>
 
-        {/* Right Column: Quick Actions & News */}
         <div className="lg:col-span-4 space-y-8">
           <section>
             <h2 className="text-xl font-black text-[#0F172A] mb-6 tracking-tight px-2">Quick Access</h2>
@@ -297,7 +293,6 @@ export function CitizenDashboard() {
         </div>
       </div>
 
-      {/* Footer Navigation */}
       <footer className="pt-12 pb-6 border-t border-gray-100 flex items-center justify-between px-2">
         <div className="flex items-center gap-6 opacity-40">
            <ShieldCheck className="h-5 w-5" />
