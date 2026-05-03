@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2, Save, HardDrive, Zap } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2, Save, HardDrive, Zap, ShieldAlert } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -48,8 +48,10 @@ export default function EGovernancePortalApp() {
   const [editLastName, setEditLastName] = useState('');
   const [editPhotoURL, setEditPhotoURL] = useState('');
 
-  // System settings state (synced with brochure mission)
+  // System settings state
   const [portalMission, setPortalMission] = useState(initialBrochureState.portalMission);
+  const [nodeAccess, setNodeAccess] = useState('public');
+  const [encryptionStatus, setEncryptionStatus] = useState('active');
 
   // Event creation state
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
@@ -511,10 +513,10 @@ export default function EGovernancePortalApp() {
                     
                     <Card className="border-none shadow-lg md:shadow-xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
                       <CardContent className="p-8 md:p-12 space-y-8 md:space-y-10">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
                            <div className="space-y-4">
                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Node Accessibility Level</Label>
-                             <Select defaultValue="public">
+                             <Select value={nodeAccess} onValueChange={setNodeAccess}>
                                <SelectTrigger className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] font-bold text-xs uppercase tracking-widest">
                                  <SelectValue placeholder="Access Level" />
                                </SelectTrigger>
@@ -532,6 +534,36 @@ export default function EGovernancePortalApp() {
                                <span className="text-[10px] md:text-xs font-black text-emerald-700 uppercase tracking-widest">Real-Time Cloud Synchronization</span>
                              </div>
                            </div>
+                           <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Data Encryption Status</Label>
+                             <div className="h-14 bg-blue-50 rounded-2xl border border-blue-100 flex items-center px-6 gap-3">
+                               <ShieldCheck className="w-4 h-4 text-blue-600" />
+                               <span className="text-[10px] md:text-xs font-black text-blue-700 uppercase tracking-widest">AES-256 Protocol Active</span>
+                             </div>
+                           </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 pt-4">
+                          <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Service Uptime Metric</Label>
+                             <div className="p-6 bg-[#F8FAFC] rounded-[1.5rem] border border-gray-100 flex flex-col gap-2">
+                               <div className="flex items-center justify-between">
+                                 <span className="text-2xl font-black text-[#1E5A8E]">99.98%</span>
+                                 <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                               </div>
+                               <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Last 30-Day Operational Node</p>
+                             </div>
+                          </div>
+                          <div className="space-y-4">
+                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Critical Incident Log</Label>
+                             <div className="p-6 bg-rose-50 rounded-[1.5rem] border border-rose-100 flex flex-col gap-2">
+                               <div className="flex items-center justify-between">
+                                 <span className="text-2xl font-black text-rose-700">0</span>
+                                 <ShieldAlert className="w-5 h-5 text-rose-300" />
+                               </div>
+                               <p className="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Active High-Priority Alerts</p>
+                             </div>
+                          </div>
                         </div>
 
                         <div className="space-y-4">
