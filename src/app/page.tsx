@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -5,7 +6,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2, Save, HardDrive, Zap, ShieldAlert } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2, Save, HardDrive, Zap, ShieldAlert, ChevronRight } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -13,7 +14,7 @@ import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase, useCollection 
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
 import { LandingPage } from '@/components/home/LandingPage';
-import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit, deleteDoc } from 'firebase/firestore';
+import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit, deleteDoc, orderBy } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -51,7 +52,6 @@ export default function EGovernancePortalApp() {
   // System settings state
   const [portalMission, setPortalMission] = useState(initialBrochureState.portalMission);
   const [nodeAccess, setNodeAccess] = useState('public');
-  const [encryptionStatus, setEncryptionStatus] = useState('active');
 
   // Event creation state
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
@@ -77,6 +77,12 @@ export default function EGovernancePortalApp() {
   }, [db]);
   const { data: firestoreEvents, isLoading: isEventsLoading } = useCollection(eventsQuery);
 
+  const projectsQuery = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return query(collection(db, 'users', user.uid, 'brochureProjects'), orderBy('createdAt', 'desc'));
+  }, [db, user?.uid]);
+  const { data: brochureProjects } = useCollection(projectsQuery);
+
   useEffect(() => {
     if (profile) {
       setEditFirstName(profile.firstName || '');
@@ -85,41 +91,41 @@ export default function EGovernancePortalApp() {
     }
   }, [profile]);
 
+  // Handle switching projects
   useEffect(() => {
-    async function initProject() {
-      if (!db || !user?.uid || !isAdmin || currentProjectId) return;
-      
-      const colRef = collection(db, 'users', user.uid, 'brochureProjects');
-      const q = query(colRef, limit(1));
-      const snapshot = await getDocs(q);
-      
-      if (!snapshot.empty) {
-        const proj = snapshot.docs[0];
-        setCurrentProjectId(proj.id);
-        const data = proj.data() as any;
-        if (data.content) setBrochureData(data.content);
-        if (data.content?.portalMission) setPortalMission(data.content.portalMission);
-      } else {
-        const docRef = await addDoc(colRef, {
-          name: "Main Portal Brochure",
-          status: 'Draft',
-          userId: user.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-          content: initialBrochureState
-        });
-        setCurrentProjectId(docRef.id);
-        setBrochureData(initialBrochureState);
-        setPortalMission(initialBrochureState.portalMission);
+    if (brochureProjects && brochureProjects.length > 0 && !currentProjectId) {
+      setCurrentProjectId(brochureProjects[0].id);
+      if (brochureProjects[0].content) {
+        setBrochureData(brochureProjects[0].content);
+        if (brochureProjects[0].content.portalMission) setPortalMission(brochureProjects[0].content.portalMission);
       }
+    } else if (brochureProjects && brochureProjects.length === 0 && user?.uid && isAdmin) {
+      // Create initial project if none exist
+      const colRef = collection(db!, 'users', user.uid, 'brochureProjects');
+      addDoc(colRef, {
+        name: "Main Portal Brochure",
+        status: 'Draft',
+        userId: user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        content: initialBrochureState
+      });
     }
-    initProject();
-  }, [db, user?.uid, isAdmin, currentProjectId]);
+  }, [brochureProjects, currentProjectId, user?.uid, isAdmin, db]);
 
+  // Handle data loading for current project
   const activeProjectRef = useMemoFirebase(() => {
     if (!db || !user?.uid || !currentProjectId) return null;
     return doc(db, 'users', user.uid, 'brochureProjects', currentProjectId);
   }, [db, user?.uid, currentProjectId]);
+  const { data: activeProjectData } = useDoc(activeProjectRef);
+
+  useEffect(() => {
+    if (activeProjectData?.content) {
+      setBrochureData(activeProjectData.content);
+      if (activeProjectData.content.portalMission) setPortalMission(activeProjectData.content.portalMission);
+    }
+  }, [activeProjectData]);
 
   const handleUpdateBrochure = (updates: Partial<BrochureState>) => {
     const newData = { ...brochureData, ...updates };
@@ -130,6 +136,29 @@ export default function EGovernancePortalApp() {
     if (updates.portalMission) {
       setPortalMission(updates.portalMission);
     }
+  };
+
+  const handleCreateNewBrochure = async () => {
+    if (!db || !user?.uid) return;
+    const colRef = collection(db, 'users', user.uid, 'brochureProjects');
+    const docRef = await addDoc(colRef, {
+      name: `Project ${brochureProjects?.length ? brochureProjects.length + 1 : 1}`,
+      status: 'Draft',
+      userId: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      content: initialBrochureState
+    });
+    setCurrentProjectId(docRef.id);
+    setBrochureData(initialBrochureState);
+    toast({ title: "Project Created", description: "A new brochure workspace has been initialized." });
+  };
+
+  const handleDeleteBrochure = (id: string) => {
+    if (!db || !user?.uid) return;
+    deleteDocumentNonBlocking(doc(db, 'users', user.uid, 'brochureProjects', id));
+    if (currentProjectId === id) setCurrentProjectId(null);
+    toast({ title: "Project Deleted", description: "Brochure project removed from system." });
   };
 
   const handleSaveProfile = () => {
@@ -155,7 +184,7 @@ export default function EGovernancePortalApp() {
     }
     toast({
       title: "System Synchronized",
-      description: "Municipal parameters have been updated.",
+      description: "Parameters have been updated.",
     });
   };
 
@@ -266,12 +295,12 @@ export default function EGovernancePortalApp() {
             <div className="flex items-center gap-3 md:gap-6 min-w-0">
               <SidebarTrigger className="text-white opacity-60 hover:opacity-100" />
               <h2 className="text-xs md:text-sm font-bold tracking-tight truncate">
-                E-Governance Portal: <span className="font-normal opacity-80 hidden md:inline">Enhancing Transparency and Accessibility in Local Government Transactions</span>
+                Portal: <span className="font-normal opacity-80 hidden md:inline">Transparency and Accessibility</span>
               </h2>
             </div>
             <div className="flex items-center gap-2 md:gap-4 shrink-0">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-bold leading-none">{profile?.firstName || 'Resident'}</p>
+                <p className="text-sm font-bold leading-none">{profile?.firstName} {profile?.lastName || ''}</p>
               </div>
               <Avatar className="w-8 h-8 md:w-10 md:h-10 border-2 border-white/20">
                 <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`} />
@@ -285,10 +314,40 @@ export default function EGovernancePortalApp() {
               isAdmin ? <ProjectDashboard viewMode="analytics" /> : <CitizenDashboard />
             ) : view === 'brochure' ? (
                isAdmin ? (
-                <div className="max-w-[1400px] mx-auto space-y-12 md:space-y-20 animate-in fade-in duration-700">
-                  <div className="flex flex-col items-center text-center">
-                    <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter uppercase">Brochure Designer</h3>
+                <div className="max-w-[1400px] mx-auto space-y-8 md:space-y-12 animate-in fade-in duration-700">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <h3 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Brochure Designer</h3>
+                    
+                    <div className="flex items-center gap-4">
+                      {brochureProjects && brochureProjects.length > 0 && (
+                        <Select value={currentProjectId || ''} onValueChange={setCurrentProjectId}>
+                          <SelectTrigger className="w-[200px] h-12 rounded-xl bg-white border-none shadow-sm font-bold text-xs">
+                            <SelectValue placeholder="Select Project" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {brochureProjects.map(proj => (
+                              <SelectItem key={proj.id} value={proj.id}>
+                                <div className="flex items-center justify-between w-full gap-4">
+                                  <span>{proj.name}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                      
+                      <Button onClick={handleCreateNewBrochure} className="h-12 px-6 bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest rounded-xl shadow-lg">
+                        <Plus className="w-4 h-4 mr-2" /> New Project
+                      </Button>
+
+                      {currentProjectId && (
+                        <Button variant="ghost" onClick={() => handleDeleteBrochure(currentProjectId)} className="h-12 w-12 p-0 text-rose-500 hover:bg-rose-50 rounded-xl">
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
+
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 md:gap-16">
                       <div className="xl:col-span-4">
                         <Card className="border-none shadow-xl rounded-3xl overflow-hidden bg-white xl:sticky xl:top-32">
@@ -317,25 +376,25 @@ export default function EGovernancePortalApp() {
               <div className="max-w-6xl mx-auto space-y-8 md:space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-col gap-2">
-                    <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
+                    <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Events</h1>
                     <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60 text-left">Civic Activities</p>
                   </div>
                   {isAdmin && (
                     <Dialog open={isCreateEventOpen} onOpenChange={setIsCreateEventOpen}>
                       <DialogTrigger asChild>
                         <Button className="h-14 md:h-16 px-6 md:px-8 bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20">
-                          <Plus className="w-4 h-4 mr-2" /> Add New Activity
+                          <Plus className="w-4 h-4 mr-2" /> Add New
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="sm:max-w-[500px] rounded-[2rem] md:rounded-[3rem] p-6 md:p-10">
                         <DialogHeader>
                           <DialogTitle className="text-xl md:text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Activity</DialogTitle>
-                          <DialogDescription className="font-medium text-sm">Enter details for the new municipal event.</DialogDescription>
+                          <DialogDescription className="font-medium text-sm">Enter details for the new event.</DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 md:space-y-6 pt-4 md:pt-6">
                           <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Activity Title</Label>
-                            <Input value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} placeholder="e.g., Town Hall Budget Hearing" className="h-12 md:h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10" />
+                            <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Title</Label>
+                            <Input value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} placeholder="e.g., Town Hall Hearing" className="h-12 md:h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10" />
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
@@ -385,7 +444,7 @@ export default function EGovernancePortalApp() {
                         <Calendar className="w-8 h-8 md:w-10 md:h-10 opacity-30" />
                         {isAdmin && (
                           <button onClick={() => handleDeleteEvent(event.id)} className="absolute top-4 left-4 md:top-6 md:left-6 w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
-                            <HardDrive className="w-4 h-4 text-white" />
+                            <Trash2 className="w-4 h-4 text-white" />
                           </button>
                         )}
                       </div>
@@ -411,7 +470,7 @@ export default function EGovernancePortalApp() {
               <div className="max-w-6xl mx-auto space-y-8 md:space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-2">
                   <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Service Directory</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
+                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Hotlines & Offices</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-4 md:pt-8">
                   {[
@@ -444,10 +503,10 @@ export default function EGovernancePortalApp() {
             ) : view === 'settings' ? (
               <div className="max-w-5xl mx-auto space-y-12 md:space-y-16 animate-in fade-in duration-700 pb-32">
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Your Profile</h1>
+                  <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Settings</h1>
+                  <p className="text-muted-foreground font-black uppercase tracking-[0.3em] text-[10px]">Security & Authentication Synchronized</p>
                 </div>
                 
-                {/* Identity Card (Profile) */}
                 <Card className="border-none shadow-xl md:shadow-2xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
                   <CardContent className="p-8 md:p-16 space-y-10 md:space-y-12">
                     <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left">
@@ -461,7 +520,7 @@ export default function EGovernancePortalApp() {
                         </button>
                       </div>
                       <div className="space-y-2 md:space-y-3 flex-1 min-w-0">
-                        <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter truncate">{profile?.firstName || 'Admin'} {profile?.lastName || 'Admin'}</h3>
+                        <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter truncate">{profile?.firstName || 'Admin'} {profile?.lastName || ''}</h3>
                         <p className="text-[10px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#1E5A8E]" /> ID: {user?.uid.substring(0,10).toUpperCase()}
                         </p>
@@ -497,7 +556,6 @@ export default function EGovernancePortalApp() {
                   </CardContent>
                 </Card>
 
-                {/* System Settings (Portal Configuration) */}
                 {isAdmin && (
                   <div className="space-y-6 md:space-y-8">
                     <div className="flex flex-col gap-1">
@@ -582,7 +640,6 @@ export default function EGovernancePortalApp() {
                   </div>
                 )}
 
-                {/* Profile Edit Dialog */}
                 <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
                   <DialogContent className="sm:max-w-[450px] rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10">
                     <DialogHeader>
