@@ -12,6 +12,7 @@ import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Login } from '@/components/auth/Login';
+import { LandingPage } from '@/components/home/LandingPage';
 import { doc, collection, addDoc, serverTimestamp, getDocs, query, limit } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -35,6 +36,7 @@ export default function EGovernancePortalApp() {
   const [view, setView] = useState<ViewType>('dashboard');
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
   const [brochureData, setBrochureData] = useState<BrochureState>(initialBrochureState);
+  const [showAuth, setShowAuth] = useState(false);
   
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editFirstName, setEditFirstName] = useState('');
@@ -103,7 +105,10 @@ export default function EGovernancePortalApp() {
   }
 
   if (!user) {
-    return <Login />;
+    if (showAuth) {
+      return <Login onBackClick={() => setShowAuth(false)} />;
+    }
+    return <LandingPage onSignInClick={() => setShowAuth(true)} />;
   }
 
   const handleUpdate = (updates: Partial<BrochureState>) => {
@@ -189,7 +194,7 @@ export default function EGovernancePortalApp() {
           <div className="mt-auto p-8 border-t border-gray-50 flex flex-col gap-4">
              <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-[#1E5A8E] opacity-20" />
-                <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Local Gov't</span>
+                <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Municipal Node</span>
              </div>
              <button onClick={handleLogout} className="flex items-center gap-3 text-xs font-bold text-red-400 hover:text-red-500 transition-colors">
                 <LogOut className="w-4 h-4" /> Sign Out

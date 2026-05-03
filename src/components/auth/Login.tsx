@@ -8,12 +8,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Globe, Shield, Loader2, UserPlus, Eye, EyeOff, Users } from 'lucide-react';
+import { Globe, Shield, Loader2, UserPlus, Eye, EyeOff, Users, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-export function Login() {
+interface LoginProps {
+  onBackClick?: () => void;
+}
+
+export function Login({ onBackClick }: LoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -75,7 +79,16 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F4F7F9] p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F7F9] p-4 relative">
+      {onBackClick && (
+        <button 
+          onClick={onBackClick}
+          className="absolute top-10 left-10 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#1E5A8E] hover:opacity-70 transition-all"
+        >
+          <ArrowLeft className="w-4 h-4" /> Return to Home
+        </button>
+      )}
+
       <div className="w-full max-w-md space-y-12 animate-in fade-in duration-700">
         <div className="text-center space-y-6">
           <div className="mx-auto w-20 h-20 bg-[#1E5A8E] rounded-[1.5rem] flex items-center justify-center shadow-[0_20px_40px_rgba(30,90,142,0.25)] group transition-transform hover:scale-105">
