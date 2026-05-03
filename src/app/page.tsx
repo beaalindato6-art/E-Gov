@@ -5,7 +5,7 @@ import { BrochurePreview } from '@/components/brochure/BrochurePreview';
 import { AIControlPanel } from '@/components/brochure/AIControlPanel';
 import { initialBrochureState, BrochureState } from '@/components/brochure/BrochureTypes';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2 } from 'lucide-react';
+import { Globe, FileText, Settings, LayoutDashboard, LogOut, Loader2, Eye, Calendar, Shield, Sparkles, ClipboardList, Lock, User, MapPin, Phone, Mail, Edit, Clock, ShieldCheck, Home, Plus, Trash2, Save, HardDrive, Zap } from 'lucide-react';
 import { ProjectDashboard } from '@/components/dashboard/ProjectDashboard';
 import { CitizenDashboard } from '@/components/dashboard/CitizenDashboard';
 import { CitizenRequestView } from '@/components/dashboard/CitizenRequestView';
@@ -23,6 +23,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
@@ -46,6 +47,9 @@ export default function EGovernancePortalApp() {
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
   const [editPhotoURL, setEditPhotoURL] = useState('');
+
+  // System settings state (synced with brochure mission)
+  const [portalMission, setPortalMission] = useState(initialBrochureState.portalMission);
 
   // Event creation state
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
@@ -88,7 +92,11 @@ export default function EGovernancePortalApp() {
       const snapshot = await getDocs(q);
       
       if (!snapshot.empty) {
-        setCurrentProjectId(snapshot.docs[0].id);
+        const proj = snapshot.docs[0];
+        setCurrentProjectId(proj.id);
+        const data = proj.data() as any;
+        if (data.content) setBrochureData(data.content);
+        if (data.content?.portalMission) setPortalMission(data.content.portalMission);
       } else {
         const docRef = await addDoc(colRef, {
           name: "Main Portal Brochure",
@@ -99,6 +107,8 @@ export default function EGovernancePortalApp() {
           content: initialBrochureState
         });
         setCurrentProjectId(docRef.id);
+        setBrochureData(initialBrochureState);
+        setPortalMission(initialBrochureState.portalMission);
       }
     }
     initProject();
@@ -108,34 +118,15 @@ export default function EGovernancePortalApp() {
     if (!db || !user?.uid || !currentProjectId) return null;
     return doc(db, 'users', user.uid, 'brochureProjects', currentProjectId);
   }, [db, user?.uid, currentProjectId]);
-  const { data: loadedProject, isLoading: isProjectLoading } = useDoc(activeProjectRef);
 
-  useEffect(() => {
-    if (loadedProject) {
-      setBrochureData(loadedProject.content || initialBrochureState);
-    }
-  }, [loadedProject]);
-
-  if (isUserLoading || (user && isProfileLoading)) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background">
-        <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    if (showAuth) {
-      return <Login onBackClick={() => setShowAuth(false)} />;
-    }
-    return <LandingPage onSignInClick={() => setShowAuth(true)} />;
-  }
-
-  const handleUpdate = (updates: Partial<BrochureState>) => {
+  const handleUpdateBrochure = (updates: Partial<BrochureState>) => {
     const newData = { ...brochureData, ...updates };
     setBrochureData(newData);
     if (activeProjectRef) {
       updateDocumentNonBlocking(activeProjectRef, { content: newData, updatedAt: serverTimestamp() });
+    }
+    if (updates.portalMission) {
+      setPortalMission(updates.portalMission);
     }
   };
 
@@ -151,6 +142,18 @@ export default function EGovernancePortalApp() {
     toast({
       title: "Credentials Synchronized",
       description: "Your municipal node has been updated successfully.",
+    });
+  };
+
+  const handleSyncSystemSettings = () => {
+    const newData = { ...brochureData, portalMission };
+    setBrochureData(newData);
+    if (activeProjectRef) {
+      updateDocumentNonBlocking(activeProjectRef, { content: newData, updatedAt: serverTimestamp() });
+    }
+    toast({
+      title: "System Node Synchronized",
+      description: "Municipal global parameters have been updated across all nodes.",
     });
   };
 
@@ -187,6 +190,21 @@ export default function EGovernancePortalApp() {
     { id: 'service', label: 'Service', icon: Shield },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
+
+  if (isUserLoading || (user && isProfileLoading)) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    if (showAuth) {
+      return <Login onBackClick={() => setShowAuth(false)} />;
+    }
+    return <LandingPage onSignInClick={() => setShowAuth(true)} />;
+  }
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -246,7 +264,7 @@ export default function EGovernancePortalApp() {
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 bg-[#F4F7F9]">
-          <header className="h-[72px] bg-[#1E5A8E] text-white flex items-center justify-between px-10 shrink-0 sticky top-0 z-40 rounded-bl-[40px] shadow-lg">
+          <header className="h-[72px] bg-[#1E5A8E] text-white flex items-center justify-between px-10 shrink-0 rounded-bl-[40px] shadow-lg sticky top-0 z-40">
             <div className="flex items-center gap-6">
               <SidebarTrigger className="text-white opacity-60 hover:opacity-100" />
               <h2 className="text-sm font-bold tracking-tight">
@@ -284,7 +302,7 @@ export default function EGovernancePortalApp() {
                             </div>
                           </CardHeader>
                           <CardContent className="p-10">
-                            <AIControlPanel currentData={brochureData} onContentGenerated={handleUpdate} />
+                            <AIControlPanel currentData={brochureData} onContentGenerated={handleUpdateBrochure} />
                           </CardContent>
                         </Card>
                       </div>
@@ -361,11 +379,7 @@ export default function EGovernancePortalApp() {
                     <div className="col-span-full flex justify-center py-20">
                       <Loader2 className="w-10 h-10 animate-spin text-[#1E5A8E] opacity-20" />
                     </div>
-                  ) : (firestoreEvents?.length ? firestoreEvents : [
-                    { id: '1', title: "Town Hall Budget Hearing", date: "2024-06-15", time: "18:00", location: "MUNICIPAL HALL", category: "GOVERNANCE" },
-                    { id: '2', title: "Civic Parade & Festival", date: "2024-07-04", time: "08:00", location: "CITY PLAZA", category: "CULTURE" },
-                    { id: '3', title: "Vaccination Drive", date: "2024-06-18", time: "09:00", location: "HEALTH CENTER", category: "HEALTH" }
-                  ]).map((event, i) => (
+                  ) : (firestoreEvents?.length ? firestoreEvents : []).map((event, i) => (
                     <Card key={event.id} className="border-none shadow-2xl rounded-[3rem] overflow-hidden group hover:-translate-y-2 transition-all bg-white relative">
                       <div className="h-40 bg-[#1E5A8E] p-8 text-white relative">
                         <Badge className="absolute top-6 right-6 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase py-1.5 px-3 backdrop-blur-md">
@@ -374,7 +388,7 @@ export default function EGovernancePortalApp() {
                         <Calendar className="w-10 h-10 opacity-30" />
                         {isAdmin && (
                           <button onClick={() => handleDeleteEvent(event.id)} className="absolute top-6 left-6 w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
-                            <Trash2 className="w-4 h-4 text-white" />
+                            <HardDrive className="w-4 h-4 text-white" />
                           </button>
                         )}
                       </div>
@@ -431,99 +445,159 @@ export default function EGovernancePortalApp() {
                 </div>
               </div>
             ) : view === 'settings' ? (
-              <div className="max-w-4xl mx-auto space-y-4 animate-in fade-in duration-700 pb-20">
+              <div className="max-w-5xl mx-auto space-y-16 animate-in fade-in duration-700 pb-32">
                 <div className="flex flex-col gap-1">
                   <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Personnel Node</h1>
                   <p className="text-muted-foreground font-bold uppercase tracking-[0.4em] text-[10px] opacity-40">Security & Authentication Synchronized</p>
                 </div>
                 
-                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white mt-10">
+                {/* Identity Card (Profile) */}
+                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
                   <CardContent className="p-16 space-y-12">
-                    <div className="flex items-center gap-10">
-                      <Avatar className="w-32 h-32 border-4 border-[#1E5A8E]/5 shadow-inner">
-                        <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} className="object-cover" />
-                        <AvatarFallback className="text-4xl font-black">{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
-                      </Avatar>
-                      <div className="space-y-2 flex-1">
-                        <div className="flex items-center gap-4">
-                          <h3 className="text-4xl font-black text-[#1E5A8E]">{profile?.firstName} {profile?.lastName}</h3>
-                          <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
-                            <DialogTrigger asChild>
-                              <Button variant="ghost" size="icon" className="text-[#1E5A8E] hover:bg-[#E8F3FA] rounded-full">
-                                <Edit className="w-5 h-5" />
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
-                              <DialogHeader>
-                                <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Sync Credentials</DialogTitle>
-                                <DialogDescription className="font-medium">Update your municipal identity across all nodes.</DialogDescription>
-                              </DialogHeader>
-                              <div className="space-y-6 pt-6">
-                                <div className="grid grid-cols-2 gap-4">
-                                  <div className="space-y-2">
-                                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">First Name</Label>
-                                    <Input 
-                                      value={editFirstName} 
-                                      onChange={(e) => setEditFirstName(e.target.value)} 
-                                      className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
-                                    />
-                                  </div>
-                                  <div className="space-y-2">
-                                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Last Name</Label>
-                                    <Input 
-                                      value={editLastName} 
-                                      onChange={(e) => setEditLastName(e.target.value)} 
-                                      className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
-                                    />
-                                  </div>
-                                </div>
-                                <div className="space-y-2">
-                                  <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Profile Image URL</Label>
-                                  <Input 
-                                    value={editPhotoURL} 
-                                    onChange={(e) => setEditPhotoURL(e.target.value)} 
-                                    placeholder="https://..."
-                                    className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
-                                  />
-                                </div>
-                              </div>
-                              <DialogFooter className="mt-8">
-                                <Button onClick={handleSaveProfile} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-[#1E5A8E]/20">
-                                  Authorize & Sync
-                                </Button>
-                              </DialogFooter>
-                            </DialogContent>
-                          </Dialog>
-                        </div>
-                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-gray-300" /> RESIDENT ID: {user?.uid.substring(0,10).toUpperCase()}
+                    <div className="flex items-center gap-12">
+                      <div className="relative group">
+                        <Avatar className="w-40 h-40 border-8 border-[#F4F7F9] shadow-2xl">
+                          <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} className="object-cover" />
+                          <AvatarFallback className="text-4xl font-black bg-[#1E5A8E] text-white">{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
+                        </Avatar>
+                        <button onClick={() => setIsEditingProfile(true)} className="absolute bottom-2 right-2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center text-[#1E5A8E] hover:bg-gray-50 transition-all border border-gray-100">
+                          <Edit className="w-5 h-5" />
+                        </button>
+                      </div>
+                      <div className="space-y-3 flex-1">
+                        <h3 className="text-5xl font-black text-[#1E5A8E] tracking-tighter">{profile?.firstName} {profile?.lastName}</h3>
+                        <p className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1E5A8E]" /> RESIDENT ID: {user?.uid.substring(0,10).toUpperCase()}
                         </p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                       <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Email Credentials</label>
-                        <div className="p-6 bg-gray-50/50 rounded-2xl border border-gray-100 font-bold text-sm text-[#0F172A]">{profile?.email}</div>
+                        <div className="p-8 bg-gray-50/50 rounded-3xl border border-gray-100 font-bold text-sm text-[#0F172A]">{profile?.email}</div>
                       </div>
                       <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Security Status</label>
-                        <div className="p-6 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100 font-bold text-sm flex items-center gap-3">
-                          <ShieldCheck className="w-5 h-5 opacity-60" /> Verified Municipal Node
+                        <div className="p-8 bg-[#F0FDF4] text-[#166534] rounded-3xl border border-[#DCFCE7] font-bold text-sm flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
+                            <ShieldCheck className="w-5 h-5 text-[#166534]" />
+                          </div>
+                          Verified Municipal Node
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-8 border-t border-gray-50">
+                    <div className="pt-8 flex justify-start">
                       <button 
                         onClick={handleLogout} 
-                        className="px-8 py-5 bg-rose-50/50 text-rose-500 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-rose-100/50 transition-all flex items-center gap-3"
+                        className="px-10 py-5 bg-[#FEF2F2] text-[#991B1B] rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#FEE2E2] transition-all flex items-center gap-3 shadow-sm"
                       >
                         <LogOut className="w-4 h-4" /> Terminate Secure Session
                       </button>
                     </div>
                   </CardContent>
                 </Card>
+
+                {/* System Settings Node (Portal Configuration) */}
+                {isAdmin && (
+                  <div className="space-y-8">
+                    <div className="flex flex-col gap-1">
+                      <h2 className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">System Configuration</h2>
+                      <p className="text-muted-foreground font-bold uppercase tracking-[0.3em] text-[10px] opacity-40">Municipal Node Global Parameters</p>
+                    </div>
+                    
+                    <Card className="border-none shadow-xl rounded-[3rem] overflow-hidden bg-white">
+                      <CardContent className="p-12 space-y-10">
+                        <div className="space-y-4">
+                          <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Global Portal Mission Statement</Label>
+                          <Textarea 
+                            value={portalMission} 
+                            onChange={(e) => setPortalMission(e.target.value)} 
+                            placeholder="Define the primary mission of this municipal node..."
+                            className="min-h-[160px] rounded-[2rem] border-gray-100 bg-[#F8FAFC] p-8 text-sm font-medium focus:ring-[#1E5A8E]/10"
+                          />
+                          <p className="text-[9px] text-gray-400 font-medium italic">This statement synchronizes across the AI Brochure Designer and Public Landing nodes.</p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                           <div className="space-y-3">
+                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Node Accessibility Level</Label>
+                              <Select defaultValue="public">
+                                <SelectTrigger className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC]">
+                                  <SelectValue placeholder="Access Level" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="public">Standard (Public Access)</SelectItem>
+                                  <SelectItem value="restricted">Personnel Restricted</SelectItem>
+                                </SelectContent>
+                              </Select>
+                           </div>
+                           <div className="space-y-3">
+                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">System Node Sync Mode</Label>
+                              <div className="h-14 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center px-6 gap-3">
+                                <Zap className="w-4 h-4 text-emerald-600" />
+                                <span className="text-xs font-black text-emerald-700 uppercase tracking-widest">Real-Time Cloud Synchronization</span>
+                              </div>
+                           </div>
+                        </div>
+
+                        <div className="pt-6 border-t border-gray-50 flex justify-end">
+                          <Button 
+                            onClick={handleSyncSystemSettings} 
+                            className="bg-[#1E5A8E] hover:bg-[#154167] text-white font-black py-7 px-10 rounded-2xl uppercase tracking-[0.2em] text-[10px] shadow-xl shadow-[#1E5A8E]/20"
+                          >
+                            <Save className="w-4 h-4 mr-3" /> Sync System Node
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+
+                {/* Profile Edit Dialog */}
+                <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
+                  <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Sync Credentials</DialogTitle>
+                      <DialogDescription className="font-medium">Update your municipal identity across all nodes.</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-6 pt-6">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">First Name</Label>
+                          <Input 
+                            value={editFirstName} 
+                            onChange={(e) => setEditFirstName(e.target.value)} 
+                            className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Last Name</Label>
+                          <Input 
+                            value={editLastName} 
+                            onChange={(e) => setEditLastName(e.target.value)} 
+                            className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Profile Image URL</Label>
+                        <Input 
+                          value={editPhotoURL} 
+                          onChange={(e) => setEditPhotoURL(e.target.value)} 
+                          placeholder="https://..."
+                          className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter className="mt-8">
+                      <Button onClick={handleSaveProfile} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-[#1E5A8E]/20">
+                        Authorize & Sync
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
             ) : (
               <div className="max-w-4xl mx-auto py-20 animate-in fade-in duration-700">
