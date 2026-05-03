@@ -93,13 +93,17 @@ export function CitizenRequestView({ mode }: CitizenRequestViewProps) {
 
     setSubmitting(true);
     try {
-      // Premium data synchronization: Capture full name from profile
-      const requesterFullName = profile?.firstName && profile?.lastName 
-        ? `${profile.firstName} ${profile.lastName}`.trim() 
-        : (profile?.firstName || user.email || 'Resident Node');
-      
+      // High-fidelity name capture: prioritized combined name, then first name, then email
+      let requesterFullName = 'Resident Node';
+      if (profile?.firstName || profile?.lastName) {
+        requesterFullName = `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim();
+      } else if (user.email) {
+        requesterFullName = user.email;
+      }
+
       await addDoc(collection(db, 'users', user.uid, 'requests'), {
         userId: user.uid,
+        userEmail: user.email,
         requesterName: requesterFullName,
         type: serviceType,
         subject: subject,
@@ -244,7 +248,7 @@ export function CitizenRequestView({ mode }: CitizenRequestViewProps) {
                           </div>
                           <div>
                             <h4 className="text-sm font-black text-gray-800 tracking-tight">{req.type}</h4>
-                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Sync ID: {req.id.substring(0,8)}</p>
+                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Sync ID: {req.id.substring(0,8).toUpperCase()}</p>
                           </div>
                         </div>
                         <div className={cn(

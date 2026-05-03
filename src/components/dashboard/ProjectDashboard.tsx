@@ -174,9 +174,9 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                       </div>
                       <div className="space-y-2">
                         <div className="flex items-center gap-4">
-                          <h4 className="text-2xl font-black text-[#1E5A8E] tracking-tight">{req.type}</h4>
+                          <h4 className="text-3xl font-black text-[#1E5A8E] tracking-tight leading-tight">{req.type}</h4>
                           <Badge className={cn(
-                            "border-none text-[8px] font-black uppercase tracking-widest px-3 py-1 rounded-md",
+                            "border-none text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-md",
                             req.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 
                             req.status === 'Processing' ? 'bg-blue-100 text-blue-700' :
                             req.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 
@@ -186,11 +186,11 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                           </Badge>
                         </div>
                         <div className="space-y-1">
-                          <p className="text-[11px] text-gray-400 font-black uppercase tracking-widest">
-                            Resident: <span className="text-gray-700">{req.requesterName || 'Resident Node'}</span>
+                          <p className="text-[12px] text-gray-400 font-black uppercase tracking-widest">
+                            Resident: <span className="text-gray-800 font-extrabold">{req.requesterName || req.userEmail || 'Resident Node'}</span>
                           </p>
-                          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">
-                            Subject: <span className="text-gray-500">{req.subject}</span> • ID: <span className="font-mono text-[9px] text-[#1E5A8E]/40">{req.id.substring(0, 8)}</span>
+                          <p className="text-[11px] text-gray-400 font-bold uppercase tracking-tight">
+                            Subject: <span className="text-gray-600 font-black">{req.subject}</span> • ID: <span className="font-mono text-[10px] text-[#1E5A8E]/40">{req.id.substring(0, 8).toUpperCase()}</span>
                           </p>
                         </div>
                       </div>
