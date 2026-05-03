@@ -46,9 +46,9 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
           <a href="#transparency" className="text-xs font-black uppercase tracking-widest text-gray-400 hover:text-[#1E5A8E] transition-colors">Transparency</a>
           <Button 
             onClick={onSignInClick}
-            className="bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest px-8 h-12 rounded-xl shadow-xl shadow-[#1E5A8E]/20"
+            className="bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-[0.2em] px-8 h-12 rounded-xl shadow-xl shadow-[#1E5A8E]/20"
           >
-            Personnel Node
+            PERSONNEL NODE
           </Button>
         </div>
       </nav>
@@ -70,9 +70,9 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button 
                 onClick={onSignInClick}
-                className="h-16 px-10 bg-[#1E5A8E] hover:bg-[#154167] text-white text-xs font-black uppercase tracking-widest rounded-2xl shadow-2xl shadow-[#1E5A8E]/30"
+                className="h-16 px-10 bg-[#1E5A8E] hover:bg-[#154167] text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl shadow-[0_20px_40px_rgba(30,90,142,0.3)] border-none transition-all hover:-translate-y-1"
               >
-                Access Resident Hub <ArrowRight className="ml-3 w-4 h-4" />
+                PERSONNEL NODE <ArrowRight className="ml-3 w-4 h-4" />
               </Button>
             </div>
           </div>
