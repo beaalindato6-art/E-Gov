@@ -264,44 +264,44 @@ export default function EGovernancePortalApp() {
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 bg-[#F4F7F9]">
-          <header className="h-[72px] bg-[#1E5A8E] text-white flex items-center justify-between px-10 shrink-0 rounded-bl-[40px] shadow-lg sticky top-0 z-40">
-            <div className="flex items-center gap-6">
+          <header className="h-[72px] bg-[#1E5A8E] text-white flex items-center justify-between px-4 md:px-10 shrink-0 rounded-bl-[40px] shadow-lg sticky top-0 z-40">
+            <div className="flex items-center gap-3 md:gap-6 min-w-0">
               <SidebarTrigger className="text-white opacity-60 hover:opacity-100" />
-              <h2 className="text-sm font-bold tracking-tight">
-                E-Governance Portal: <span className="font-normal opacity-80">Enhancing Transparency and Accessibility in Local Government Transactions</span>
+              <h2 className="text-xs md:text-sm font-bold tracking-tight truncate">
+                E-Governance Portal: <span className="font-normal opacity-80 hidden md:inline">Enhancing Transparency and Accessibility in Local Government Transactions</span>
               </h2>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-sm font-bold leading-none">Welcome, {profile?.firstName || 'Resident'}.</p>
+            <div className="flex items-center gap-2 md:gap-4 shrink-0">
+              <div className="text-right hidden sm:block">
+                <p className="text-sm font-bold leading-none">{profile?.firstName || 'Resident'}</p>
               </div>
-              <Avatar className="w-10 h-10 border-2 border-white/20">
+              <Avatar className="w-8 h-8 md:w-10 md:h-10 border-2 border-white/20">
                 <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/100/100`} />
                 <AvatarFallback>{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
               </Avatar>
             </div>
           </header>
 
-          <main className="flex-1 overflow-auto p-10 lg:p-12">
+          <main className="flex-1 overflow-auto p-6 md:p-10 lg:p-12">
             {view === 'home' ? (
               isAdmin ? <ProjectDashboard viewMode="analytics" /> : <CitizenDashboard />
             ) : view === 'brochure' ? (
                isAdmin ? (
-                <div className="max-w-[1400px] mx-auto space-y-20 animate-in fade-in duration-700">
+                <div className="max-w-[1400px] mx-auto space-y-12 md:space-y-20 animate-in fade-in duration-700">
                   <div className="flex flex-col items-center text-center">
-                    <h3 className="text-5xl font-black text-[#1E5A8E] tracking-tighter uppercase">Brochure Designer</h3>
+                    <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter uppercase">Brochure Designer</h3>
                     <p className="text-muted-foreground/60 font-black uppercase tracking-[0.3em] text-[10px] mt-4">High-Fidelity Civic Assets</p>
                   </div>
-                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-16">
+                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 md:gap-16">
                       <div className="xl:col-span-4">
-                        <Card className="border-none shadow-xl rounded-3xl overflow-hidden bg-white sticky top-32">
-                          <CardHeader className="p-10 pb-6 border-b border-gray-100 bg-[#1E5A8E] text-white">
+                        <Card className="border-none shadow-xl rounded-3xl overflow-hidden bg-white xl:sticky xl:top-32">
+                          <CardHeader className="p-6 md:p-10 pb-6 border-b border-gray-100 bg-[#1E5A8E] text-white">
                             <div className="flex items-center gap-4">
                               <Sparkles className="w-5 h-5 text-secondary" />
                               <CardTitle className="text-lg font-black tracking-tight uppercase">AI Orchestrator</CardTitle>
                             </div>
                           </CardHeader>
-                          <CardContent className="p-10">
+                          <CardContent className="p-6 md:p-10">
                             <AIControlPanel currentData={brochureData} onContentGenerated={handleUpdateBrochure} />
                           </CardContent>
                         </Card>
@@ -317,47 +317,47 @@ export default function EGovernancePortalApp() {
             ) : view === 'applications' ? (
                isAdmin ? <ProjectDashboard viewMode="applications" /> : <CitizenRequestView mode="applications" />
             ) : view === 'events' ? (
-              <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
-                <div className="flex items-center justify-between">
+              <div className="max-w-6xl mx-auto space-y-8 md:space-y-12 animate-in fade-in duration-700 pb-20">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex flex-col gap-2">
-                    <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
-                    <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-xs opacity-60 text-left">Synchronized Civic Activities</p>
+                    <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
+                    <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-[10px] md:text-xs opacity-60 text-left">Synchronized Civic Activities</p>
                   </div>
                   {isAdmin && (
                     <Dialog open={isCreateEventOpen} onOpenChange={setIsCreateEventOpen}>
                       <DialogTrigger asChild>
-                        <Button className="h-16 px-8 bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20">
+                        <Button className="h-14 md:h-16 px-6 md:px-8 bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20">
                           <Plus className="w-4 h-4 mr-2" /> Add New Activity
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="sm:max-w-[500px] rounded-[3rem] p-10">
+                      <DialogContent className="sm:max-w-[500px] rounded-[2rem] md:rounded-[3rem] p-6 md:p-10">
                         <DialogHeader>
-                          <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Activity</DialogTitle>
-                          <DialogDescription className="font-medium">Enter details for the new municipal event node.</DialogDescription>
+                          <DialogTitle className="text-xl md:text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Authorized Activity</DialogTitle>
+                          <DialogDescription className="font-medium text-sm">Enter details for the new municipal event node.</DialogDescription>
                         </DialogHeader>
-                        <div className="space-y-6 pt-6">
+                        <div className="space-y-4 md:space-y-6 pt-4 md:pt-6">
                           <div className="space-y-2">
                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Activity Title</Label>
-                            <Input value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} placeholder="e.g., Town Hall Budget Hearing" className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10" />
+                            <Input value={newEvent.title} onChange={e => setNewEvent({...newEvent, title: e.target.value})} placeholder="e.g., Town Hall Budget Hearing" className="h-12 md:h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10" />
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                               <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Date</Label>
-                              <Input type="date" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} className="h-14 rounded-2xl border-gray-100" />
+                              <Input type="date" value={newEvent.date} onChange={e => setNewEvent({...newEvent, date: e.target.value})} className="h-12 md:h-14 rounded-2xl border-gray-100" />
                             </div>
                             <div className="space-y-2">
                               <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Time</Label>
-                              <Input type="time" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} className="h-14 rounded-2xl border-gray-100" />
+                              <Input type="time" value={newEvent.time} onChange={e => setNewEvent({...newEvent, time: e.target.value})} className="h-12 md:h-14 rounded-2xl border-gray-100" />
                             </div>
                           </div>
                           <div className="space-y-2">
                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Location Node</Label>
-                            <Input value={newEvent.location} onChange={e => setNewEvent({...newEvent, location: e.target.value})} placeholder="e.g., Municipal Hall" className="h-14 rounded-2xl border-gray-100" />
+                            <Input value={newEvent.location} onChange={e => setNewEvent({...newEvent, location: e.target.value})} placeholder="e.g., Municipal Hall" className="h-12 md:h-14 rounded-2xl border-gray-100" />
                           </div>
                           <div className="space-y-2">
                             <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Category</Label>
                             <Select value={newEvent.category} onValueChange={val => setNewEvent({...newEvent, category: val})}>
-                              <SelectTrigger className="h-14 rounded-2xl border-gray-100">
+                              <SelectTrigger className="h-12 md:h-14 rounded-2xl border-gray-100">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -366,35 +366,35 @@ export default function EGovernancePortalApp() {
                             </Select>
                           </div>
                         </div>
-                        <DialogFooter className="mt-8">
-                          <Button onClick={handleCreateEvent} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs">Authorize & Sync</Button>
+                        <DialogFooter className="mt-6 md:mt-8">
+                          <Button onClick={handleCreateEvent} className="w-full bg-[#1E5A8E] text-white font-black py-6 md:py-7 rounded-2xl uppercase tracking-widest text-xs">Authorize & Sync</Button>
                         </DialogFooter>
                       </DialogContent>
                     </Dialog>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 pt-4 md:pt-8">
                   {isEventsLoading ? (
                     <div className="col-span-full flex justify-center py-20">
                       <Loader2 className="w-10 h-10 animate-spin text-[#1E5A8E] opacity-20" />
                     </div>
                   ) : (firestoreEvents?.length ? firestoreEvents : []).map((event, i) => (
-                    <Card key={event.id} className="border-none shadow-2xl rounded-[3rem] overflow-hidden group hover:-translate-y-2 transition-all bg-white relative">
-                      <div className="h-40 bg-[#1E5A8E] p-8 text-white relative">
-                        <Badge className="absolute top-6 right-6 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase py-1.5 px-3 backdrop-blur-md">
+                    <Card key={event.id} className="border-none shadow-xl md:shadow-2xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden group hover:-translate-y-2 transition-all bg-white relative">
+                      <div className="h-32 md:h-40 bg-[#1E5A8E] p-6 md:p-8 text-white relative">
+                        <Badge className="absolute top-4 right-4 md:top-6 md:right-6 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase py-1.5 px-3 backdrop-blur-md">
                           {event.category}
                         </Badge>
-                        <Calendar className="w-10 h-10 opacity-30" />
+                        <Calendar className="w-8 h-8 md:w-10 md:h-10 opacity-30" />
                         {isAdmin && (
-                          <button onClick={() => handleDeleteEvent(event.id)} className="absolute top-6 left-6 w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+                          <button onClick={() => handleDeleteEvent(event.id)} className="absolute top-4 left-4 md:top-6 md:left-6 w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
                             <HardDrive className="w-4 h-4 text-white" />
                           </button>
                         )}
                       </div>
-                      <CardContent className="p-10 space-y-6">
-                        <h4 className="text-xl font-black text-[#1E5A8E] leading-tight tracking-tight min-h-[3rem]">{event.title}</h4>
-                        <div className="space-y-3">
+                      <CardContent className="p-6 md:p-10 space-y-4 md:space-y-6">
+                        <h4 className="text-lg md:text-xl font-black text-[#1E5A8E] leading-tight tracking-tight min-h-[3rem]">{event.title}</h4>
+                        <div className="space-y-2 md:space-y-3">
                            <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                              <Calendar className="w-4 h-4 opacity-50" /> {event.date}
                            </div>
@@ -411,12 +411,12 @@ export default function EGovernancePortalApp() {
                 </div>
               </div>
             ) : view === 'service' ? (
-              <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
+              <div className="max-w-6xl mx-auto space-y-8 md:space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-2">
-                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Service Directory</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
+                  <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Service Directory</h1>
+                  <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-[10px] md:text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-4 md:pt-8">
                   {[
                     { name: "Emergency Response (911)", dept: "Public Safety", contact: "911", icon: Shield },
                     { name: "Treasury & Finance", dept: "Tax & Payments", contact: "treasury@gov.ph", icon: FileText },
@@ -425,17 +425,17 @@ export default function EGovernancePortalApp() {
                     { name: "Health & Social Services", dept: "Wellness", contact: "health@gov.ph", icon: Shield },
                     { name: "Tourism & Cultural Office", dept: "Promotion", contact: "tourism@gov.ph", icon: Globe }
                   ].map((service, i) => (
-                    <Card key={i} className="border-none shadow-xl rounded-[2.5rem] overflow-hidden p-10 bg-white group hover:bg-[#1E5A8E] transition-all cursor-pointer">
-                      <div className="flex items-center gap-10">
-                        <div className="w-20 h-20 rounded-3xl bg-[#E8F3FA] flex items-center justify-center group-hover:bg-white/10 shadow-inner">
-                          <service.icon className="w-10 h-10 text-[#1E5A8E] group-hover:text-white transition-colors" />
+                    <Card key={i} className="border-none shadow-lg md:shadow-xl rounded-[2rem] md:rounded-[2.5rem] overflow-hidden p-6 md:p-10 bg-white group hover:bg-[#1E5A8E] transition-all cursor-pointer">
+                      <div className="flex items-center gap-6 md:gap-10">
+                        <div className="w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-2xl md:rounded-3xl bg-[#E8F3FA] flex items-center justify-center group-hover:bg-white/10 shadow-inner">
+                          <service.icon className="w-8 h-8 md:w-10 md:h-10 text-[#1E5A8E] group-hover:text-white transition-colors" />
                         </div>
-                        <div className="space-y-1">
-                          <h4 className="text-2xl font-black text-[#1E5A8E] group-hover:text-white tracking-tight transition-colors">{service.name}</h4>
-                          <p className="text-[10px] font-black text-gray-400 group-hover:text-white/60 uppercase tracking-widest transition-colors">{service.dept}</p>
-                          <div className="pt-3 flex flex-col gap-1">
+                        <div className="space-y-1 min-w-0">
+                          <h4 className="text-xl md:text-2xl font-black text-[#1E5A8E] group-hover:text-white tracking-tight transition-colors truncate">{service.name}</h4>
+                          <p className="text-[9px] md:text-[10px] font-black text-gray-400 group-hover:text-white/60 uppercase tracking-widest transition-colors">{service.dept}</p>
+                          <div className="pt-2 md:pt-3 flex flex-col gap-1">
                             <span className="flex items-center gap-2 text-xs font-bold text-[#1E5A8E] group-hover:text-white opacity-80 transition-colors">
-                              <Phone className="w-4 h-4" /> {service.contact}
+                              <Phone className="w-3 md:w-4 h-3 md:h-4" /> {service.contact}
                             </span>
                           </div>
                         </div>
@@ -445,18 +445,18 @@ export default function EGovernancePortalApp() {
                 </div>
               </div>
             ) : view === 'settings' ? (
-              <div className="max-w-5xl mx-auto space-y-16 animate-in fade-in duration-700 pb-32">
+              <div className="max-w-5xl mx-auto space-y-12 md:space-y-16 animate-in fade-in duration-700 pb-32">
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Personnel Node</h1>
+                  <h1 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Personnel Node</h1>
                   <p className="text-muted-foreground font-bold uppercase tracking-[0.4em] text-[10px] opacity-40">Security & Authentication Synchronized</p>
                 </div>
                 
                 {/* Identity Card (Profile) */}
-                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
-                  <CardContent className="p-16 space-y-12">
-                    <div className="flex items-center gap-12">
+                <Card className="border-none shadow-xl md:shadow-2xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
+                  <CardContent className="p-8 md:p-16 space-y-10 md:space-y-12">
+                    <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left">
                       <div className="relative group">
-                        <Avatar className="w-40 h-40 border-8 border-[#F4F7F9] shadow-2xl">
+                        <Avatar className="w-32 h-32 md:w-40 md:h-40 border-6 md:border-8 border-[#F4F7F9] shadow-2xl">
                           <AvatarImage src={profile?.photoURL || `https://picsum.photos/seed/${user?.uid}/200/200`} className="object-cover" />
                           <AvatarFallback className="text-4xl font-black bg-[#1E5A8E] text-white">{(profile?.firstName?.[0] || 'U')}</AvatarFallback>
                         </Avatar>
@@ -464,23 +464,23 @@ export default function EGovernancePortalApp() {
                           <Edit className="w-5 h-5" />
                         </button>
                       </div>
-                      <div className="space-y-3 flex-1">
-                        <h3 className="text-5xl font-black text-[#1E5A8E] tracking-tighter">{profile?.firstName} {profile?.lastName}</h3>
-                        <p className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                      <div className="space-y-2 md:space-y-3 flex-1 min-w-0">
+                        <h3 className="text-3xl md:text-5xl font-black text-[#1E5A8E] tracking-tighter truncate">{profile?.firstName} {profile?.lastName}</h3>
+                        <p className="text-[10px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#1E5A8E]" /> RESIDENT ID: {user?.uid.substring(0,10).toUpperCase()}
                         </p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                       <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Email Credentials</label>
-                        <div className="p-8 bg-gray-50/50 rounded-3xl border border-gray-100 font-bold text-sm text-[#0F172A]">{profile?.email}</div>
+                        <div className="p-6 md:p-8 bg-gray-50/50 rounded-2xl md:rounded-3xl border border-gray-100 font-bold text-sm text-[#0F172A] break-all">{profile?.email}</div>
                       </div>
                       <div className="space-y-3">
                         <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Security Status</label>
-                        <div className="p-8 bg-[#F0FDF4] text-[#166534] rounded-3xl border border-[#DCFCE7] font-bold text-sm flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
+                        <div className="p-6 md:p-8 bg-[#F0FDF4] text-[#166534] rounded-2xl md:rounded-3xl border border-[#DCFCE7] font-bold text-sm flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
                             <ShieldCheck className="w-5 h-5 text-[#166534]" />
                           </div>
                           Verified Municipal Node
@@ -488,10 +488,10 @@ export default function EGovernancePortalApp() {
                       </div>
                     </div>
 
-                    <div className="pt-8 flex justify-start">
+                    <div className="pt-4 md:pt-8 flex justify-center md:justify-start">
                       <button 
                         onClick={handleLogout} 
-                        className="px-10 py-5 bg-[#FEF2F2] text-[#991B1B] rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#FEE2E2] transition-all flex items-center gap-3 shadow-sm"
+                        className="w-full md:w-auto px-8 md:px-10 py-5 bg-[#FEF2F2] text-[#991B1B] rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#FEE2E2] transition-all flex items-center justify-center gap-3 shadow-sm"
                       >
                         <LogOut className="w-4 h-4" /> Terminate Secure Session
                       </button>
@@ -501,26 +501,26 @@ export default function EGovernancePortalApp() {
 
                 {/* System Settings Node (Portal Configuration) */}
                 {isAdmin && (
-                  <div className="space-y-8">
+                  <div className="space-y-6 md:space-y-8">
                     <div className="flex flex-col gap-1">
                       <h2 className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">System Configuration</h2>
                       <p className="text-muted-foreground font-bold uppercase tracking-[0.3em] text-[10px] opacity-40">Municipal Node Global Parameters</p>
                     </div>
                     
-                    <Card className="border-none shadow-xl rounded-[3rem] overflow-hidden bg-white">
-                      <CardContent className="p-12 space-y-10">
+                    <Card className="border-none shadow-lg md:shadow-xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
+                      <CardContent className="p-8 md:p-12 space-y-8 md:space-y-10">
                         <div className="space-y-4">
                           <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Global Portal Mission Statement</Label>
                           <Textarea 
                             value={portalMission} 
                             onChange={(e) => setPortalMission(e.target.value)} 
                             placeholder="Define the primary mission of this municipal node..."
-                            className="min-h-[160px] rounded-[2rem] border-gray-100 bg-[#F8FAFC] p-8 text-sm font-medium focus:ring-[#1E5A8E]/10"
+                            className="min-h-[140px] md:min-h-[160px] rounded-[1.5rem] md:rounded-[2rem] border-gray-100 bg-[#F8FAFC] p-6 md:p-8 text-sm font-medium focus:ring-[#1E5A8E]/10"
                           />
                           <p className="text-[9px] text-gray-400 font-medium italic">This statement synchronizes across the AI Brochure Designer and Public Landing nodes.</p>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-4">
                            <div className="space-y-3">
                               <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Node Accessibility Level</Label>
                               <Select defaultValue="public">
@@ -537,7 +537,7 @@ export default function EGovernancePortalApp() {
                               <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">System Node Sync Mode</Label>
                               <div className="h-14 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center px-6 gap-3">
                                 <Zap className="w-4 h-4 text-emerald-600" />
-                                <span className="text-xs font-black text-emerald-700 uppercase tracking-widest">Real-Time Cloud Synchronization</span>
+                                <span className="text-[10px] md:text-xs font-black text-emerald-700 uppercase tracking-widest">Real-Time Sync</span>
                               </div>
                            </div>
                         </div>
@@ -545,7 +545,7 @@ export default function EGovernancePortalApp() {
                         <div className="pt-6 border-t border-gray-50 flex justify-end">
                           <Button 
                             onClick={handleSyncSystemSettings} 
-                            className="bg-[#1E5A8E] hover:bg-[#154167] text-white font-black py-7 px-10 rounded-2xl uppercase tracking-[0.2em] text-[10px] shadow-xl shadow-[#1E5A8E]/20"
+                            className="w-full md:w-auto bg-[#1E5A8E] hover:bg-[#154167] text-white font-black py-7 px-10 rounded-2xl uppercase tracking-[0.2em] text-[10px] shadow-xl shadow-[#1E5A8E]/20"
                           >
                             <Save className="w-4 h-4 mr-3" /> Sync System Node
                           </Button>
@@ -557,19 +557,19 @@ export default function EGovernancePortalApp() {
 
                 {/* Profile Edit Dialog */}
                 <Dialog open={isEditingProfile} onOpenChange={setIsEditingProfile}>
-                  <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-10">
+                  <DialogContent className="sm:max-w-[450px] rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10">
                     <DialogHeader>
-                      <DialogTitle className="text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Sync Credentials</DialogTitle>
-                      <DialogDescription className="font-medium">Update your municipal identity across all nodes.</DialogDescription>
+                      <DialogTitle className="text-xl md:text-2xl font-black text-[#1E5A8E] tracking-tighter uppercase">Sync Credentials</DialogTitle>
+                      <DialogDescription className="font-medium text-sm">Update your municipal identity across all nodes.</DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-6 pt-6">
-                      <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-4 md:space-y-6 pt-4 md:pt-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">First Name</Label>
                           <Input 
                             value={editFirstName} 
                             onChange={(e) => setEditFirstName(e.target.value)} 
-                            className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                            className="h-12 md:h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
                           />
                         </div>
                         <div className="space-y-2">
@@ -577,7 +577,7 @@ export default function EGovernancePortalApp() {
                           <Input 
                             value={editLastName} 
                             onChange={(e) => setEditLastName(e.target.value)} 
-                            className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                            className="h-12 md:h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
                           />
                         </div>
                       </div>
@@ -587,12 +587,12 @@ export default function EGovernancePortalApp() {
                           value={editPhotoURL} 
                           onChange={(e) => setEditPhotoURL(e.target.value)} 
                           placeholder="https://..."
-                          className="h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
+                          className="h-12 md:h-14 rounded-2xl border-gray-100 focus:ring-[#1E5A8E]/10"
                         />
                       </div>
                     </div>
-                    <DialogFooter className="mt-8">
-                      <Button onClick={handleSaveProfile} className="w-full bg-[#1E5A8E] text-white font-black py-7 rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-[#1E5A8E]/20">
+                    <DialogFooter className="mt-6 md:mt-8">
+                      <Button onClick={handleSaveProfile} className="w-full bg-[#1E5A8E] text-white font-black py-6 md:py-7 rounded-2xl uppercase tracking-widest text-xs shadow-xl shadow-[#1E5A8E]/20">
                         Authorize & Sync
                       </Button>
                     </DialogFooter>
@@ -600,19 +600,19 @@ export default function EGovernancePortalApp() {
                 </Dialog>
               </div>
             ) : (
-              <div className="max-w-4xl mx-auto py-20 animate-in fade-in duration-700">
-                <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white">
-                  <CardContent className="p-20 flex flex-col items-center text-center gap-10">
-                    <div className="w-32 h-32 bg-[#1E5A8E]/5 rounded-full flex items-center justify-center">
-                      <Lock className="h-12 w-12 text-[#1E5A8E] opacity-20" />
+              <div className="max-w-4xl mx-auto py-12 md:py-20 animate-in fade-in duration-700">
+                <Card className="border-none shadow-2xl rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-white">
+                  <CardContent className="p-10 md:p-20 flex flex-col items-center text-center gap-6 md:gap-10">
+                    <div className="w-24 h-24 md:w-32 md:h-32 bg-[#1E5A8E]/5 rounded-full flex items-center justify-center">
+                      <Lock className="h-10 w-10 md:h-12 md:w-12 text-[#1E5A8E] opacity-20" />
                     </div>
-                    <div className="space-y-4">
-                      <h3 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">Module Access Initializing</h3>
+                    <div className="space-y-2 md:space-y-4">
+                      <h3 className="text-2xl md:text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">Module Access Initializing</h3>
                       <p className="text-gray-400 font-bold uppercase tracking-[0.4em] text-[10px]">Secure Operational Environment</p>
                     </div>
                     <button 
                       onClick={() => setView('home')}
-                      className="px-8 py-4 bg-[#1E5A8E] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20 hover:-translate-y-1 transition-all"
+                      className="px-6 md:px-8 py-3 md:py-4 bg-[#1E5A8E] text-white text-[10px] font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-[#1E5A8E]/20 hover:-translate-y-1 transition-all"
                     >
                       Return to Command Center
                     </button>
