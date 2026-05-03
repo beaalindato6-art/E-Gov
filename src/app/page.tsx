@@ -258,34 +258,36 @@ export default function EGovernancePortalApp() {
             ) : view === 'events' ? (
               <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-2">
-                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Municipal Events</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Synchronized Civic Activities</p>
+                  <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase text-left">Municipal Events</h1>
+                  <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-xs opacity-60 text-left">Synchronized Civic Activities</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-8">
                   {[
-                    { title: "Town Hall Budget Hearing", date: "June 15, 2024", time: "6:00 PM", location: "Municipal Hall", category: "Governance" },
-                    { title: "Civic Parade & Festival", date: "July 04, 2024", time: "8:00 AM", location: "City Plaza", category: "Culture" },
-                    { title: "Vaccination Drive", date: "June 18, 2024", time: "9:00 AM", location: "Health Center", category: "Health" },
-                    { title: "Zumba in the Park", date: "June 20, 2024", time: "5:00 PM", location: "People's Park", category: "Wellness" },
-                    { title: "Digital Literacy Workshop", date: "June 22, 2024", time: "1:00 PM", location: "Public Library", category: "Education" },
-                    { title: "Clean-up Drive (Coastal)", date: "June 25, 2024", time: "6:00 AM", location: "Beach Front", category: "Environment" }
+                    { title: "Town Hall Budget Hearing", date: "JUNE 15, 2024", time: "6:00 PM", location: "MUNICIPAL HALL", category: "GOVERNANCE" },
+                    { title: "Civic Parade & Festival", date: "JULY 04, 2024", time: "8:00 AM", location: "CITY PLAZA", category: "CULTURE" },
+                    { title: "Vaccination Drive", date: "JUNE 18, 2024", time: "9:00 AM", location: "HEALTH CENTER", category: "HEALTH" },
+                    { title: "Zumba in the Park", date: "JUNE 20, 2024", time: "5:00 PM", location: "PEOPLE'S PARK", category: "WELLNESS" },
+                    { title: "Digital Literacy Workshop", date: "JUNE 22, 2024", time: "1:00 PM", location: "PUBLIC LIBRARY", category: "EDUCATION" },
+                    { title: "Clean-up Drive (Coastal)", date: "JUNE 25, 2024", time: "6:00 AM", location: "BEACH FRONT", category: "ENVIRONMENT" }
                   ].map((event, i) => (
-                    <Card key={i} className="border-none shadow-xl rounded-[2rem] overflow-hidden group hover:-translate-y-2 transition-all">
-                      <div className="h-32 bg-[#1E5A8E] p-8 text-white relative">
-                        <Badge className="absolute top-4 right-4 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase">{event.category}</Badge>
-                        <Calendar className="w-8 h-8 opacity-20" />
+                    <Card key={i} className="border-none shadow-2xl rounded-[3rem] overflow-hidden group hover:-translate-y-2 transition-all bg-white">
+                      <div className="h-40 bg-[#1E5A8E] p-8 text-white relative">
+                        <Badge className="absolute top-6 right-6 bg-white/20 text-white border-none text-[8px] font-black tracking-widest uppercase py-1.5 px-3 backdrop-blur-md">
+                          {event.category}
+                        </Badge>
+                        <Calendar className="w-10 h-10 opacity-30" />
                       </div>
-                      <CardContent className="p-8 space-y-4">
-                        <h4 className="text-lg font-black text-[#1E5A8E] leading-tight">{event.title}</h4>
-                        <div className="space-y-2">
-                           <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                             <Calendar className="w-3 h-3" /> {event.date}
+                      <CardContent className="p-10 space-y-6">
+                        <h4 className="text-xl font-black text-[#1E5A8E] leading-tight tracking-tight min-h-[3rem]">{event.title}</h4>
+                        <div className="space-y-3">
+                           <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                             <Calendar className="w-4 h-4 opacity-50" /> {event.date}
                            </div>
-                           <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                             <Clock className="w-3 h-3" /> {event.time}
+                           <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                             <Clock className="w-4 h-4 opacity-50" /> {event.time}
                            </div>
-                           <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                             <MapPin className="w-3 h-3" /> {event.location}
+                           <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                             <MapPin className="w-4 h-4 opacity-50" /> {event.location}
                            </div>
                         </div>
                       </CardContent>
@@ -297,9 +299,9 @@ export default function EGovernancePortalApp() {
               <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-2">
                   <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Service Directory</h1>
-                  <p className="text-muted-foreground font-medium uppercase tracking-widest text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
+                  <p className="text-muted-foreground font-medium uppercase tracking-[0.4em] text-xs opacity-60">Authorized Municipal Hotlines & Offices</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
                   {[
                     { name: "Emergency Response (911)", dept: "Public Safety", contact: "911", icon: Shield },
                     { name: "Treasury & Finance", dept: "Tax & Payments", contact: "treasury@gov.ph", icon: FileText },
@@ -308,16 +310,18 @@ export default function EGovernancePortalApp() {
                     { name: "Health & Social Services", dept: "Wellness", contact: "health@gov.ph", icon: Shield },
                     { name: "Tourism & Cultural Office", dept: "Promotion", contact: "tourism@gov.ph", icon: Globe }
                   ].map((service, i) => (
-                    <Card key={i} className="border-none shadow-xl rounded-[2rem] overflow-hidden p-10 bg-white group hover:bg-[#1E5A8E] transition-all">
-                      <div className="flex items-center gap-8">
-                        <div className="w-16 h-16 rounded-2xl bg-[#E8F3FA] flex items-center justify-center group-hover:bg-white/10">
-                          <service.icon className="w-8 h-8 text-[#1E5A8E] group-hover:text-white" />
+                    <Card key={i} className="border-none shadow-xl rounded-[2.5rem] overflow-hidden p-10 bg-white group hover:bg-[#1E5A8E] transition-all cursor-pointer">
+                      <div className="flex items-center gap-10">
+                        <div className="w-20 h-20 rounded-3xl bg-[#E8F3FA] flex items-center justify-center group-hover:bg-white/10 shadow-inner">
+                          <service.icon className="w-10 h-10 text-[#1E5A8E] group-hover:text-white transition-colors" />
                         </div>
                         <div className="space-y-1">
-                          <h4 className="text-xl font-black text-[#1E5A8E] group-hover:text-white tracking-tight">{service.name}</h4>
-                          <p className="text-[10px] font-black text-gray-400 group-hover:text-white/60 uppercase tracking-widest">{service.dept}</p>
-                          <div className="pt-2 flex flex-col gap-1">
-                            <span className="flex items-center gap-2 text-xs font-bold text-[#1E5A8E] group-hover:text-white opacity-80"><Phone className="w-3 h-3" /> {service.contact}</span>
+                          <h4 className="text-2xl font-black text-[#1E5A8E] group-hover:text-white tracking-tight transition-colors">{service.name}</h4>
+                          <p className="text-[10px] font-black text-gray-400 group-hover:text-white/60 uppercase tracking-widest transition-colors">{service.dept}</p>
+                          <div className="pt-3 flex flex-col gap-1">
+                            <span className="flex items-center gap-2 text-xs font-bold text-[#1E5A8E] group-hover:text-white opacity-80 transition-colors">
+                              <Phone className="w-4 h-4" /> {service.contact}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -329,7 +333,7 @@ export default function EGovernancePortalApp() {
               <div className="max-w-4xl mx-auto space-y-4 animate-in fade-in duration-700 pb-20">
                 <div className="flex flex-col gap-1">
                   <h1 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Personnel Node</h1>
-                  <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px] opacity-40">Security & Authentication Synchronized</p>
+                  <p className="text-muted-foreground font-bold uppercase tracking-[0.4em] text-[10px] opacity-40">Security & Authentication Synchronized</p>
                 </div>
                 
                 <Card className="border-none shadow-2xl rounded-[3rem] overflow-hidden bg-white mt-10">
@@ -429,7 +433,7 @@ export default function EGovernancePortalApp() {
                     </div>
                     <div className="space-y-4">
                       <h3 className="text-3xl font-black text-[#1E5A8E] tracking-tighter uppercase">Module Access Initializing</h3>
-                      <p className="text-gray-400 font-bold uppercase tracking-[0.3em] text-[10px]">Secure Operational Environment</p>
+                      <p className="text-gray-400 font-bold uppercase tracking-[0.4em] text-[10px]">Secure Operational Environment</p>
                     </div>
                     <button 
                       onClick={() => setView('home')}
