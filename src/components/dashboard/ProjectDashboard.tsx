@@ -32,9 +32,9 @@ import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useToast } from '@/hooks/use-toast';
 
 const BUDGET_DATA = [
-  { name: 'Budget Status', value: 65, color: '#1E5A8E' },
-  { name: 'Allocated', value: 20, color: '#4FB0AE' },
-  { name: 'Progress', value: 15, color: '#BDE4E4' },
+  { name: 'BUDGET STATUS', value: 65, color: '#1E5A8E' },
+  { name: 'ALLOCATED', value: 20, color: '#4FB0AE' },
+  { name: 'PROGRESS', value: 15, color: '#BDE4E4' },
 ];
 
 const APPLICATION_TYPES = [
@@ -268,46 +268,48 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
   return (
     <div className="space-y-10 animate-in fade-in duration-700 pb-20">
       <div className="flex items-center gap-2 mb-2">
-        <h2 className="text-3xl md:text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Overview</h2>
+        <h2 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Overview</h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         
-        {/* Row 1: Left - Budget Status */}
-        <div className="lg:col-span-4">
-          <Card className="dashboard-card h-full rounded-[2.5rem] bg-white border-none shadow-sm">
-            <CardHeader className="p-6 md:p-8 pb-0">
-              <CardTitle className="text-lg font-black text-gray-800 tracking-tight">Budget Status</CardTitle>
+        {/* Row 1: Left - Budget Status (Tall Card) */}
+        <div className="lg:col-span-4 h-full">
+          <Card className="dashboard-card h-full rounded-[2.5rem] bg-white border-none shadow-sm flex flex-col">
+            <CardHeader className="p-10 pb-0">
+              <CardTitle className="text-xl font-black text-[#0F172A] tracking-tight">Budget Status</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col items-center p-6 md:p-8 pt-0">
-              <div className="h-[200px] md:h-[240px] w-full relative">
+            <CardContent className="flex-1 flex flex-col items-center justify-center p-10 pt-4">
+              <div className="h-[250px] w-full relative">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={BUDGET_DATA}
                       cx="50%"
                       cy="50%"
-                      innerRadius={55}
-                      outerRadius={75}
-                      paddingAngle={6}
+                      innerRadius={70}
+                      outerRadius={95}
+                      paddingAngle={4}
                       dataKey="value"
+                      startAngle={90}
+                      endAngle={450}
                     >
                       {BUDGET_DATA.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
+                        <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
                       ))}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-3xl md:text-4xl font-black text-[#1E5A8E]">65%</span>
-                  <span className="text-[9px] uppercase font-bold text-gray-400 tracking-widest mt-1">allocated</span>
+                  <span className="text-5xl font-black text-[#1E5A8E] leading-none">65%</span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 tracking-[0.2em] mt-2">allocated</span>
                 </div>
               </div>
-              <div className="flex flex-col gap-2 w-full mt-4">
+              <div className="flex flex-col gap-4 w-full mt-12 px-2">
                 {BUDGET_DATA.map((item, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                    <span className="text-[10px] md:text-xs font-bold text-gray-500 uppercase tracking-tight truncate">{item.name}</span>
+                  <div key={i} className="flex items-center gap-4">
+                    <div className="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: item.color }} />
+                    <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest truncate">{item.name}</span>
                   </div>
                 ))}
               </div>
@@ -315,38 +317,42 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
           </Card>
         </div>
 
-        {/* Row 1: Middle/Right - Satisfaction & Active Apps */}
-        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          <Card className="bg-[#1E5A8E] text-white border-none rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10 flex items-center justify-between shadow-xl">
-            <div className="space-y-2 md:space-y-3">
-              <h3 className="text-base md:text-xl font-black tracking-tight">Resident Satisfaction</h3>
-              <div className="flex items-center gap-4 md:gap-6">
-                <Smile className="w-10 h-10 md:w-16 md:h-16 opacity-80" />
-                <span className="text-4xl md:text-6xl font-black">92%</span>
+        {/* Row 1: Right Side (2 top cards + 1 large bottom card) */}
+        <div className="lg:col-span-8 flex flex-col gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Resident Satisfaction Card */}
+            <Card className="bg-[#1E5A8E] text-white border-none rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between shadow-xl min-h-[220px]">
+              <h3 className="text-lg font-black tracking-tight opacity-90">Resident Satisfaction</h3>
+              <div className="flex items-center gap-6">
+                <div className="w-16 h-16 rounded-full border-4 border-white/20 flex items-center justify-center shrink-0">
+                  <Smile className="w-10 h-10 text-white" />
+                </div>
+                <span className="text-6xl font-black tracking-tighter">92%</span>
               </div>
-            </div>
-          </Card>
-          
-          <Card className="bg-[#22C55E] text-white border-none rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10 flex items-center justify-between shadow-xl">
-            <div className="space-y-2 md:space-y-3">
-              <h3 className="text-base md:text-xl font-black tracking-tight">Active Applications</h3>
-              <div className="flex items-center gap-4 md:gap-6">
-                <ClipboardList className="w-10 h-10 md:w-16 md:h-16 opacity-80" />
-                <span className="text-4xl md:text-6xl font-black">14</span>
+            </Card>
+            
+            {/* Active Applications Card */}
+            <Card className="bg-[#22C55E] text-white border-none rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between shadow-xl min-h-[220px]">
+              <h3 className="text-lg font-black tracking-tight opacity-90">Active Applications</h3>
+              <div className="flex items-center gap-6">
+                <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10">
+                  <ClipboardList className="w-10 h-10 text-white" />
+                </div>
+                <span className="text-6xl font-black tracking-tighter">14</span>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
 
-          {/* Map Section */}
-          <div className="md:col-span-2 relative">
-            <Card className="dashboard-card overflow-hidden h-[350px] md:h-[450px] rounded-[2.5rem] md:rounded-[3rem] bg-white border border-[#BDE4E4]/30 shadow-sm">
-              <div className="absolute inset-0 bg-[#D8F0FA]/20" />
-              <div className="absolute inset-0 p-6 md:p-10 flex items-center justify-center">
-                <div className="relative w-full h-full border-2 border-dashed border-[#1E5A8E]/10 rounded-[2.5rem] flex items-center justify-center">
-                  <div className="z-10 bg-white shadow-xl rounded-full px-6 md:px-8 py-3 md:py-4 flex items-center gap-3 md:gap-4 border-none">
-                    <div className="w-8 h-8 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white"><LayoutDashboard className="w-4 h-4" /></div>
-                    <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-[#1E5A8E]">Live Projects</span>
+          {/* Map/Projects Large Card */}
+          <div className="flex-1 min-h-[400px]">
+            <Card className="dashboard-card h-full overflow-hidden rounded-[3rem] bg-white border border-gray-50 shadow-sm relative">
+              <div className="absolute inset-0 bg-[#F4F7F9]" />
+              <div className="absolute inset-10 border-2 border-dashed border-[#1E5A8E]/10 rounded-[3rem] flex items-center justify-center">
+                <div className="z-10 bg-white shadow-2xl rounded-full px-10 py-5 flex items-center gap-4 border border-gray-100 hover:scale-105 transition-transform cursor-default">
+                  <div className="w-10 h-10 rounded-full bg-[#1E5A8E] flex items-center justify-center text-white shadow-lg">
+                    <LayoutDashboard className="w-5 h-5" />
                   </div>
+                  <span className="text-xs font-black uppercase tracking-[0.2em] text-[#1E5A8E]">Live Projects</span>
                 </div>
               </div>
             </Card>
