@@ -14,10 +14,13 @@ import {
   Accessibility,
   Menu,
   X,
-  Sparkles
+  Sparkles,
+  BookOpen
 } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { BrochurePreview } from '@/components/brochure/BrochurePreview';
+import { initialBrochureState } from '@/components/brochure/BrochureTypes';
 
 interface LandingPageProps {
   onSignInClick: () => void;
@@ -25,7 +28,6 @@ interface LandingPageProps {
 
 export function LandingPage({ onSignInClick }: LandingPageProps) {
   const govImage = PlaceHolderImages.find(img => img.id === 'gov-building')?.imageUrl;
-  const uiImage = PlaceHolderImages.find(img => img.id === 'ui-mockup')?.imageUrl;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-body text-[#0F172A]">
@@ -40,8 +42,8 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
         
         <div className="hidden md:flex items-center gap-10">
           <a href="#services" className="text-xs font-black uppercase tracking-widest text-gray-400 hover:text-[#1E5A8E] transition-colors">Services</a>
+          <a href="#brochure" className="text-xs font-black uppercase tracking-widest text-gray-400 hover:text-[#1E5A8E] transition-colors">Brochure</a>
           <a href="#transparency" className="text-xs font-black uppercase tracking-widest text-gray-400 hover:text-[#1E5A8E] transition-colors">Transparency</a>
-          <a href="#about" className="text-xs font-black uppercase tracking-widest text-gray-400 hover:text-[#1E5A8E] transition-colors">About</a>
           <Button 
             onClick={onSignInClick}
             className="bg-[#1E5A8E] hover:bg-[#154167] text-white text-[10px] font-black uppercase tracking-widest px-8 h-12 rounded-xl shadow-xl shadow-[#1E5A8E]/20"
@@ -72,12 +74,6 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
               >
                 Access Resident Hub <ArrowRight className="ml-3 w-4 h-4" />
               </Button>
-              <Button 
-                variant="outline"
-                className="h-16 px-10 border-gray-200 text-gray-600 text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-gray-50"
-              >
-                View Transparency Report
-              </Button>
             </div>
           </div>
           
@@ -94,8 +90,7 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
                 />
               )}
             </div>
-            {/* Floating UI Elements */}
-            <Card className="absolute -bottom-10 -left-10 w-64 border-none shadow-2xl rounded-3xl p-6 bg-white animate-bounce-slow">
+            <Card className="absolute -bottom-10 -left-10 w-64 border-none shadow-2xl rounded-3xl p-6 bg-white">
               <CardContent className="p-0 space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#4FB0AE]/10 flex items-center justify-center text-[#4FB0AE]">
@@ -108,6 +103,28 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
                 </div>
               </CardContent>
             </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Brochure Section */}
+      <section id="brochure" className="py-32 bg-[#F4F7F9] px-6 lg:px-20 border-y border-gray-100">
+        <div className="max-w-7xl mx-auto space-y-20">
+          <div className="text-center space-y-6">
+            <div className="mx-auto w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg mb-4">
+               <BookOpen className="w-8 h-8 text-[#1E5A8E]" />
+            </div>
+            <h2 className="text-xs font-black text-[#4FB0AE] uppercase tracking-[0.4em]">Transparency & Outreach</h2>
+            <h3 className="text-4xl font-black text-[#1E5A8E] tracking-tighter uppercase">Municipal Information Brochure</h3>
+            <p className="text-sm text-gray-500 font-medium max-w-2xl mx-auto">
+              Our AI-powered outreach system ensures every citizen is informed. Below is a preview of the official municipal brochure generated through our secure personnel node.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-[3rem] shadow-2xl p-4 lg:p-12 overflow-hidden border border-white">
+             <div className="scale-[0.85] origin-top transition-transform duration-500 hover:scale-[0.9]">
+               <BrochurePreview data={initialBrochureState} />
+             </div>
           </div>
         </div>
       </section>
@@ -172,7 +189,6 @@ export function LandingPage({ onSignInClick }: LandingPageProps) {
             <div className="flex flex-col gap-4 text-sm font-bold">
               <button onClick={onSignInClick} className="text-left hover:text-[#4FB0AE] transition-colors">Personnel Login</button>
               <button onClick={onSignInClick} className="text-left hover:text-[#4FB0AE] transition-colors">Resident Registration</button>
-              <a href="#" className="hover:text-[#4FB0AE] transition-colors">Privacy Policy</a>
             </div>
           </div>
           <div className="space-y-6">
