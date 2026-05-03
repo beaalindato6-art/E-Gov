@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -517,7 +518,7 @@ export default function EGovernancePortalApp() {
                            <div className="space-y-4">
                              <Label className="text-[10px] font-black uppercase tracking-widest opacity-40">Node Accessibility Level</Label>
                              <Select value={nodeAccess} onValueChange={setNodeAccess}>
-                               <SelectTrigger className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] font-bold text-xs uppercase tracking-widest">
+                               <SelectTrigger className="h-14 rounded-2xl border-gray-100 bg-[#F8FAFC] font-black text-xs uppercase tracking-widest">
                                  <SelectValue placeholder="Access Level" />
                                </SelectTrigger>
                                <SelectContent>
@@ -661,3 +662,4 @@ export default function EGovernancePortalApp() {
     </SidebarProvider>
   );
 }
+
