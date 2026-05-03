@@ -183,9 +183,14 @@ export function ProjectDashboard({ viewMode = 'analytics' }: { viewMode?: 'analy
                             {req.status}
                           </Badge>
                         </div>
-                        <p className="text-xs text-gray-500 font-medium mt-1">
-                          Subject: <span className="font-bold text-gray-700">{req.subject}</span> • ID: <span className="font-mono text-[10px]">{req.id.substring(0, 8)}</span>
-                        </p>
+                        <div className="space-y-0.5 mt-1">
+                          <p className="text-xs text-gray-400 font-bold uppercase tracking-tight">
+                            Resident: <span className="text-gray-700">{req.requesterName || 'Citizen Node'}</span>
+                          </p>
+                          <p className="text-[10px] text-gray-400 font-medium">
+                            Subject: <span className="font-bold text-gray-600">{req.subject}</span> • ID: <span className="font-mono text-[9px]">{req.id.substring(0, 8)}</span>
+                          </p>
+                        </div>
                       </div>
                     </div>
 

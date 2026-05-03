@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FileText, Send, Clock, CheckCircle2, AlertCircle, Loader2, ShieldCheck, ClipboardList } from 'lucide-react';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
+import { collection, addDoc, serverTimestamp, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -56,6 +56,12 @@ export function CitizenRequestView({ mode }: CitizenRequestViewProps) {
   const [subject, setSubject] = useState("");
   const [details, setDetails] = useState("");
 
+  const userProfileRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
+  const { data: profile } = useDoc(userProfileRef);
+
   const myRequestsQuery = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return collection(db, 'users', user.uid, 'requests');
@@ -87,8 +93,11 @@ export function CitizenRequestView({ mode }: CitizenRequestViewProps) {
 
     setSubmitting(true);
     try {
+      const requesterFullName = `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim() || user.email || 'Anonymous Resident';
+      
       await addDoc(collection(db, 'users', user.uid, 'requests'), {
         userId: user.uid,
+        requesterName: requesterFullName,
         type: serviceType,
         subject: subject,
         details: details,
@@ -231,7 +240,7 @@ export function CitizenRequestView({ mode }: CitizenRequestViewProps) {
                              req.status === 'Pending' ? <Clock className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
                           </div>
                           <div>
-                            <h4 className="text-sm font-black text-gray-800 tracking-tight">{req.subject}</h4>
+                            <h4 className="text-sm font-black text-gray-800 tracking-tight">{req.type}</h4>
                             <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{req.type}</p>
                           </div>
                         </div>
